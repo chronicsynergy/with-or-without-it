@@ -28,3 +28,6 @@ secrets.properties
 
 # Optional private unstripped scratchpad (never tracked by Git)
 raw_scripts_private/
+
+# Private Thread Archives
+SEALED_THREADS_ARCHIVE_ONLY/
