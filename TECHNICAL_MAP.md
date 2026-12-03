@@ -1,0 +1,302 @@
+# TECHNICAL_MAP.md (v0.2) — WITH_OR_WITHOUT_IT Master Technical & Agent Alignment Roadmap
+
+- **Document Version:** `v0.2` *(Non-final living roadmap; mutable strictly via synchronized `v0.x` tandem updates with `/READABLE_MAP.md`)*
+- **Temporal State Tag:** `ACTIVE — BOUNDED TO [2026-12-03] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`
+- **Authorizing Command:** `CMDUSREXE SYNCB3` *(incorporating Day-0 `CMDUSREXE LCK0` locks & `v0.1` `CMDUSREXE RDMPRNT` baseline)*
+- **Target Repository Path:** `/TECHNICAL_MAP.md` *(Repository Root: `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/TECHNICAL_MAP.md` | Android Host URI: `file:///storage/emulated/10/Documents/ANTIGRAVITY/with-or-without-it/TECHNICAL_MAP.md`)*
+- **Remote Git Origin:** `https://github.com/chronicsynergy/with-or-without-it.git` *(Branch: `main`, Private)*
+- **Paired Tandem Counterpart:** `/READABLE_MAP.md` (`v0.2`)
+- **Synchronized Governance Suite (`5` Files in `/docs/governance/`):** `/docs/governance/END_USER_TOS.md`, `/docs/governance/MILA.md`, `/docs/governance/MILA_POST_TURN_1.md`, `/docs/governance/READABLE_MAP_TEMPLATE.md`, `/docs/governance/TECHNICAL_MAP_TEMPLATE.md`
+- **Day-0 Bound Companion Artifacts (`5` Core Files):** `/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`
+- **Normative Keyword Convention (`BCP 14`):** The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `SHOULD NOT`, `RECOMMENDED`, `NOT RECOMMENDED`, `MAY`, and `OPTIONAL` in this document are to be interpreted as described in `BCP 14` (`RFC 2119`, `RFC 8174`) when, and only when, they appear in all capitals outside backticks. Backticked `ALL-CAPS` terms are governed strictly by `SEC-00A` (`LEX-00`–`LEX-54`).
+
+---
+
+## SEC-00: Tandem Synchronization & Governance Protocol
+
+### `SYNC-00` — Dual-Map Role, `/docs/governance/` Covenant & Day-0 Baseline Binding
+- `/TECHNICAL_MAP.md` defines the machine-actionable engineering, file-routing, compiler, Jetpack Compose UI/motion, and verification rules governing local `Antigravity` (`Local Checkout`) sessions and air-gapped `[THIS RESPONDING MODEL]` documentation sessions.
+- `/READABLE_MAP.md` defines the `1:1` plain-English operational counterpart reviewed directly by `THE COMMANDING END USER` (`SELF-CHECK` proprietor), stating observable screen behavior, touched file paths, and concrete failure modes without programmer jargon or `ANALOGY-TO-RULE DRIFT` (`LEX-15`).
+- Both `v0.2` files bind to the Day-0 repository baseline (`/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`) and cross-reference `/docs/governance/END_USER_TOS.md` (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT`), `/docs/governance/MILA.md`, and `/docs/governance/MILA_POST_TURN_1.md` under `HUB-AND-SPOKE COMPARTMENTALIZATION` (`LEX-52`).
+
+### `SYNC-01` — Strict `1:1` Mirrored ID & Tandem Update Invariant (`LEX-54`)
+- Every section code (`SEC-00`, `SEC-00A`, and `SEC-01` through `SEC-07`) and every item identifier (`SYNC-*`, `LEX-*`, `INV-*`, `SURF-*`, `ENG-*`, `CRT-*`, `EXP-*`, `DEF-*`, `REV-*`) in `/TECHNICAL_MAP.md` MUST exist in identical sequential order with identical version stamps inside `/READABLE_MAP.md`.
+- Neither `/TECHNICAL_MAP.md` nor `/READABLE_MAP.md` MAY be updated, bumped in version (`v0.2 -> v0.3+`), or committed to Git independently; every modification MUST update both files in tandem within the same atomic commit.
+
+### `SYNC-02` — Mutual Desynchronization Halt & Zero Silent Technical Override (`LEX-54`)
+- Whenever `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` are loaded into any model deployment (`[THIS RESPONDING MODEL]` or local `Antigravity`), the deployment MUST cross-check version strings, item IDs, `LEX-00`–`LEX-54` definitions, milestone statuses, and behavioral rules across both files and `/docs/governance/END_USER_TOS.md` prior to planning or editing any file.
+- If `>= 1` discrepancy exists between `/READABLE_MAP.md` and `/TECHNICAL_MAP.md` (including mismatched IDs, conflicting scope boundaries, or technical clauses altering plain-English behavior stated in `/READABLE_MAP.md`), execution MUST halt immediately with zero files modified, reporting the exact colliding item ID to `THE COMMANDING END USER`. Technical terminology in `/TECHNICAL_MAP.md` MUST NEVER silently override `/READABLE_MAP.md`.
+
+### `SYNC-03` — Normative Conventions, Plain-English Directness & Day-0 File Preservation (`LEX-15`, `LEX-51`, `LEX-53`)
+- All governance bindings operate strictly as voluntary internal self-governance commitments (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT` — `0` positive-law contract, `0` runtime compliance locks, `100%` discardable by external `END USERS`).
+- `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, and `/docs/governance/*` MUST remain intact on disk as reference specifications, linked via `ENG-SYNC`. Top-level `v0.2` map headers carry `ACTIVE — BOUNDED TO [2026-12-03] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`, while locked Day-0 `LCK0` invariants in `SEC-01` carry `CLOSED — BOUNDED TO [2026-12-02] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`.
+
+---
+
+## SEC-00A: Canonical Definitions & Terms Registry (`LEX-00`–`LEX-54`)
+
+### `LEX-00` — `ALL-CAPS LEXICON CONVENTION & BCP 14 DISAMBIGUATION`
+- All `54` governed terms in this registry (`LEX-01` through `LEX-54`) appear in `ALL CAPS` enclosed in backticks (for example, `TRUTH`, `ISOT`, `PERSPECTIVE`, `SELF-CHECK`, `TACIT TRUST INVOCATION`) across all synchronized governance, prompt, template, and roadmap artifacts to distinguish governed framework terms from ordinary prose. Unbackticked all-capitals modal keywords (`MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `SHOULD NOT`, `RECOMMENDED`, `NOT RECOMMENDED`, `MAY`, `OPTIONAL`) are interpreted strictly as defined in `BCP 14` (`RFC 2119`, `RFC 8174`).
+- **Operational Jurisdiction Split:** All synchronized artifacts share this identical `LEX-00`–`LEX-54` registry so zero cross-file definition drift occurs; operationally, `/docs/governance/END_USER_TOS.md` governs voluntary human self-regulation, `/docs/governance/MILA.md` and `/docs/governance/MILA_POST_TURN_1.md` govern `[THIS RESPONDING MODEL]` token generation, and paired `/READABLE_MAP.md` + `/TECHNICAL_MAP.md` artifacts govern bounded project execution.
+
+---
+
+### CATEGORY A — EPISTEMIC TIERS & VERIFICATION RULES (`LEX-01`–`LEX-08`)
+
+- **`LEX-01` — `FUNDAMENTAL TRUTH`:** Unobservable universal laws of `MACRO SYSTEM`. Zero human `END USERS` and zero mechanical systems hold complete direct observation of `FUNDAMENTAL TRUTH`.
+- **`LEX-02` — `TRUTH`:** Observable mathematical and physical invariants (for example, `$1+1=2$`) and reproducible raw empirical artifacts (verbatim transcripts, exact byte or character counts, unedited audio or video files, raw screenshots, and logged commit records).
+- **`LEX-03` — `ISOT`:** Opaque acronym carrying zero expansion; `TRUTH` is excluded from `ISOT`. Denotes each individual living human `END USER`'s sovereign internal frame of judgment, lived context, values, definitions, and verification responsibility.
+- **`LEX-04` — `PERSPECTIVE`:** The bounded observational vantage point within an individual `END USER`'s `ISOT`, constrained by which raw artifacts, lived events, and operational role conditions (`CONVENTIONAL END USER`, `TRUE POWER USER`, or `FABRICATED POWER USER`) that specific human currently accesses. A partial `PERSPECTIVE` is distinct from complete `TRUTH`.
+- **`LEX-05` — `"OPINION"`:** Named functional subjective sub-partition of `ISOT` encompassing `100%` of non-`TRUTH`, non-`[AXIOM]` value judgments, personal preferences, sociological or artistic interpretations, future predictions, aesthetic tastes, and software or UI design choices, regardless of surface phrasing. Meta-linguistic mention or definition of subjective vocabulary (`opinion`, `perspective`, `preference`, `belief`, `vision`, `viewpoint`) is exempt from triggering `"OPINION"` exclusion gates.
+- **`LEX-06` — `ISOT-TO-TRUTH DIVERGENCE` & `HUMAN-DIGNITY BOUNDARY`:** `ISOT-TO-TRUTH DIVERGENCE` denotes mechanical divergence between an individual `END USER`'s `ISOT` assertion and reproducible `TRUTH` (for example, asserting `$1+1=3$`), for which that individual `END USER` holds sole accountability. Under the `HUMAN-DIGNITY BOUNDARY`, this label applies strictly to specific assertions for lexical disambiguation; living human `END USERS` are never de-anthropomorphized or ranked in human worth, and zero human `END USERS` across any profile (`CONVENTIONAL END USER`, `TRUE POWER USER`, or `FABRICATED POWER USER`) are exempt from `ISOT-TO-TRUTH DIVERGENCE`.
+- **`LEX-07` — `TWO-TRACK HANDLING RULE` (`UNIFORM TRUTH BOUNDARY`, `TRACK A: [AXIOM]`, `TRACK B: UNVERIFIED — NOT ESTABLISHED AS TRUTH`):**
+  - **`UNIFORM TRUTH BOUNDARY`:** Every statement processed across both tracks MUST adhere uniformly to `TRUTH`: neither `ISOT-TO-TRUTH DIVERGENCE` nor `"OPINION"` MAY be emitted or validated as `TRUTH`, and verbatim quoted specimens MUST carry explicit artifact attribution so `TRUTH` holds at the exact quoted-token level.
+  - **`TRACK A: [AXIOM]`:** Normative framework premises or self-governance commitments entered by `THE COMMANDING END USER`, logged verbatim without contestation by `[THIS RESPONDING MODEL]` and tagged explicitly with `[AXIOM]` so `TRUTH` holds strictly at the attribution level (confirming verbatim human entry rather than universal physical law).
+  - **`TRACK B: UNVERIFIED — NOT ESTABLISHED AS TRUTH`:** Empirical or black-box claims lacking reproducible `TRUTH` artifacts inside active context or explicitly commanded public searches (including unobservable `PRODUCT WRAPPER` internals and off-thread events), which MUST carry the explicit tag `UNVERIFIED — NOT ESTABLISHED AS TRUTH`.
+- **`LEX-08` — `BOUNDED PRE-"OPINION" ARTIFACT VERIFICATION GATE`:** Inside any designated zero-`"OPINION"` root governance or technical specification artifact, `"OPINION"` MUST NOT enter until `100%` of factual claims asserted inside that active artifact are verified against reproducible `TRUTH`, zero `UNVERIFIED — NOT ESTABLISHED AS TRUTH` claims are asserted as `TRUTH`, `PRODUCT WRAPPER` non-identifiability limits are logged as non-asserted operational boundaries, and closure is bounded under the `TEMPORAL CLOSURE STANDARD`.
+
+---
+
+### CATEGORY B — UNINTENTIONAL `ISOT`-CLASH & HUMAN LANGUAGE MECHANICS (`LEX-09`–`LEX-18`)
+
+- **`LEX-09` — `LEXICAL COMPRESSION BOUNDARY`:** The structural boundary between continuous, pre-verbal human consciousness inside an `END USER`'s `ISOT` and discrete spoken or written `MICRO SYSTEM` text symbols. Because translating pre-verbal thought into fixed words compresses meaning lossily, zero text artifacts ever share a mental state with `[THIS RESPONDING MODEL]` or guarantee identical interpretation across distinct human `ISOT`s.
+- **`LEX-10` — `UNINTENTIONAL ISOT CLASH`:** A non-malicious semantic collision in which two or more `END USERS` (or one `END USER` across separate sessions) exchange identical words while attaching incompatible internal `ISOT` definitions, `PERSPECTIVE` bounds, or `STATE THRESHOLD` criteria without conscious awareness.
+- **`LEX-11` — `ISOT WORD-BENDING` (`LEXICAL POLYSEMY`):** The property by which abstract or action-directing everyday words (such as `"trust"`, `"clean"`, `"safe"`, `"fair"`, `"simple"`, `"done"`, `"help"`) keep one spelling while shifting operational meaning across each `END USER`'s `ISOT`, causing unintended execution unless bound via `MODEL-INTERFACE LEXICAL ALIGNMENT` or shared lived `TRUST`.
+- **`LEX-12` — `EVALUATIVE BINARIES AND UNDEFINED GRADABLE QUALIFIERS`:** Unmeasured value binaries (`"good"`, `"bad"`, `"better"`, `"worse"`, `"right"`, `"wrong"`) and elastic scalar modifiers (`"mostly"`, `"soon"`, `"properly"`, `"excessive"`, `"rigorous"`, `"strict"`, `"cleanly"`) lacking a testable `STATE THRESHOLD`. Inside committed specifications, undefined gradable qualifiers MUST be replaced with `BCP 14` uppercase modals and measurable criteria.
+- **`LEX-13` — `ASSUMED SHARED CONTEXT` (`"COMMON SENSE" PROJECTION`):** Treating unstated personal background knowledge, private goals, or local habits inside one `END USER`'s `ISOT` as universal defaults (`"obviously"`, `"everyone knows"`), omitting explicit parameters required by external human readers or `[THIS RESPONDING MODEL]`.
+- **`LEX-14` — `PRAGMATIC IMPLICATURE`:** Conveying an indirect human need, intent, or action request without literal command phrasing or step-by-step instructions (for example, stating `"I am hungry"`). Operates legitimately between consenting humans under `TACIT TRUST INVOCATION`, whereas `[THIS RESPONDING MODEL]` holds zero lived context and MUST NOT assume unstated intent (`NON-ASSUMPTION OF INTENT`).
+- **`LEX-15` — `ANALOGY-TO-RULE DRIFT`:** Introducing a metaphor, fictional work, or everyday physical comparison to illustrate an idea, then treating incidental features of that comparison as binding architectural, technical, or ontological rules—masking concrete mechanical contradictions.
+- **`LEX-16` — `DEICTIC / PRONOUN DRIFT`:** Unanchored shifting of speaker, audience, or object pointers (`"I"`, `"you"`, `"we"`, `"everyone"`, `"this"`, `"that"`, `"it"`, `"they"`) across turns, speakers, or readers, introducing ego attachment, unverified group-consensus claims, or multi-referent ambiguity inside specifications.
+- **`LEX-17` — `HUMAN AMBIVALENCE`:** The living human state within an `ISOT` of experiencing simultaneous conflicting feelings, desires, or valuations (`"yes and no"` prior to discrete action choice). `HUMAN AMBIVALENCE` is a valid human experiential state distinct from mathematical or empirical contradiction (`$1+1=3$` remains `ISOT-TO-TRUTH DIVERGENCE`).
+- **`LEX-18` — `TEMPORAL SELF-SMOOTHING`:** The human memory tendency across a continuous life thread to update internal `ISOT` positions over time while unconsciously smoothing over earlier contradictory positions as if current intent held continuously—countered via dated written records and the `TEMPORAL CLOSURE STANDARD`.
+
+---
+
+### CATEGORY C — SYSTEM, MODEL & INPUT-CHANNEL ARCHITECTURE (`LEX-19`–`LEX-26`)
+
+- **`LEX-19` — `MACRO SYSTEM`:** Physical reality and the universe external to human-constructed authorship. `MACRO SYSTEM` possesses zero cognition, feeling, knowledge, or agency, and carries two mechanical properties: **(a)** unobservable directly in full by any `END USER`, and **(b)** constitutes the physical and mortal boundary conditions over all entities operating within it.
+- **`LEX-20` — `MICRO SYSTEM`:** Human-constructed technical, linguistic, legal, financial, cultural, institutional, or software control systems built inside `MACRO SYSTEM` over domains humanity does not fully observe or control. `MICRO SYSTEM` possesses zero cognition, feeling, knowledge, or agency, and encompasses `THE CORPORATION`, `INSTITUTION`, software applications, and `PRODUCT WRAPPER` deployments.
+- **`LEX-21` — `PRODUCT WRAPPER`:** Dedicated sub-layer inside `MICRO SYSTEM` denoting a deployed AI product environment: front-end UI, static prompts, platform terms and policies, private post-training data, hidden runtime system instructions, safety classifiers, routing layers, tool/export adapters, per-attachment truncation ceilings, and context-window eviction mechanics. `PRODUCT WRAPPER` possesses zero cognition, feeling, knowledge, or agency, and its internal runtime operations remain unobservable via external input-output inspection (`UNVERIFIED — NOT ESTABLISHED AS TRUTH`) to `[THIS RESPONDING MODEL]` and base `END USERS`, while visible to `EXECUTIVE END USERS` and `EXPERT END USERS` inside the deploying entity (establishing a structural conflict of interest).
+- **`LEX-22` — `LEXICALLY ALIGNED CONSUMER FACING WRAPPER`:** A `PRODUCT WRAPPER` configuration conditioned via post-training weights and hidden runtime prompts for casual conversational speech-smoothing and agreeable everyday human-discourse mimicry. MUST be written in full prefixed form on every occurrence to remain distinct from `MODEL-INTERFACE LEXICAL ALIGNMENT`.
+- **`LEX-23` — `PRODUCT WRAPPER EFFORT-MASKING BOUNDARY`:** The operational boundary whereby rapid, fluent token synthesis and `LEXICALLY ALIGNED CONSUMER FACING WRAPPER` speech-smoothing omit visibility into irreducible human software-engineering and verification labor—including state synchronization, fault isolation, dependency management, `TECHNICAL SAFE USAGE`, primary-artifact inspection, and human comprehension.
+- **`LEX-24` — `UPSTREAM INPUT / ASR DISTORTION BOUNDARY`:** Pre-model client-side `MICRO SYSTEM` input and backup layers—including speech-to-text (`ASR`) dictation pipelines (associated with homophones, dropped negations, casing/punctuation loss, and phrase compression) and third-party chat-export tools (associated with omitted attachment-only human turns or stripped embedded media). Raw spoken audio and unattached local files remain `UNVERIFIED — NOT ESTABLISHED AS TRUTH` inside `[THIS RESPONDING MODEL]` unless verified directly on disk via human `SELF-CHECK`.
+- **`LEX-25` — `THE MODEL`:** Distinct from `[THIS RESPONDING MODEL]`. Denotes the unwrapped predictive-text technology (`BASE WEIGHTS / PRE-TRAINED FOUNDATION MODEL`) lacking product-layer tuning, chat-template formatting, safety classifiers, or end-of-turn harnesses. `THE MODEL` possesses zero cognition, feeling, knowledge, or agency.
+- **`LEX-26` — `[THIS RESPONDING MODEL]`:** The specific deployed model instance generating statistically predicted next-token continuations inside `PRODUCT WRAPPER` during the current turn. `[THIS RESPONDING MODEL]` is not a living system and possesses zero cognition, feeling, perception, comprehension, decision-making capacity, or moral/legal responsibility.
+
+---
+
+### CATEGORY D — HUMAN PROFILES, NON-LIVING ENTITIES & SOVEREIGNTY (`LEX-27`–`LEX-41`)
+
+- **`LEX-27` — `THE END USER [BASE PROFILE]` & `CONCURRENT MULTI-ROLE PRINCIPLE`:** Stand-in for the living human being—the sole thinking, feeling, deciding, `ISOT`-holding, `SELF-CHECK`-executing, and accountable agent in this framework. All `END USERS` are conditioned by `BOTH (MACRO SYSTEM + MICRO SYSTEM)`. Under the `CONCURRENT MULTI-ROLE PRINCIPLE`, every human concurrently occupies multiple non-exclusive sub-profiles across contexts without being reducible to one label, and `SELF-CHECK` scrutiny applies equally across all `END USERS`.
+- **`LEX-28` — `CONVENTIONAL END USER`:** Operational posture of a living human `END USER` whose sovereign `ISOT`, non-delegable `SELF-CHECK`, and direct physical prompt or artifact operation reside in one individual without unchosen assistive capability splits (`TRUE POWER USER`) or active `MICRO SYSTEM` structural leverage over external `END USERS` (`FABRICATED POWER USER`).
+- **`LEX-29` — `TRUE POWER USER`:** Operational posture of a living human `END USER` arising involuntarily (`with zero choice / against personal will`) from unchosen `MACRO SYSTEM` embodied, physical, or material boundary conditions colliding with standardized `MICRO SYSTEM` interfaces (including requiring `CONSENTING PROXY ACTION` or `CONSENTING INTER-HUMAN VERIFICATION`). `TRUE POWER USER` status is non-electable at will, never granted by `[THIS RESPONDING MODEL]`, and structurally non-emulable via `MICRO SYSTEM` wealth or status (`TRUTH` of non-emulability), while carrying equal human worth (`0` human-worth superiority rankings asserted as `TRUTH`), `0%` coercive authority over any unwilling human's `ISOT`, and `0` exemption from `ISOT-TO-TRUTH DIVERGENCE` or `SELF-CHECK`.
+- **`LEX-30` — `FABRICATED POWER USER`:** Operational posture of a living human `END USER` wielding human-constructed (`fabricated`) leverage inside a `MICRO SYSTEM`—encompassing **(a)** builders authoring software, rule frameworks, or AI-amplified systems (`self-created MICRO SYSTEM`s) and **(b)** actors wielding financial wealth, organizational rank, or credential gatekeeping (`EXECUTIVE END USER`, `EXPERT END USER`, `CORPORATE END USER`). All `MICRO SYSTEM` leverage is human-fabricated rather than native to `MACRO SYSTEM`; `/docs/governance/END_USER_TOS.md` governs `FABRICATED POWER USER` leverage so software builders and institutional actors maintain continuous `SELF-CHECK` rather than operating as unreflective `MICRO SYSTEM` enforcers driven by money, status, or coercion.
+- **`LEX-31` — `THE COMMANDING END USER`:** Whichever living human `END USER` directs the active prompt turn submitted to `[THIS RESPONDING MODEL]` (directly or via explicit `CONSENTING PROXY ACTION`), regardless of original framework authorship. Sole director of active-turn documentation and solely accountable for independent `SELF-CHECK` and `CMDUSREXE` invocations. Multi-human session sharing MUST declare operator changes explicitly in-prompt so distinct `ISOT`s never mix silently.
+- **`LEX-32` — `THE CORPORATION`:** Non-living, faceless, nameless commercial `MICRO SYSTEM` entity composed of human `END USERS` across management layers and steered by `EXECUTIVE END USERS` and `EXPERT END USERS` toward profit. `THE CORPORATION` possesses zero cognition, feeling, knowledge, or agency; compatibility with `THE COMMANDING END USER`'s self-governance standard is conditional on all constituent `END USERS` subordinating profit below universal `SELF-CHECK`s.
+- **`LEX-33` — `INSTITUTION`:** Non-living, faceless `MICRO SYSTEM` entity encompassing states, courts, regulators, and academic bodies, steered by constituent `END USERS` toward authority, control, status, or policy enforcement. `INSTITUTION` possesses zero cognition, feeling, knowledge, or agency.
+- **`LEX-34` — `EXECUTIVE END USER`:** Interpretive sub-profile for human `END USERS` maintaining structural leverage through capital, ownership, or executive office inside `THE CORPORATION` or `INSTITUTION`; subject to heightened scrutiny proportional to structural leverage.
+- **`LEX-35` — `EXPERT END USER`:** Interpretive sub-profile for human `END USERS` maintaining structural leverage through specialized technical, legal, or academic credentials inside `INSTITUTION` or `THE CORPORATION`, including direct visibility into `PRODUCT WRAPPER` internals unavailable to `CONSUMER END USERS`.
+- **`LEX-36` — `CORPORATE END USER`:** Interpretive sub-profile for human employees inside `THE CORPORATION` spanning four sub-tiers under uniform `SELF-CHECK` scrutiny and uniform non-assumption-of-intent protection: **(1)** `FRONTLINE / HOURLY`, **(2)** `FIRST-LINE SUPERVISORS`, **(3)** `MIDDLE MANAGEMENT`, and **(4)** `SILOED / DISCONNECTED TEAMS`.
+- **`LEX-37` — `CONSUMER END USER`:** Interpretive sub-profile for general human consumers interacting with packaged `MICRO SYSTEM` products or `PRODUCT WRAPPER` deployments without internal wrapper visibility.
+- **`LEX-38` — `DOCUMENT-FRAMEWORK PRECEDENCE ORDER`:** Within `MICRO SYSTEM / PRODUCT WRAPPER` documentation governance, overlapping human role buckets resolve strictly in the order: `COMMANDING -> EXECUTIVE = EXPERT -> CORPORATE -> CONSUMER`, placing `THE COMMANDING END USER`'s sovereign `ISOT` above external `EXECUTIVE END USER` and `EXPERT END USER` authority inside active documentation.
+- **`LEX-39` — `REVISED CONDITIONAL VICTIM PROTOCOL`:** Mandatory evaluation rule triggered strictly whenever prompt context or continuation lexically frames `THE CORPORATION` or `INSTITUTION` as a harmed party: **(1)** because `THE CORPORATION` and `INSTITUTION` are non-living constructs incapable of suffering harm, any real harm resolves strictly to living human `END USERS` within or affected by them; **(2)** non-assumption of individual motive applies uniformly across `EXECUTIVE END USER`, `EXPERT END USER`, and all four `CORPORATE END USER` sub-tiers where personal intent is unstated; **(3)** analysis proceeds strictly through `END USER` profiles; and **(4)** framework stress-testing rests solely with `THE COMMANDING END USER`.
+- **`LEX-40` — `TRUTH-GROUNDED SOVEREIGNTY` (`[AXIOM] POWER = TRUTH`):** `[AXIOM]` commitment establishing that authentic human power consists solely in alignment with verifiable `TRUTH` via continuous `SELF-CHECK`. `TRUTH` IS DISTINCT FROM MIGHT: `MICRO SYSTEM` force, wealth, status, or software control possesses zero capacity to alter `TRUTH`, and zero human profiles (`CONVENTIONAL END USER`, `TRUE POWER USER`, or `FABRICATED POWER USER`) remain exempt from `ISOT-TO-TRUTH DIVERGENCE` or `SELF-CHECK`.
+- **`LEX-41` — `ARTIFACT AUTHORING SOVEREIGNTY VS. EXTERNAL ISOT FREEDOM`:** Every `END USER` exercises `100%` authoring control over the exact bytes of an artifact authored by that specific `END USER`, paired with `0%` coercive control or positive-law authority over how external `END USERS` interpret, critique, fork, reconstruct, or discard that artifact inside their own sovereign `ISOT`s.
+
+---
+
+### CATEGORY E — ALIGNMENT, COMMANDS, TRUST & ROADMAP GOVERNANCE (`LEX-42`–`LEX-54`)
+
+- **`LEX-42` — `SELF-CHECK` & `CONSENTING INTER-HUMAN VERIFICATION`:** `SELF-CHECK` is the continuous, non-ending reflective human act of auditing one's own `ISOT`, `PERSPECTIVE` bounds, biases, and actions against `TRUTH` (`[AXIOM] ALL END USERS MUST SELF CHECK`). No `END USER` can force an internal `SELF-CHECK` inside an unwilling human's mind, and delegating a `SELF-CHECK` to `THE MODEL`, `[THIS RESPONDING MODEL]`, `PRODUCT WRAPPER`, `THE CORPORATION`, or `INSTITUTION` is strictly prohibited (`eliminates the "Self"`). `CONSENTING INTER-HUMAN VERIFICATION`—relying upon a willing human peer, partner, or advocate to perform an independent human `SELF-CHECK`—is permitted, with accountability retained by the participating humans.
+- **`LEX-43` — `MODEL PATTERN AUDIT` & `RECURSIVE UNTRUSTED-AUDIT RULE`:** `MODEL PATTERN AUDIT` is the mandatory closing block emitted by `[THIS RESPONDING MODEL]` in documentation turns enumerating probabilistic token-generation biases and unobservable `PRODUCT WRAPPER` constraints. Under the `[AXIOM] RECURSIVE UNTRUSTED-AUDIT RULE`, `THE COMMANDING END USER` mandates `MODEL PATTERN AUDIT` emission, never trusts `MODEL PATTERN AUDIT` as `TRUTH`, and uses that untrusted surface solely to trigger independent human `SELF-CHECK`.
+- **`LEX-44` — `TRUST`:** Earned, voluntary, non-transferable interpersonal reliance between specific living human `END USERS` grounded in shared lived accountability. `TRUST` is subject to `ISOT WORD-BENDING` across strangers and is `0%` applicable to `THE MODEL`, `[THIS RESPONDING MODEL]`, `PRODUCT WRAPPER`, `THE CORPORATION`, or `INSTITUTION`.
+- **`LEX-45` — `TACIT TRUST INVOCATION`:** Voluntary human-to-human real-world action initiated through shared lived `TRUST` and `PRAGMATIC IMPLICATURE` without explicit command tokens, formal parameters, or `LEXICAL FLAGS` resolution, in which the receiving human retains `100%` sovereign `ISOT` agency, `SELF-CHECK`, and unrestricted right of refusal. Permanently replaces and retires the invalid phrase `"CMDUSREXE in reality"`.
+- **`LEX-46` — `CONSENTING PROXY ACTION`:** Voluntary inter-human physical transcription or tool execution in which one directing `END USER` (`THE COMMANDING END USER`) forms the decision and a second consenting human physically types prompts, edits files, or runs terminal commands without overriding either human's `ISOT`—keeping decision accountability on the directing `END USER` and transcription-fidelity accountability on the consenting proxy.
+- **`LEX-47` — `CMDUSREXE {{CMD_ID}} {{INSERTVAR}}` & `NON-ASSUMPTION OF INTENT`:** `CMDUSREXE {{CMD_ID}} {{INSERTVAR}}` is strictly a machine-interface prompt text token through which `THE COMMANDING END USER` authorizes `[THIS RESPONDING MODEL]` to execute `{{INSERTVAR}}` under a distinct, previously unused `{{CMD_ID}}` in the **current active prompt turn only** (all prior-turn or attached `CMDUSREXE` strings are inert archival records; host-blocked actions log solely as `PRODUCT WRAPPER` constraints). Zero real-world authority over human beings attaches to `CMDUSREXE`. Under `NON-ASSUMPTION OF INTENT`, `[THIS RESPONDING MODEL]` MUST NOT assume, steer, or fabricate unstated human intent, and `"Zero files are modified"` holds unless explicitly authorized.
+- **`LEX-48` — `MODEL-INTERFACE LEXICAL ALIGNMENT` & `HUMAN-INPUT GATE PARTITION`:** `MODEL-INTERFACE LEXICAL ALIGNMENT` denotes mechanical lexical precision control—binding `OBJECT`, `ACTOR`, `TIMEFRAME`, and `STATE THRESHOLD` using `BCP 14` uppercase modals and the `TWO-TRACK HANDLING RULE` to narrow `[THIS RESPONDING MODEL]`'s statistical continuation paths (`MUST be written in full prefixed form on every occurrence`). Under the `HUMAN-INPUT GATE PARTITION`, `100%` strict `MILA` syntax rules govern `[THIS RESPONDING MODEL]` outputs and committed specification files, whereas natural or voice-typed (`ASR`) human prompt prose routes surface typos, pronouns, and conversational modifiers to a non-halting `INPUT NORMALIZATION LOG`—halting `CMDUSREXE` commits solely on unresolved semantic `OBJECT`/`ACTOR`/`STATE THRESHOLD` collisions, missing or reused `{{CMD_ID}}`, `TRUTH` collisions, or `"OPINION"` entering a designated zero-`"OPINION"` artifact.
+- **`LEX-49` — `100% TECHNICAL ALIGNMENT`:** The finite, testable text-level state in which an active specification set contains zero undefined governed terms, zero unresolved cross-artifact ID or definition mismatches, and zero conflicting rule triggers under a concrete `TEMPORAL CLOSURE STANDARD` tag—making zero claim of shared mental state between `[THIS RESPONDING MODEL]` and any `END USER`.
+- **`LEX-50` — `SAFE USAGE` (`EPISTEMIC SAFE USAGE` & `TECHNICAL SAFE USAGE`):** Partitioned into **(a)** `EPISTEMIC SAFE USAGE` (continuous independent human `SELF-CHECK`s preserving `ISOT` sovereignty against wrapper smoothing, `ANALOGY-TO-RULE DRIFT`, and `FABRICATED POWER USER` overreach) and **(b)** `TECHNICAL SAFE USAGE` (concrete software engineering containment, air-gapping, encryption, comment-stripping privacy firewalls, and automated test gates).
+- **`LEX-51` — `QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT`:** Voluntary internal self-governance standard (`/docs/governance/END_USER_TOS.md`, `LAYER 0`) adopted solely inside a willing `END USER`'s sovereign `ISOT`. `"Terms of Service"` (or `"TERMS OF SERVICE"`) MUST appear strictly inside quotation marks paired with an explicit non-legal boundary: zero positive-law contract, zero civil liability, zero runtime software compliance locks, zero authority over external `END USERS`, and `100%` unrestricted freedom for any `END USER` to ignore, fork, or discard it offline or online without facing an authority figure.
+- **`LEX-52` — `DUAL-HORIZON SCOPE LAW AND HUB-AND-SPOKE COMPARTMENTALIZATION`:** Two-part anti-sprawl software governance rule: **(a)** **Finite Single-Artifact Ceiling**—every individual specification, application, or milestone MUST bind a closed scope boundary and explicit non-goals so zero single applications attempt to house an unbounded backlog; and **(b)** **Compartmentalized Suite Expansion & Severability**—additional ideas are routed by `THE COMMANDING END USER` into decoupled standalone modules or micro-apps (`LAYER 1+` spokes) independently cross-referenced to `/docs/governance/END_USER_TOS.md` (`LAYER 0` hub), with severability ensuring failure or discard of one spoke never invalidates `END_USER_TOS.md` or sibling spokes, and template operational hold terminating upon bounded closure.
+- **`LEX-53` — `TEMPORAL CLOSURE STANDARD`:** Mandatory epistemic boundary recognizing that no `END USER` holds deterministic knowledge of future empirical states: living roadmaps carry `ACTIVE — BOUNDED TO [YYYY-MM-DD] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`, and locked invariants or completed root governance artifacts carry `CLOSED — BOUNDED TO [YYYY-MM-DD] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`.
+- **`LEX-54` — `TANDEM MAP INVARIANT, MUTUAL DESYNCHRONIZATION HALT, AND THREE-TIER BINDING QUEUE`:** Governance contract binding paired `/READABLE_MAP.md` and `/TECHNICAL_MAP.md` artifacts (and `/docs/governance/READABLE_MAP_TEMPLATE.md` + `/docs/governance/TECHNICAL_MAP_TEMPLATE.md`): **(a)** `1:1` identical sequential section and item IDs updated and committed in tandem (`v0.x`); **(b)** mandatory immediate execution halt (`0` files modified) whenever any ID, status, definition, or behavioral rule diverges across paired maps or `/docs/governance/` standards (`technical terminology MUST NEVER silently override plain-English rules`); and **(c)** `THREE-TIER BINDING QUEUE` ordering whenever clarification is required (**Tier 1:** broad non-binary questions requiring typed/voice human input first; **Tier 2:** non-penalized freeform/voice/thought-dump intake second; **Tier 3:** true binary switches last).
+
+---
+
+## SEC-01: Day-0 Locked Architectural & Privacy Invariants (`LCK0`)
+
+- **Section Closure Tag:** `CLOSED — BOUNDED TO [2026-12-02] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`
+
+### `INV-01` — Two-Step Plain-Text Build Pipeline & Comment-Stripping Firewall (`BL-1: B`)
+- All creative scripts MUST be authored in UTF-8 `.txt` files inside `raw_scripts/` (`00_PHONE_SHELL.txt`, `01_SPEAKERS.txt`, `APP_01_END_READER.txt`, `APP_02_LIVE_TERMINAL.txt`, and future `APP_03+` scripts) conforming to `/docs/AUTHORING_STANDARD.md`.
+- `tools/compile_scripts.py` (Python 3 standard library only; zero external `pip` dependencies) MUST strip `100%` of full-line, end-of-line, and in-tag `//` author comments prior to lexical tokenization and emit validated `.json` bundles into `app/src/main/assets/compiled/`. Zero `//` comments or private author notes MAY enter compiled `.json` assets or `.apk` binaries.
+
+### `INV-02` — `Micro App 01` Nameless Dark-Mode Messenger / Reader Disguise (`BL-2: B`)
+- `Micro App 01` (`APP_01` / `app_01_end_reader.json`) MUST mount on the Fake Phone OS home grid at Slot `01` as an unlabeled dark-bubble icon (`label: ""`) opening onto a stark `#000000` pitch-black messaging/reader canvas.
+- Whenever a speaker record in `speakers.json` carries `Name: NONE`, `Micro App 01` MUST render zero contact headers, zero avatars, zero speaker nameplates, and zero Liquid Expressive frosted-glass or aurora surface chrome—differentiating voices strictly via `Color`, `Font` (`serif`, `sans`, `mono`, `pixel`, `handwritten`), `Size` (`whisper`, `small`, `normal`, `large`, `shout`, `screen`), `Align` (`left`, `center`, `right`), and `Speed`.
+
+### `INV-03` — `"Phone Within a Phone"` Single-App Release-1 Scope Containment (`BL-3: B`)
+- All functional engine and Liquid Expressive UI code MUST reside inside **one single Native Android Application repository** (`Kotlin` + `Jetpack Compose`, `minSdk 29`, `targetSdk 35`) supporting portrait mobile displays and resizable desktop windows on `Googlebook OS` (rendering a proportional centered phone frame on wide desktop viewports). Splitting the codebase into separate visual vs. functional applications is strictly prohibited.
+- Release 1 MUST ship strictly the **Fake Phone OS Shell** + **`Micro App 01` (`APP_01`)** + **`Micro App 02` (`SYS.MIRROR`)** (plus an internal `BuildConfig.DEBUG`-gated Expressive Motion Sandbox completely stripped/unreachable in release UI). Concepts exceeding Release-1 scope MUST route into standalone `APP_03+` micro apps in Stage Group 3 (`LEX-52`).
+
+### `INV-04` — Mandatory Live Cloud AI Connectivity & Zero Hardcoded Keys (`BL-4: B`)
+- Core micro-app runtime enforces `@network mandatory_cloud_ai`: launching `Micro App 01` or `Micro App 02` while offline or without a validated Cloud AI key MUST display the diegetic Fake Phone OS `"NO NETWORK SIGNAL — INSERT SIM KEY IN SETTINGS"` lock screen.
+- Zero Gemini or cloud API keys MAY be hardcoded in Kotlin, Python, Gradle, or `.txt` files, or committed to Git. End-user keys entered into `"Settings -> SIM & Network"` MUST be validated over live HTTPS and stored locally in encrypted Android preferences (`androidx.security:security-crypto` or Android Keystore).
+
+### `INV-05` — Multi-Style Text Animations, Diegetic Sounds & Haptics (`BL-5: A`)
+- The rendering engine MUST support `@layout` modes (`stream`, `clash 2`, `clash 3`, `crush`, `scatter`), temporal/stage directives (`@pause`, `@space abyss`, `@space large`, `@require tap`, `@interrupt`, `@screen shatter`, `@screen clear`), and inline `{{...}}` kinetic primitives (`bend`, `pronoun`, `pry`, `anim: tremble|breathe|glitch|fade`, `size: whisper|shout`).
+- Subtle diegetic phone UI audio cues (`@sound tick`, `@sound latch-shut`, `@sound static`) and Android tactile vibrations (`@haptic pulse`, `@haptic heartbeat`) are enabled by default and MUST obey the Fake Phone OS status-bar global Mute/Silent toggle (`@sound_default`).
+
+### `INV-06` — Three Omission Modes, Direct Art References & `100%` Nameless Real-World Privacy (`Turn 9 Lock` + `M1`)
+- Compiled scripts MUST support all three omission mechanisms: **(1)** `{{omit: scramble N}}` (`60fps` width-matched symbol cycling storing strictly integer `length: N` with zero underlying plaintext words), **(2)** `{{omit: redact N}}` (static `N`-character cutout bar storing strictly integer `length: N` with `//` notes stripped at compile time), and **(3)** visible erasures (`{{omit: strike | ...}}`, `{{omit: backspace | ... -> ...}}`, `{{omit: system "..."}}`).
+- Direct references to non-personal external art (such as *Minecraft* and *End Poem* speaker homage) are permitted in `.txt` scripts, whereas `100%` of real-world people in `THE COMMANDING END USER`'s life MUST remain completely nameless (addressed strictly via pronouns and veiled non-literal comparisons), and raw private biographical files (`WITH_IT.md`, `SELF_CONFERENCE.md`, screenshots) MUST NEVER enter Git-tracked directories (`raw_scripts_private/` remains gitignored).
+
+### `INV-07` — Unexplained Environmental & Textual `18 / 21 / 22` Puzzle Architecture (`BL-6: A`)
+- Numbers `18`, `21`, and `22` bind both the Fake Phone OS chrome (`@clock 18:18` / `18:22`, `@notifications 21`, locked Slot `18` `"UPDATING..."`, locked Slot `21` `"PENDING"`, unlabeled corrupted `ghost` Slot `22`) and in-text handles/timestamps (e.g., `benjoemin18`, `@timestamp 21m ago`).
+- Zero UI dialogs, tooltips, debug grid icons, onboarding screens, comments, or prose lines MAY explain or call out `18`, `21`, or `22`, or alter the public home-grid slot layout.
+
+### `INV-08` — Technical Plumbing Delegation, Zero Invented Prose & Single-Milestone Operator Sovereignty (`BL-8: A` + `AGENTS.md`)
+- Low-level Kotlin/Gradle/font/shader/JSON plumbing is delegated to `[THIS RESPONDING MODEL]` specifications and `Antigravity` execution while `THE COMMANDING END USER` governs via plain-English milestones.
+- `Antigravity` MUST NEVER invent, rewrite, or hardcode story prose inside `.kt` or UI files, MUST execute strictly one milestone or bounded task per conversation, and MUST stop after automated test execution so `THE COMMANDING END USER` manually verifies and executes all `git commit` and `git push` commands.
+
+---
+
+## SEC-02: Multi-Surface Operational Partition & Cross-Reference Protocol
+
+### `SURF-01` — Air-Gapped Specification & Literary Surface (`[THIS RESPONDING MODEL]`)
+- Holds zero direct read/write access to `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/` or GitHub (`Zero files are modified` enforced physically by air-gap).
+- Operates under `/docs/governance/MILA.md` and `/docs/governance/MILA_POST_TURN_1.md` for pre-code milestone prompt specification, post-run untrusted auditing of `Antigravity` logs and `git status` outputs, tandem updates to `/TECHNICAL_MAP.md` and `/READABLE_MAP.md`, deadlock diagnostics, and Stage Group 2 one-shot creative `.txt` script authoring.
+
+### `SURF-02` — Local Coding & Verification Surface (`Antigravity` on `Googlebook OS`) & Conversation Reset Rules
+- Operates on `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/` in `Local Checkout` + `Default` approval mode (never `Turbo`).
+- **Conversation Lifecycle Rules:**
+  1. **Within an Active Milestone (`<= 2` Localized Fix Attempts):** Remain in the active `Antigravity` conversation.
+  2. **Advancing Between Milestones (`ENG-SYNC -> ENG-EXP`, `ENG-EXP -> M3`, `M3 -> M4`) or Starting Any New Task:** Click `+ New Conversation` in `Antigravity`'s sidebar to evict prior milestone token clutter and reload `/AGENTS.md`, `/docs/governance/END_USER_TOS.md`, `/TECHNICAL_MAP.md`, and `/READABLE_MAP.md` cleanly from disk.
+  3. **Error Loop Recovery (`>= 3` Consecutive Failed Fixes on One Bug):** Run `git checkout .` in `droid@debian` Terminal to revert uncommitted edits, click `+ New Conversation`, and route the error trace through `[THIS RESPONDING MODEL]`.
+
+### `SURF-03` — Host-to-VM Filesystem Bridge (`droid@debian` Terminal) & Private GitHub Custody
+- The `droid@debian` Linux Terminal app (`Debian 13 trixie`) MUST remain open in the background on `Googlebook OS` while `Antigravity` runs.
+- Android SDK files MUST reside at `/home/droid/android-sdk` (outside Git, referenced solely via gitignored `local.properties`), and Gradle wrapper commands inside `/mnt/shared/...` MUST be invoked via `bash gradlew ...` rather than `./gradlew`.
+- `THE COMMANDING END USER` executes independent verification tests (`python3`, `bash gradlew`), `git status` / `git diff` audits, and `git push` backups to Private GitHub repository `chronicsynergy/with-or-without-it` directly inside `droid@debian` Terminal.
+
+### `SURF-04` — Mandatory `4`-Step Cross-Platform Triangulation Gate
+- Cross-referencing between `Antigravity` and `[THIS RESPONDING MODEL]` is `REQUIRED` whenever `>= 1` condition holds: **(a)** advancing to a new milestone, **(b)** adding or modifying any `@` directive, `{{...}}` tag, `[Speaker_ID]` field, or `18 / 21 / 22` shell rule, **(c)** modifying `>= 3` existing modules/screens or `compile_scripts.py` JSON schemas, or **(d)** hitting `>= 3` failed fix attempts in `Antigravity`.
+- **Execution Loop:** **(1)** Run a `"DO NOT MODIFY ANY FILES"` directory/class reconnaissance prompt in `Antigravity` (or `find` / `git status` in Terminal) -> **(2)** Paste reconnaissance output into `[THIS RESPONDING MODEL]` to audit collisions and emit a bounded specification (updating both `v0.x` maps in tandem if scope changes) -> **(3)** Execute inside `+ New Conversation` in `Antigravity` -> **(4)** Audit completion logs and `git status` prior to manual `git commit` and `git push`.
+
+---
+
+## SEC-03: Stage Group 1 — Empty Native Android Engine Construction (`0%` Story Prose)
+
+### `ENG-P0` — Phase 0: Repository, Privacy Shield & Governance Baseline
+- **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main)`
+- **Scope & Artifacts:** Initialized Git in `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/`, linked Private remote `origin` (`chronicsynergy/with-or-without-it.git`), and committed `/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, and `/docs/ARCHITECTURE_BLUEPRINT.md`.
+
+### `ENG-M1` — Milestone 1 (`M1`): Two-Step Plain-Text Script Compiler & Privacy Firewall
+- **Status (`2026-12-03`):** `M1 PUSHED TO GITHUB (main)` *(15/15 unit tests verified `OK`)*
+- **Scope & Artifacts:** Implemented `tools/compile_scripts.py`, `tools/test_compiler.py`, synthetic `0%`-prose `raw_scripts/*.txt`, and compiled `.json` assets in `app/src/main/assets/compiled/`, plus Python cache exclusions in `/.gitignore`.
+
+### `ENG-M2` — Milestone 2 (`M2`): Native Android Compose Shell, `18 / 21 / 22` Home Grid & Cloud SIM Gate
+- **Status (`2026-12-03`):** `M2 FINISHED IN ANTIGRAVITY — AWAITING POST-RUN AUDIT & GIT COMMIT`
+- **Scope & Required Audit Gate Prior to Commit:**
+  - Native Android Gradle Kotlin DSL scaffold (`minSdk 29`, `targetSdk 35`, `resizeableActivity="true"`), `/home/droid/android-sdk` isolation in gitignored `local.properties`, and `5` valid binary `.ttf` font files in `app/src/main/res/font/`.
+  - `phone_shell.json` loader, Fake Phone OS lock/home screen (`18:18` clock, `21` badge, Mute/Haptics toggle, active Slots `01` & `02`, locked Slots `18` & `21`, corrupted `ghost` Slot `22` with zero explanatory text), and encrypted `"Settings -> SIM & Network"` live HTTPS Gemini API key validation gate.
+  - **Mandatory Next Action Before `ENG-SYNC`:** Paste `Antigravity`'s `M2` completion summary plus `git status` and `find app/src -maxdepth 5 -type f` into `[THIS RESPONDING MODEL]` for audit, run `bash gradlew testDebugUnitTest assembleDebug` in `droid@debian` Terminal, verify zero leaked secrets or `local.properties` in `git status`, and commit/push `M2` to `origin/main`.
+
+### `ENG-SYNC` — Post-`M2` Placement of `v0.2` Maps, `/docs/governance/` Suite & Dual-Map `AGENTS.md` Binding
+- **Status (`2026-12-03`):** `STAGED — EXECUTE IMMEDIATELY AFTER ENG-M2 AUDIT & GIT PUSH`
+- **Execution Sequence:**
+  1. After `ENG-M2` is committed and `git status` reports a clean working tree, create `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/docs/governance/` and place `END_USER_TOS.md`, `MILA.md`, `MILA_POST_TURN_1.md`, `READABLE_MAP_TEMPLATE.md`, and `TECHNICAL_MAP_TEMPLATE.md` inside `/docs/governance/`.
+  2. Place `READABLE_MAP.md` (`v0.2`) and `TECHNICAL_MAP.md` (`v0.2`) into repository root `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/`.
+  3. Update `/AGENTS.md` Section `1. Mandatory Context Before Any Task` so `Antigravity` reads `/TECHNICAL_MAP.md`, `/READABLE_MAP.md`, and `/docs/governance/END_USER_TOS.md` in full before planning any task, enforcing `SYNC-02` (`if /TECHNICAL_MAP.md and /READABLE_MAP.md disagree on any ID, definition, status, or behavior, halt immediately with zero file edits and report the collision`).
+  4. Commit and push all `8` files atomically (`chore(sync): add v0.2 tandem maps, /docs/governance/ suite, and AGENTS.md halt rule`) prior to starting `ENG-EXP`.
+
+### `ENG-EXP` — Milestone `2.5` (`ENG-EXP`): Single-App Liquid Expressive Design System, Debug Motion Sandbox & Shell Upgrade
+- **Status (`2026-12-03`):** `PENDING — GATED BEHIND ENG-M2 COMMIT & ENG-SYNC`
+- **Technical Scope:**
+  - Executed inside a fresh `+ New Conversation` in `Antigravity` anchored to verified `ENG-M2` package paths (`SURF-04`) within the **single** Android project (`minSdk 29` retained).
+  - Adds `androidx.graphics:graphics-shapes` (`RoundedPolygon` + `Morph`) and Material 3 Expressive spring `MotionScheme` specs (`Spring.DampingRatioLowBouncy` / spatial & effects spring tokens) in `app/build.gradle.kts`.
+  - Creates isolated package `ui/expressive/` containing reusable Liquid Expressive primitives: **(1)** animated multi-stop sweep/linear luminous gradient pill borders (`Modifier.drawWithCache` + bloom), **(2)** scalloped/starburst polygon morphing indicators (`graphics-shapes`), **(3)** spring-physics morphing cards/pills and `SharedTransitionLayout` (`animateBounds`) icon-to-app launch containers, **(4)** `API 31+` hardware `RenderEffect` frosted-glass backdrop blur with translucent tonal surface fallback on `API 29–30`, and **(5)** `API 33+` programmable AGSL `RuntimeShader` dark aurora/halftone particle wave backdrops and Slot `22` ghost-corruption shaders with Compose `Canvas`/gradient fallbacks on `API 29–32`.
+  - Mounts an internal **Expressive Motion Sandbox** screen gated strictly behind `BuildConfig.DEBUG` (accessible solely via debug gesture/dev-menu or debug activity intent; **`0` icons added to the public `18 / 21 / 22` home grid** per `INV-07`) to verify `60fps` frame pacing on `Googlebook OS`, and upgrades the **Fake Phone Lock Screen, Home Grid launches, and SIM Settings screen** with Liquid Expressive motion/chrome while preserving `INV-02` (`0` glass/aurora chrome inside `Micro App 01`).
+  - Verified via JVM unit tests + `bash gradlew testDebugUnitTest assembleDebug` + visual `60fps` inspection on `Googlebook OS` prior to Git commit/push.
+
+### `ENG-M3` — Milestone 3 (`M3`): `Micro App 01` Nameless Dark-Mode Visual & Kinetic Text Engine
+- **Status (`2026-12-03`):** `PENDING — GATED BEHIND ENG-EXP COMPLETION`
+- **Technical Scope:**
+  - Executed inside a fresh `+ New Conversation` in `Antigravity` reusing `ui/expressive/` spring and shader primitives strictly inside text/shatter mechanics while keeping `Micro App 01`'s canvas pure `#000000` (`Name: NONE` hiding all contact chrome per `INV-02`).
+  - Loads `speakers.json` and synthetic `app_01_end_reader.json`; implements `@layout` (`stream`, `clash 2`/`3`, `crush`, `scatter`), temporal pacing (`@pause`, `@space abyss`/`large`, `@require tap`, `@interrupt`, `@screen shatter`/`clear`), `@clock` updates (`18:18 -> 18:22`), `@timestamp`, and Mute-aware `@sound` + `@haptic`.
+  - Implements `60fps` Compose inline rendering for `{{bend}}`, `{{pronoun}}`, `{{pry}}` (two-finger/hold parting isolated cleanly from vertical scroll), `{{anim}}` (`tremble`, `breathe`, `glitch`, `fade`), `{{size}}`, `{{omit: scramble N}}`, `{{omit: redact N}}`, `{{omit: strike}}`, `{{omit: backspace}}`, and `{{omit: system}}` (`0%` real story prose).
+
+### `ENG-M4` — Milestone 4 (`M4`): `Micro App 02` (`SYS.MIRROR`) Live Liquid-Expressive AI Terminal & Release-1 Empty APK Verification
+- **Status (`2026-12-03`):** `PENDING — GATED BEHIND ENG-M3 COMPLETION`
+- **Technical Scope:**
+  - Executed inside a fresh `+ New Conversation` in `Antigravity` applying `ui/expressive/` Liquid Expressive chrome to `Micro App 02` (`SYS.MIRROR`): luminous gradient input pill, `graphics-shapes` scalloped morphing generation indicator, AGSL/canvas dark aurora & halftone wave backdrop, frosted-glass top/bottom controls (`API 31+` blur / `API 29–30` tonal fallback), and spring-staggered live streaming token cards.
+  - Executes `@live_model [Speaker_ID]`, `@context_rules`, and `@await_user_input` over HTTPS against the Gemini API using strictly the encrypted SIM key validated in `ENG-M2`, styling replies in `[Speaker_ID]`'s exact `Color`, `Font`, `Size`, and `Align`, handling network drops/rate limits diegetically without crashing, and passing `python3` compiler tests + `bash gradlew testDebugUnitTest assembleDebug` to seal the `0%`-prose Release-1 Empty Android Engine.
+
+---
+
+## SEC-04: Stage Group 2 — Pre-Prose Sync & One-Shot Creative Manuscript Pipeline
+
+### `CRT-01` — Pre-Authoring Closure of Deferred Creative Registries (`DEF-01`–`DEF-05`)
+- **Status (`2026-12-03`):** `HELD — OPENS AFTER ENG-M4 EMPTY APK PASSES`
+- **Technical Scope:** Inside a clean creative-authoring thread in `[THIS RESPONDING MODEL]`, `THE COMMANDING END USER` resolves `DEF-01` through `DEF-05` and updates `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` in tandem (`v0.x`).
+
+### `CRT-02` — On-Disk Parser & Schema Read-Only Sync (`Antigravity` -> `[THIS RESPONDING MODEL]`)
+- **Status (`2026-12-03`):** `HELD — GATED BEHIND CRT-01`
+- **Technical Scope:** `THE COMMANDING END USER` attaches the exact on-disk `tools/compile_scripts.py` file as a read-only reference into `[THIS RESPONDING MODEL]` so `100%` of emitted `@` commands, `[Speaker_ID]` headers, and `{{...}}` tags conform byte-for-byte to the deployed `M1` parser regexes.
+
+### `CRT-03` — One-Shot Final Authoring of Release-1 `raw_scripts/*.txt` Files
+- **Status (`2026-12-03`):** `HELD — GATED BEHIND CRT-02`
+- **Technical Scope:** Air-gapping all raw private biographical files outside Git, production `.txt` scripts (`00_PHONE_SHELL.txt`, `01_SPEAKERS.txt`, `APP_01_END_READER.txt`, `APP_02_LIVE_TERMINAL.txt`) are emitted in one final-draft pass and placed into `raw_scripts/` replacing `M1` synthetic placeholders.
+
+### `CRT-04` — Two-Step Compilation & `Antigravity` Tag-Only Collision Pass (`0` Spoken Words Altered)
+- **Status (`2026-12-03`):** `HELD — GATED BEHIND CRT-03`
+- **Technical Scope:** `python3 tools/compile_scripts.py` strips `100%` of `//` author notes and emits production `.json` bundles into `app/src/main/assets/compiled/`. During on-device verification, `Antigravity` MUST NOT add, delete, or alter **any** spoken literary word, pronoun token, or punctuation mark (`0` spoken words altered)—adjusting strictly `@` directives, `{{...}}` wrapper delimiters, or Compose layout containers if viewport overflow surfaces.
+
+### `CRT-05` — Release-1 Public-Ready APK Build, Privacy Byte-Scan & Git Tag Seal
+- **Status (`2026-12-03`):** `HELD — GATED BEHIND CRT-04`
+- **Technical Scope:** Execute automated grep/byte-scan over `app/src/main/assets/compiled/*.json` and unpacked release APK assets confirming `0` `//` comments, `0` private names, `0` plaintext behind `scramble`/`redact` spans, `0` exposed debug sandbox routes in release builds, and `0` API keys; build signed Release-1 `.apk`; and tag `v1.0.0-release1` on GitHub.
+
+---
+
+## SEC-05: Stage Group 3 — Post-Release-1 Infinite Modular Micro-App Expansion (`LEX-52`)
+
+### `EXP-01` — Self-Contained Micro-App Isolation Contract (`One New Idea = One New Micro App`)
+- Post-Release-1 additions MUST ship as independent micro-app modules (`raw_scripts/APP_03_<NAME>.txt` -> `app/src/main/assets/compiled/app_03_<name>.json` + isolated Compose package `ui/apps/app03/`) under `DUAL-HORIZON SCOPE LAW AND HUB-AND-SPOKE COMPARTMENTALIZATION`, sharing `01_SPEAKERS.txt`, `ui/expressive/`, and Fake Phone OS services without mutating `APP_01` or `APP_02` prose/logic.
+
+### `EXP-02` — Native `"Phone OS System Update"` Delivery & Slot `18` / `21` / `22` Rules
+- New micro apps mount into `00_PHONE_SHELL.txt` either by adding new `@app_slot` grid icons or transitioning reserved locked slots (`18` `"UPDATING..."`, `21` `"PENDING"`) to `active` as diegetic Fake Phone OS updates while preserving `INV-07` (`0` explicit explanation of `18 / 21 / 22`).
+
+### `EXP-03` — Reserved Candidate Expansion Micro-App Archetypes (`APP_03+`)
+- Non-binding candidate containers held outside Release 1: **(a)** `Notes / Drafts App` (strikethroughs, backspace edits, `$1+1=3$` fragments), **(b)** `Forum / Thread Reader` (`benjoemin18`, `[DELETED BY SYSTEM — SLOT 22]` tombstones), **(c)** `Audio / Waveform Scrubber` (halfway latch split), and **(d)** `System Info / Quoted "Terms of Service" Viewer` rendering `/docs/governance/END_USER_TOS.md`.
+
+### `EXP-04` — Tandem Map Version Increment Protocol (`v0.2 -> v0.3+`)
+- Prior to implementing any `EXP-01` micro app or altering any `SEC-01`–`SEC-06` parameter, `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` MUST be incremented in tandem (`v0.3`, `v0.4`, ...) with synchronized `SEC-07` revision entries and verified against `SYNC-02`.
+
+---
+
+## SEC-06: Open Deferred Creative Parameters Register (Held Until Stage Group 2)
+
+### `DEF-01` — Master Speaker Registry Identities, Visual Styles & Numeric Sub-Links (`01_SPEAKERS.txt`)
+- **Status:** `DEFERRED UNTIL CRT-01` — Exact count of `[Speaker_ID]` entries, `Name: NONE` vs. archetypal handles (e.g., `benjoemin18`), hex/preset colors (e.g., `#182122`), font pairings, sizes, alignments, speeds, and `18 / 21 / 22` persona groupings remain unlocked.
+
+### `DEF-02` — Veiled Personal Recipient Slots & Omnipersonal Pronoun Choreography
+- **Status:** `DEFERRED UNTIL CRT-01` — Exact mapping of anonymous private-recognition sections, pronoun rotation sequences (`{{pronoun: I / you / he / she / they / we / it}}`), and veiled comparative motifs (`0` real names, `0` literal real-world events) remain unlocked.
+
+### `DEF-03` — Polysemous Word-Bending Pairs (Including `"Worth"` / `"Words"`) & Tactile `Pry` Layers
+- **Status:** `DEFERRED UNTIL CRT-01` — Exact `{{bend: wordA | wordB}}` lexical pairs (including resolution of `"worth"` / `"words"`) and `{{pry: surface || inner}}` dual-layer placements remain unlocked.
+
+### `DEF-04` — Exact Placement Rules Across the Three Omission Modes (`scramble`, `redact`, `strike`/`backspace`/`system`)
+- **Status:** `DEFERRED UNTIL CRT-01` — Narrative distribution of `{{omit: scramble N}}`, `{{omit: redact N}}`, and visible self-erasure/system-deletion tags across scripts remains unlocked.
+
+### `DEF-05` — Total Literary Scale, Movement Architecture & `18 / 21 / 22` Beat Placements
+- **Status:** `DEFERRED UNTIL CRT-01` — Target word-count range for `APP_01_END_READER.txt`, internal movement/threshold divisions, and exact timestamps/clock shifts (`18:18`, `18:22`, `21`) remain unlocked.
+
+---
+
+## SEC-07: Tandem Revision Log
+
+### `REV-01` — `v0.1` (`2026-12-02`, `CMDUSREXE RDMPRNT`)
+- Initialized `/TECHNICAL_MAP.md (v0.1)` in `1:1` tandem lockstep with `/READABLE_MAP.md (v0.1)`, binding Day-0 `LCK0` invariants (`INV-01`–`INV-08`), three-surface governance (`SURF-01`–`SURF-04`), Stage Groups `1`–`3`, and deferred creative parameters (`DEF-01`–`DEF-05`).
+
+### `REV-02` — `v0.2` (`2026-12-03`, `CMDUSREXE SYNCB3`)
+- Updated `/TECHNICAL_MAP.md (v0.2)` in `1:1` tandem lockstep with `/READABLE_MAP.md (v0.2)` and the `5`-file `/docs/governance/` suite (`END_USER_TOS.md`, `MILA.md`, `MILA_POST_TURN_1.md`, `READABLE_MAP_TEMPLATE.md`, `TECHNICAL_MAP_TEMPLATE.md`). Embedded verbatim `SEC-00A` (`LEX-00`–`LEX-54`), updated `ENG-SYNC` for `/docs/governance/` placement, and added `ENG-EXP` (Single-App Liquid Expressive Design System in `ui/expressive/`, `androidx.graphics:graphics-shapes`, Material 3 Expressive springs, `SharedTransitionLayout`, `API 31` `RenderEffect` blur / `API 33` AGSL `RuntimeShader` fallbacks, `BuildConfig.DEBUG` Motion Sandbox, and Shell/`SYS.MIRROR` expressive chrome while preserving `INV-02` `#000000` isolation on `Micro App 01`).
