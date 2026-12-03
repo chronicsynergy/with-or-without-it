@@ -1,0 +1,13 @@
+// SYNTHETIC ENGINE TEST SCRIPT — 0% STORY PROSE
+// SECRET_DO_NOT_LEAK: shell header private author note
+
+@network mandatory_cloud_ai // SECRET_DO_NOT_LEAK: cloud gate note
+@clock 18:18 // SECRET_DO_NOT_LEAK: default status clock
+@notifications silent 21 // SECRET_DO_NOT_LEAK: silent notification state
+@sound_default on // SECRET_DO_NOT_LEAK: audio default
+
+@app_slot 01 | active | APP_01_END_READER | label: NONE | icon: dark_bubble // SECRET_DO_NOT_LEAK: slot 01
+@app_slot 02 | active | APP_02_LIVE_TERMINAL | label: SYS.MIRROR | icon: terminal // SECRET_DO_NOT_LEAK: slot 02
+@app_slot 18 | locked | NONE | label: NONE | icon: locked // SECRET_DO_NOT_LEAK: slot 18
+@app_slot 21 | locked | NONE | label: NONE | icon: locked // SECRET_DO_NOT_LEAK: slot 21
+@app_slot 22 | ghost | NONE | label: NONE | icon: ghost // SECRET_DO_NOT_LEAK: slot 22

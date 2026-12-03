@@ -1,0 +1,50 @@
+// SYNTHETIC SPEAKER REGISTRY — 0% STORY PROSE
+// SECRET_DO_NOT_LEAK: speaker registry private note
+
+[Speaker_Alpha] // SECRET_DO_NOT_LEAK: primary serif speaker
+Name: NONE // SECRET_DO_NOT_LEAK: nameless render check
+Color: #E6E6E6
+Font: serif
+Size: normal
+Align: left
+Speed: measured
+
+[Speaker_Beta]
+Name: NONE
+Color: #9EC5FE
+Font: sans
+Size: large
+Align: right
+Speed: fast // SECRET_DO_NOT_LEAK: inline speed note
+
+[Speaker_Gamma]
+Name: NONE
+Color: #C5B3E6
+Font: pixel
+Size: small
+Align: center
+Speed: slow
+
+[Speaker_Delta]
+Name: NONE
+Color: #F2D399
+Font: handwritten
+Size: whisper
+Align: left
+Speed: frantic
+
+[Speaker_Screen]
+Name: NONE
+Color: #FFFFFF
+Font: sans
+Size: screen
+Align: center
+Speed: instant
+
+[Speaker_Terminal]
+Name: SYS.MIRROR
+Color: #7FD1AE
+Font: mono
+Size: shout
+Align: left
+Speed: instant

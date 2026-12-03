@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "speakers": {
+    "Speaker_Alpha": {
+      "id": "Speaker_Alpha",
+      "name": null,
+      "color": "#E6E6E6",
+      "font": "serif",
+      "size": "normal",
+      "align": "left",
+      "speed": "measured"
+    },
+    "Speaker_Beta": {
+      "id": "Speaker_Beta",
+      "name": null,
+      "color": "#9EC5FE",
+      "font": "sans",
+      "size": "large",
+      "align": "right",
+      "speed": "fast"
+    },
+    "Speaker_Gamma": {
+      "id": "Speaker_Gamma",
+      "name": null,
+      "color": "#C5B3E6",
+      "font": "pixel",
+      "size": "small",
+      "align": "center",
+      "speed": "slow"
+    },
+    "Speaker_Delta": {
+      "id": "Speaker_Delta",
+      "name": null,
+      "color": "#F2D399",
+      "font": "handwritten",
+      "size": "whisper",
+      "align": "left",
+      "speed": "frantic"
+    },
+    "Speaker_Screen": {
+      "id": "Speaker_Screen",
+      "name": null,
+      "color": "#FFFFFF",
+      "font": "sans",
+      "size": "screen",
+      "align": "center",
+      "speed": "instant"
+    },
+    "Speaker_Terminal": {
+      "id": "Speaker_Terminal",
+      "name": "SYS.MIRROR",
+      "color": "#7FD1AE",
+      "font": "mono",
+      "size": "shout",
+      "align": "left",
+      "speed": "instant"
+    }
+  }
+}

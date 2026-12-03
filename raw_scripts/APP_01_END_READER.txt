@@ -1,0 +1,69 @@
+// SYNTHETIC READER TEST SCRIPT — 0% STORY PROSE
+// SECRET_DO_NOT_LEAK: top-of-file author scratchpad
+
+@clock 18:18 // SECRET_DO_NOT_LEAK: initial clock cue
+@timestamp CALIBRATION_SEQUENCE_01 // SECRET_DO_NOT_LEAK: timestamp note
+@layout stream
+@sound tick
+
+[Speaker_Alpha] // SECRET_DO_NOT_LEAK: speaker switch note
+Synthetic stream calibration line one with {{bend: token_a | token_b // SECRET_DO_NOT_LEAK: bend note}} active.
+Pronoun cycle test: {{pronoun: I / you / he / she / they / we / it}} verified. // SECRET_DO_NOT_LEAK: end-of-line note
+Surface layer test: {{pry: outer calibration text || inner calibration text // SECRET_DO_NOT_LEAK: pry note}}.
+
+@pause 1.5s
+@haptic pulse
+
+[Speaker_Beta]
+Animation suite check: {{anim: tremble | tremble sample}}, {{anim: breathe | breathe sample}}, {{anim: glitch | glitch sample}}, and {{anim: fade | fade sample}}.
+Inline scale check: {{size: whisper | low amplitude sample}} followed by {{size: shout | high amplitude sample}}.
+
+@space large
+@require tap
+
+[Speaker_Alpha]
+Omission check alpha: {{omit: scramble 9 // SECRET_DO_NOT_LEAK: scramble source}} and {{omit: redact 7 // SECRET_DO_NOT_LEAK: redact source}} inline.
+Omission check beta: {{omit: strike | struck calibration sample}} then {{omit: backspace | draft value -> final value}}.
+Omission check gamma: {{omit: system "[DELETED BY SYSTEM — SLOT 22]"}}.
+
+@interrupt 0.8s
+@sound latch-shut
+
+@layout clash 2
+[Speaker_Alpha]
+Two-column clash left test line.
+---
+[Speaker_Beta]
+Two-column clash right test line.
+
+@layout clash 3
+[Speaker_Alpha]
+Three-column clash column one sample.
+---
+[Speaker_Beta]
+Three-column clash column two sample.
+---
+[Speaker_Gamma]
+Three-column clash column three sample.
+
+@layout crush
+[Speaker_Delta]
+Crush layout density test line one.
+Crush layout density test line two.
+
+@layout scatter
+[Speaker_Gamma]
+Scatter layout coordinate test line one.
+Scatter layout coordinate test line two.
+
+@space abyss
+@clock 18:22
+@haptic heartbeat
+@sound static
+@screen shatter
+@pause 1s
+@screen clear
+
+@layout stream
+[Speaker_Screen]
+End of synthetic calibration sequence.

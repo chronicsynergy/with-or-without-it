@@ -1,0 +1,16 @@
+// SYNTHETIC LIVE TERMINAL TEST SCRIPT — 0% STORY PROSE
+// SECRET_DO_NOT_LEAK: terminal private note
+
+@clock 18:18
+@layout stream
+@sound static
+
+[Speaker_Terminal]
+SYS.MIRROR synthetic terminal handshake ready. // SECRET_DO_NOT_LEAK: handshake note
+
+@live_model [Speaker_Terminal] // SECRET_DO_NOT_LEAK: live model header note
+@context_rules:
+- Synthetic calibration mode only; emit neutral system status lines. // SECRET_DO_NOT_LEAK: rule 1 note
+- Limit each synthetic response to two concise plain-text lines.
+@await_user_input: true // SECRET_DO_NOT_LEAK: input gate note
+@end_live_model

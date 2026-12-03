@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "app_id": "app_02_live_terminal",
+  "source_file": "APP_02_LIVE_TERMINAL.txt",
+  "nodes": [
+    {
+      "type": "clock",
+      "time": "18:18",
+      "line": 4
+    },
+    {
+      "type": "layout",
+      "mode": "stream",
+      "line": 5
+    },
+    {
+      "type": "sound",
+      "cue": "static",
+      "respects_mute": true,
+      "line": 6
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Terminal",
+      "spans": [
+        {
+          "type": "text",
+          "text": "SYS.MIRROR synthetic terminal handshake ready."
+        }
+      ],
+      "line": 9,
+      "layout": "stream"
+    },
+    {
+      "type": "live_model",
+      "speaker_id": "Speaker_Terminal",
+      "context_rules": [
+        "Synthetic calibration mode only; emit neutral system status lines.",
+        "Limit each synthetic response to two concise plain-text lines."
+      ],
+      "await_user_input": true,
+      "line": 11
+    }
+  ]
+}

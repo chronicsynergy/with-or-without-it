@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "app_id": "app_01_end_reader",
+  "source_file": "APP_01_END_READER.txt",
+  "nodes": [
+    {
+      "type": "clock",
+      "time": "18:18",
+      "line": 4
+    },
+    {
+      "type": "timestamp",
+      "label": "CALIBRATION_SEQUENCE_01",
+      "line": 5
+    },
+    {
+      "type": "layout",
+      "mode": "stream",
+      "line": 6
+    },
+    {
+      "type": "sound",
+      "cue": "tick",
+      "respects_mute": true,
+      "line": 7
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Alpha",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Synthetic stream calibration line one with "
+        },
+        {
+          "type": "bend",
+          "primary": "token_a",
+          "secondary": "token_b",
+          "variants": [
+            "token_a",
+            "token_b"
+          ]
+        },
+        {
+          "type": "text",
+          "text": " active."
+        }
+      ],
+      "line": 10,
+      "layout": "stream"
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Alpha",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Pronoun cycle test: "
+        },
+        {
+          "type": "pronoun",
+          "options": [
+            "I",
+            "you",
+            "he",
+            "she",
+            "they",
+            "we",
+            "it"
+          ]
+        },
+        {
+          "type": "text",
+          "text": " verified."
+        }
+      ],
+      "line": 11,
+      "layout": "stream"
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Alpha",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Surface layer test: "
+        },
+        {
+          "type": "pry",
+          "surface": "outer calibration text",
+          "hidden": "inner calibration text"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ],
+      "line": 12,
+      "layout": "stream"
+    },
+    {
+      "type": "pause",
+      "seconds": 1.5,
+      "duration_ms": 1500,
+      "line": 14
+    },
+    {
+      "type": "haptic",
+      "pattern": "pulse",
+      "line": 15
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Beta",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Animation suite check: "
+        },
+        {
+          "type": "anim",
+          "effect": "tremble",
+          "text": "tremble sample"
+        },
+        {
+          "type": "text",
+          "text": ", "
+        },
+        {
+          "type": "anim",
+          "effect": "breathe",
+          "text": "breathe sample"
+        },
+        {
+          "type": "text",
+          "text": ", "
+        },
+        {
+          "type": "anim",
+          "effect": "glitch",
+          "text": "glitch sample"
+        },
+        {
+          "type": "text",
+          "text": ", and "
+        },
+        {
+          "type": "anim",
+          "effect": "fade",
+          "text": "fade sample"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ],
+      "line": 18,
+      "layout": "stream"
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Beta",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Inline scale check: "
+        },
+        {
+          "type": "size",
+          "size": "whisper",
+          "text": "low amplitude sample"
+        },
+        {
+          "type": "text",
+          "text": " followed by "
+        },
+        {
+          "type": "size",
+          "size": "shout",
+          "text": "high amplitude sample"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ],
+      "line": 19,
+      "layout": "stream"
+    },
+    {
+      "type": "space",
+      "size": "large",
+      "line": 21
+    },
+    {
+      "type": "require",
+      "action": "tap",
+      "line": 22
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Alpha",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Omission check alpha: "
+        },
+        {
+          "type": "omit",
+          "mode": "scramble",
+          "length": 9
+        },
+        {
+          "type": "text",
+          "text": " and "
+        },
+        {
+          "type": "omit",
+          "mode": "redact",
+          "length": 7
+        },
+        {
+          "type": "text",
+          "text": " inline."
+        }
+      ],
+      "line": 25,
+      "layout": "stream"
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Alpha",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Omission check beta: "
+        },
+        {
+          "type": "omit",
+          "mode": "strike",
+          "text": "struck calibration sample"
+        },
+        {
+          "type": "text",
+          "text": " then "
+        },
+        {
+          "type": "omit",
+          "mode": "backspace",
+          "erased": "draft value",
+          "kept": "final value"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ],
+      "line": 26,
+      "layout": "stream"
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Alpha",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Omission check gamma: "
+        },
+        {
+          "type": "omit",
+          "mode": "system",
+          "label": "[DELETED BY SYSTEM — SLOT 22]"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ],
+      "line": 27,
+      "layout": "stream"
+    },
+    {
+      "type": "interrupt",
+      "seconds": 0.8,
+      "duration_ms": 800,
+      "line": 29
+    },
+    {
+      "type": "sound",
+      "cue": "latch-shut",
+      "respects_mute": true,
+      "line": 30
+    },
+    {
+      "type": "clash",
+      "column_count": 2,
+      "columns": [
+        {
+          "index": 0,
+          "items": [
+            {
+              "type": "utterance",
+              "speaker_id": "Speaker_Alpha",
+              "spans": [
+                {
+                  "type": "text",
+                  "text": "Two-column clash left test line."
+                }
+              ],
+              "line": 34
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "items": [
+            {
+              "type": "utterance",
+              "speaker_id": "Speaker_Beta",
+              "spans": [
+                {
+                  "type": "text",
+                  "text": "Two-column clash right test line."
+                }
+              ],
+              "line": 37
+            }
+          ]
+        }
+      ],
+      "line": 32
+    },
+    {
+      "type": "clash",
+      "column_count": 3,
+      "columns": [
+        {
+          "index": 0,
+          "items": [
+            {
+              "type": "utterance",
+              "speaker_id": "Speaker_Alpha",
+              "spans": [
+                {
+                  "type": "text",
+                  "text": "Three-column clash column one sample."
+                }
+              ],
+              "line": 41
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "items": [
+            {
+              "type": "utterance",
+              "speaker_id": "Speaker_Beta",
+              "spans": [
+                {
+                  "type": "text",
+                  "text": "Three-column clash column two sample."
+                }
+              ],
+              "line": 44
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "items": [
+            {
+              "type": "utterance",
+              "speaker_id": "Speaker_Gamma",
+              "spans": [
+                {
+                  "type": "text",
+                  "text": "Three-column clash column three sample."
+                }
+              ],
+              "line": 47
+            }
+          ]
+        }
+      ],
+      "line": 39
+    },
+    {
+      "type": "layout",
+      "mode": "crush",
+      "line": 49
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Delta",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Crush layout density test line one."
+        }
+      ],
+      "line": 51,
+      "layout": "crush"
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Delta",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Crush layout density test line two."
+        }
+      ],
+      "line": 52,
+      "layout": "crush"
+    },
+    {
+      "type": "layout",
+      "mode": "scatter",
+      "line": 54
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Gamma",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Scatter layout coordinate test line one."
+        }
+      ],
+      "line": 56,
+      "layout": "scatter"
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Gamma",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Scatter layout coordinate test line two."
+        }
+      ],
+      "line": 57,
+      "layout": "scatter"
+    },
+    {
+      "type": "space",
+      "size": "abyss",
+      "line": 59
+    },
+    {
+      "type": "clock",
+      "time": "18:22",
+      "line": 60
+    },
+    {
+      "type": "haptic",
+      "pattern": "heartbeat",
+      "line": 61
+    },
+    {
+      "type": "sound",
+      "cue": "static",
+      "respects_mute": true,
+      "line": 62
+    },
+    {
+      "type": "screen",
+      "effect": "shatter",
+      "line": 63
+    },
+    {
+      "type": "pause",
+      "seconds": 1.0,
+      "duration_ms": 1000,
+      "line": 64
+    },
+    {
+      "type": "screen",
+      "effect": "clear",
+      "line": 65
+    },
+    {
+      "type": "layout",
+      "mode": "stream",
+      "line": 67
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Screen",
+      "spans": [
+        {
+          "type": "text",
+          "text": "End of synthetic calibration sequence."
+        }
+      ],
+      "line": 69,
+      "layout": "stream"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "network": "mandatory_cloud_ai",
+  "clock_default": "18:18",
+  "notifications": {
+    "mode": "silent",
+    "badge_count": 21
+  },
+  "sound_default": "on",
+  "app_slots": [
+    {
+      "slot": "01",
+      "slot_number": 1,
+      "state": "active",
+      "app_id": "app_01_end_reader",
+      "label": null,
+      "icon": "dark_bubble"
+    },
+    {
+      "slot": "02",
+      "slot_number": 2,
+      "state": "active",
+      "app_id": "app_02_live_terminal",
+      "label": "SYS.MIRROR",
+      "icon": "terminal"
+    },
+    {
+      "slot": "18",
+      "slot_number": 18,
+      "state": "locked",
+      "app_id": null,
+      "label": null,
+      "icon": "locked"
+    },
+    {
+      "slot": "21",
+      "slot_number": 21,
+      "state": "locked",
+      "app_id": null,
+      "label": null,
+      "icon": "locked"
+    },
+    {
+      "slot": "22",
+      "slot_number": 22,
+      "state": "ghost",
+      "app_id": null,
+      "label": null,
+      "icon": "ghost"
+    }
+  ]
+}
