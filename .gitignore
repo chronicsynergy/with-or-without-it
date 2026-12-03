@@ -1,0 +1,28 @@
+# Android & Gradle build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+local.properties
+
+# IDE & OS clutter
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Secrets, API keys & signing keystores (NEVER commit)
+.env
+.env.*
+secrets.properties
+*.jks
+*.keystore
+
+# Optional private unstripped scratchpad (never tracked by Git)
+raw_scripts_private/
