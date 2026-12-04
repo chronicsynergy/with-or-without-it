@@ -1,11 +1,11 @@
-# READABLE_MAP.md (v0.2) — WITH_OR_WITHOUT_IT Plain-English Project & Alignment Roadmap
+# READABLE_MAP.md (v0.3) — WITH_OR_WITHOUT_IT Plain-English Project & Alignment Roadmap
 
-- **Document Version:** `v0.2` *(Non-final living roadmap; updated together with `/TECHNICAL_MAP.md` as plans evolve)*
+- **Document Version:** `v0.3` *(Non-final living roadmap; updated together with `/TECHNICAL_MAP.md` as plans evolve)*
 - **Temporal State Tag:** `ACTIVE — BOUNDED TO [2026-12-03] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`
-- **Authorizing Command:** `CMDUSREXE SYNCB3` *(incorporating Day-0 `CMDUSREXE LCK0` locks & `v0.1` `CMDUSREXE RDMPRNT` baseline)*
+- **Authorizing Command:** `CMDUSREXE M3SYNC2` *(advancing `v0.2` `CMDUSREXE SYNCB3`, Day-0 `CMDUSREXE LCK0` locks & `v0.1` `CMDUSREXE RDMPRNT` baseline)*
 - **Target Repository Path:** `/READABLE_MAP.md` *(Main Project Folder: `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/READABLE_MAP.md`)*
 - **Remote Git Origin:** `https://github.com/chronicsynergy/with-or-without-it.git` *(Branch: `main`, Private)*
-- **Paired Tandem Counterpart:** `/TECHNICAL_MAP.md` (`v0.2`)
+- **Paired Tandem Counterpart:** `/TECHNICAL_MAP.md` (`v0.3`)
 - **Synchronized Governance Suite (`5` Files in `/docs/governance/`):** `/docs/governance/END_USER_TOS.md`, `/docs/governance/MILA.md`, `/docs/governance/MILA_POST_TURN_1.md`, `/docs/governance/READABLE_MAP_TEMPLATE.md`, `/docs/governance/TECHNICAL_MAP_TEMPLATE.md`
 - **Day-0 Bound Companion Artifacts (`5` Core Files):** `/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`
 
@@ -19,7 +19,7 @@
 - **What Could Go Wrong:** Without a plain-English map tied to Day-0 files and a shared word-for-word glossary, technical instructions drift away from `THE COMMANDING END USER`'s actual creative plan.
 
 ### `SYNC-01` — Strict `1:1` Mirrored ID & Tandem Update Invariant (`LEX-54`)
-- **What Happens in Practice:** Every section (`SEC-00`, `SEC-00A`, and `SEC-01` through `SEC-07`) and every numbered item (`SYNC-00` through `REV-02`) has the exact same ID code and order in both `/READABLE_MAP.md` and `/TECHNICAL_MAP.md`.
+- **What Happens in Practice:** Every section (`SEC-00`, `SEC-00A`, and `SEC-01` through `SEC-07`) and every numbered item (`SYNC-00` through `REV-03`) has the exact same ID code and order in both `/READABLE_MAP.md` and `/TECHNICAL_MAP.md`.
 - **What Files Are Touched:** `/READABLE_MAP.md` and `/TECHNICAL_MAP.md` are always edited and saved to GitHub together (`v0.1`, `v0.2`, `v0.3`, ...).
 - **What Could Go Wrong:** Editing one map file without updating the other leaves the plain-English plan and the technical plan out of sync.
 
@@ -29,8 +29,8 @@
 - **What Could Go Wrong:** Without a mandatory full stop, a coding agent might follow technical jargon in `/TECHNICAL_MAP.md` and silently override what `THE COMMANDING END USER` approved in `/READABLE_MAP.md`.
 
 ### `SYNC-03` — Normative Conventions, Plain-English Directness & Day-0 File Preservation (`LEX-15`, `LEX-51`, `LEX-53`)
-- **What Happens in Practice:** `/READABLE_MAP.md` states literal facts about screens, files, and risks with zero loose everyday analogies (`ANALOGY-TO-RULE DRIFT` barred). Adoption of `/docs/governance/END_USER_TOS.md` is `100%` voluntary and non-legally-binding. The `5` Day-0 setup files and `/docs/governance/*` files stay intact on disk while these two `v0.2` map files track progress from Day 0 (`2026-12-02`) onward.
-- **What Files Are Touched:** Keeps `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, and `/docs/governance/*` intact; marks `v0.2` headers `ACTIVE` (editable) and Day-0 `LCK0` rules `CLOSED` (locked unless deliberately re-opened).
+- **What Happens in Practice:** `/READABLE_MAP.md` states literal facts about screens, files, and risks with zero loose everyday analogies (`ANALOGY-TO-RULE DRIFT` barred). Adoption of `/docs/governance/END_USER_TOS.md` is `100%` voluntary and non-legally-binding. The `5` Day-0 setup files and `/docs/governance/*` files stay intact on disk while these two `v0.3` map files track progress from Day 0 (`2026-12-02`) onward.
+- **What Files Are Touched:** Keeps `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, and `/docs/governance/*` intact; marks `v0.3` headers `ACTIVE` (editable) and Day-0 `LCK0` rules `CLOSED` (re-opened on `2026-12-03` solely for `INV-06` `120Hz` synchronization under `LEX-53`).
 - **What Could Go Wrong:** Loose analogies hide technical conflicts, and deleting Day-0 or governance spec files mid-build breaks active `Antigravity` rules.
 
 ---
@@ -127,7 +127,7 @@
 
 ## SEC-01: Day-0 Locked Architectural & Privacy Invariants (`LCK0`)
 
-- **Section Closure Tag:** `CLOSED — BOUNDED TO [2026-12-02] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`
+- **Section Closure Tag:** `CLOSED — BOUNDED TO [2026-12-02] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE` *(Re-opened on `[2026-12-03]` strictly for `INV-06` `120Hz` VSYNC synchronization under `LEX-53`)*
 
 ### `INV-01` — Two-Step Plain-Text Build Pipeline & Comment-Stripping Firewall (`BL-1: B`)
 - **What Happens on Screen / In Workflow:** Writing is done in ordinary `.txt` files using simple `@` stage commands and `{{...}}` word tags, then run through the Python converter script before building the Android app.
@@ -150,14 +150,14 @@
 - **What Could Go Wrong:** Hardcoding `THE COMMANDING END USER`'s personal API key inside app files would leak the key publicly and charge `THE COMMANDING END USER` for every stranger's AI usage.
 
 ### `INV-05` — Multi-Style Text Animations, Diegetic Sounds & Haptics (`BL-5: A`)
-- **What Happens on Screen:** Text supports streaming lines, `2`- or `3`-column simultaneous clashing voices, narrowing margins (`crush`), scattered text, timed pauses, mid-line interruptions, screen shatters, `2`-word double-meaning splits (`bend`), cycling pronouns (`pronoun`), hold/spread hidden subtext (`pry`), word motion (`tremble`, `breathe`, `glitch`, `fade`), and subtle phone sounds (`tick`, `latch-shut`, `static`) plus vibrations (`pulse`, `heartbeat`) controlled by the fake phone's top-bar Mute switch.
+- **What Happens on Screen:** Text supports streaming lines, `2`- or `3`-column simultaneous clashing voices, narrowing margins (`crush`), scattered text, timed pauses, mid-line interruptions, screen shatters, `2`-word double-meaning splits (`bend`), cycling pronouns (`pronoun`), hold/spread hidden subtext (`pry`), word motion (`tremble`, `breathe`, `glitch`, `fade`), and subtle phone sounds (`tick`, `latch-shut`, `static`) plus vibrations (`pulse`, `heartbeat`) controlled by the fake phone's top-bar Mute switch, running at uncapped native display refresh rates up to `120Hz+` (`FrameRateCategory.High` hints on `120Hz`-capable displays, `0` hardcoded `16ms`/`60fps` caps, and automatic native VSYNC fallback on `60Hz`/`90Hz` displays).
 - **What Files Are Touched:** `app/src/main/res/font/` (`5` bundled offline fonts), audio/haptic controllers, and Compose text-rendering files.
-- **What Could Go Wrong:** Missing local font files crash Android builds, and playing sound when muted breaks expected phone behavior.
+- **What Could Go Wrong:** Missing local font files crash Android builds, hardcoded `60fps`/`16ms` caps block `120Hz` smoothness, and playing sound when muted breaks expected phone behavior.
 
-### `INV-06` — Three Omission Modes, Direct Art References & `100%` Nameless Real-World Privacy (`Turn 9 Lock` + `M1`)
-- **What Happens on Screen:** Supports **(1)** live `60fps` cycling symbol scrambles (`scramble N`), **(2)** solid black redaction cutouts (`redact N`), and **(3)** visible strikethroughs, live backspace rewrites, and `[DELETED BY SYSTEM — SLOT 22]` blocks. Scripts may directly mention non-personal art like *Minecraft*, while every real person in `THE COMMANDING END USER`'s life stays `100%` unnamed behind pronouns.
+### `INV-06` — Three Omission Modes, Direct Art References & `100%` Nameless Real-World Privacy (`Turn 9 Lock`, `M1` & `v0.3` `120Hz` Sync)
+- **What Happens on Screen:** Supports **(1)** live width-matched symbol scrambles (`scramble N`) running at uncapped native VSYNC up to `120Hz+` and swapping symbols on every display VSYNC tick (`120` swaps/second on `120Hz` panels; `90` swaps/second on `90Hz` panels; `60` swaps/second on `60Hz` panels), **(2)** solid black redaction cutouts (`redact N`), and **(3)** visible strikethroughs, live backspace rewrites, and `[DELETED BY SYSTEM — SLOT 22]` blocks. Scripts may directly mention non-personal art like *Minecraft*, while every real person in `THE COMMANDING END USER`'s life stays `100%` unnamed behind pronouns.
 - **What Files Are Touched:** `tools/compile_scripts.py` stores **only the number `N`** for `scramble` and `redact` (zero hidden words in `.json` files). Private reference files (`WITH_IT.md`, `SELF_CONFERENCE.md`, screenshots) stay out of Git (`raw_scripts_private/` is ignored by `.gitignore`).
-- **What Could Go Wrong:** Storing real words underneath a scramble tag would allow anyone inspecting the `.apk` files to read hidden private text.
+- **What Could Go Wrong:** Storing real words underneath a scramble tag would allow anyone inspecting the `.apk` files to read hidden private text, and capping `scramble N` at `60fps` would prevent `120`-swap/second VSYNC cadence on `120Hz` screens.
 
 ### `INV-07` — Unexplained Environmental & Textual `18 / 21 / 22` Puzzle Architecture (`BL-6: A`)
 - **What Happens on Screen:** The fake phone silently displays `18:18` / `18:22` on the clock, `21` on the status/notification counter, locked `"UPDATING..."` on Slot `18`, locked `"PENDING"` on Slot `21`, a faint unlabeled corrupted outline on Slot `22`, and numbers inside usernames/timestamps (`benjoemin18`, `21m ago`)—with **zero** pop-ups, hints, debug icons, or text explaining what `18`, `21`, or `22` mean.
@@ -181,7 +181,7 @@
 ### `SURF-02` — Local Coding & Verification Surface (`Antigravity` on `Googlebook OS`) & Conversation Reset Rules
 - **What Happens on Screen:** Runs in `Local Checkout` and `Default` approval mode (`Turbo` kept off).
   1. **Small bug inside the current milestone (`1`–`2` tries):** Keep using the same `Antigravity` chat.
-  2. **Starting the next milestone (`ENG-EXP -> M3`, `M3 -> M4`) or a new feature:** Click **`+ New Conversation`** in `Antigravity`'s top-left sidebar so old chat clutter is wiped clean while `/AGENTS.md`, `/docs/governance/END_USER_TOS.md`, and both `v0.2` map files reload fresh from the folder.
+  2. **Starting the next milestone (`ENG-SYNC -> ENG-EXP`, `ENG-EXP -> M3`, `M3 -> M4`) or a new feature:** Click **`+ New Conversation`** in `Antigravity`'s top-left sidebar so old chat clutter is wiped clean while `/AGENTS.md`, `/docs/governance/END_USER_TOS.md`, and both `v0.3` map files reload fresh from the folder.
   3. **Agent gets stuck `3+` times on the same error:** Run `git checkout .` in Terminal to undo broken edits, click **`+ New Conversation`**, and bring the error message to `[THIS RESPONDING MODEL]`.
 - **What Files Are Touched:** Edits code and script assets inside `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/`.
 - **What Could Go Wrong:** Keeping one giant endless chat open in `Antigravity` causes the agent to confuse old instructions with new ones.
@@ -209,31 +209,31 @@
 - **Summary:** Built `tools/compile_scripts.py`, `tools/test_compiler.py`, `4` synthetic `0%`-story test `.txt` scripts in `raw_scripts/`, and `4` compiled `.json` files in `app/src/main/assets/compiled/`, verifying `100%` removal of `//` private notes.
 
 ### `ENG-M2` — Milestone 2 (`M2`): Native Android Compose Shell, `18 / 21 / 22` Home Grid & Cloud SIM Gate
-- **Status (`2026-12-03`):** `M2 FINISHED IN ANTIGRAVITY — AWAITING POST-RUN AUDIT & GIT COMMIT`
-- **What Happens on Screen:** Builds the installable Android app shell, dark lock screen, home screen (`18:18` clock, `21` counter, Mute switch, Slot `01` unlabeled dark bubble, Slot `02` `SYS.MIRROR`, locked Slots `18` & `21`, ghost Slot `22`), and `"SIM & Network"` Gemini API key lock screen leading to `[M3 STAGE READY]` and `[M4 STAGE READY]` placeholders.
+- **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main — commit c35baba)`
+- **What Happens on Screen:** Builds the installable Android app shell, dark lock screen, home screen (`18:18` clock, `21` counter, Mute switch, Slot `01` unlabeled dark bubble, Slot `02` `SYS.MIRROR`, locked Slots `18` & `21`, ghost Slot `22`), and `"SIM & Network"` Gemini API key lock screen leading to `[M3 STAGE READY]` and `[M4 STAGE READY]` placeholders inside the two micro apps.
 - **What Files Are Touched:** Gradle build files, `AndroidManifest.xml`, `5` font files in `app/src/main/res/font/`, Kotlin Fake Phone shell/SIM-gate code, and unit tests (`local.properties` stays out of Git).
-- **Immediate Next Step & Risk Check:** Paste `Antigravity`'s `M2` completion report plus `git status` and `find app/src -maxdepth 5 -type f` into `[THIS RESPONDING MODEL]` to verify zero leaked files or rule breaks before committing and pushing `M2` to GitHub.
+- **What Could Go Wrong:** Hardcoding keys or letting untracked files slip past `.gitignore` would expose secrets or private notes—both kept out of commit `c35baba`.
 
-### `ENG-SYNC` — Post-`M2` Placement of `v0.2` Maps, `/docs/governance/` Suite & Dual-Map `AGENTS.md` Binding
-- **Status (`2026-12-03`):** `STAGED — EXECUTE IMMEDIATELY AFTER ENG-M2 AUDIT & GIT PUSH`
-- **What Happens in Practice:** Right after `M2` is audited and pushed to GitHub so `git status` is clean: **(1)** create `/docs/governance/` and place `END_USER_TOS.md`, `MILA.md`, `MILA_POST_TURN_1.md`, `READABLE_MAP_TEMPLATE.md`, and `TECHNICAL_MAP_TEMPLATE.md` inside it, **(2)** place `READABLE_MAP.md (v0.2)` and `TECHNICAL_MAP.md (v0.2)` in the main project folder, **(3)** update `/AGENTS.md` Section 1 so `Antigravity` reads both `v0.2` maps and `/docs/governance/END_USER_TOS.md` and halts immediately if they ever disagree, and **(4)** commit and push all `8` files together.
-- **What Could Go Wrong:** Dropping files into the folder before `M2` is committed mixes uncommitted `M2` code with governance setup; forgetting `/READABLE_MAP.md` in `/AGENTS.md` prevents `Antigravity` from checking both maps for mismatches.
+### `ENG-SYNC` — Post-`M2` Placement of `v0.3` Maps, `/docs/governance/` Suite & Day-0 Governance Alignment
+- **Status (`2026-12-03`):** `IN PROGRESS — 5 /docs/governance/ FILES & v0.2 MAPS PUSHED (b0ee999); v0.3 MAPS & DAY-0 SYNC STAGED FOR COMMIT`
+- **What Happens in Practice:** **(1)** The `5` `/docs/governance/` files (`END_USER_TOS.md`, `MILA.md`, `MILA_POST_TURN_1.md`, `READABLE_MAP_TEMPLATE.md`, `TECHNICAL_MAP_TEMPLATE.md`) are placed and pushed to `origin/main` (`b0ee999`), **(2)** updated `/AGENTS.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/docs/AUTHORING_STANDARD.md`, `/README.md`, and `v0.3` `/READABLE_MAP.md` + `/TECHNICAL_MAP.md` are placed on disk, and **(3)** all `6` updated files are committed and pushed together (`120Hz` VSYNC + `SYNC-02` halt rule).
+- **What Could Go Wrong:** Placing Batch 1 Day-0 files on disk without placing `v0.3` `/READABLE_MAP.md` and `/TECHNICAL_MAP.md` simultaneously would create a version mismatch under `SYNC-02`.
 
 ### `ENG-EXP` — Milestone `2.5` (`ENG-EXP`): Single-App Liquid Expressive Design System, Debug Motion Sandbox & Shell Upgrade
-- **Status (`2026-12-03`):** `PENDING — GATED BEHIND ENG-M2 COMMIT & ENG-SYNC`
-- **What Happens on Screen:** Upgrades the single Android app (`M2` foundation kept intact) with Google AI-era **Liquid Expressive** motion and lighting: bouncy spring physics on buttons/cards, smooth icon-to-full-screen app opening morphs, scalloped/starburst morphing loading shapes (`graphics-shapes`), glowing multi-color gradient pill borders, subtle dark aurora/dot-wave background washes, frosted glass bars (live GPU blur on Android 12+ with clean translucent tint fallback on Android 10–11), and animated shader effects (GPU shaders on Android 13+ with smooth gradient glow fallback on older versions). Includes a hidden developer-only **Motion Sandbox** screen (accessible only in debug builds, never shown on the public `18 / 21 / 22` home grid) to test `60fps` animations on `Googlebook OS` first, then applies Liquid Expressive styling to the **Fake Phone Lock/Home/SIM Shell** and **`SYS.MIRROR` (`Micro App 02`)** while keeping **`Micro App 01`**'s canvas `100%` pitch-black (`INV-02`).
+- **Status (`2026-12-03`):** `PENDING — GATED BEHIND ENG-SYNC COMPLETION`
+- **What Happens on Screen:** Upgrades the single Android app (`M2` foundation kept intact) with Google AI-era **Liquid Expressive** motion and lighting at uncapped native display refresh rates up to `120Hz+` (`FrameRateCategory.High` hints on `120Hz`-capable displays, `0` hardcoded `16ms`/`60fps` caps, automatic native VSYNC fallback on `60Hz`/`90Hz` displays): bouncy spring physics on buttons/cards, smooth icon-to-full-screen app opening morphs, scalloped/starburst morphing loading shapes (`graphics-shapes`), glowing multi-color gradient pill borders, subtle dark aurora/dot-wave background washes, frosted glass bars (live GPU blur on Android 12+ with clean translucent tint fallback on Android 10–11), and animated shader effects (GPU shaders on Android 13+ with smooth gradient glow fallback on older versions). Includes a hidden developer-only **Motion Sandbox** screen (accessible only in debug builds, never shown on the public `18 / 21 / 22` home grid) to test `120Hz` animations on `Googlebook OS` first, then applies Liquid Expressive styling to the **Fake Phone Lock/Home/SIM Shell** and **`SYS.MIRROR` (`Micro App 02`)** while keeping **`Micro App 01`**'s canvas `100%` pitch-black (`INV-02`).
 - **What Files Are Touched:** `app/build.gradle.kts` (adding official `androidx.graphics:graphics-shapes` and Material 3 motion libraries), `ui/expressive/` reusable animation/shader components and debug Motion Sandbox, Fake Phone Shell UI files, and unit tests (started in `+ New Conversation` in `Antigravity`).
 - **What Could Go Wrong:** GPU shader crashes on older Android versions if `API 31/33` fallbacks are skipped, or accidentally adding a Sandbox icon to the public home grid—both prevented by strict API version checks and `BuildConfig.DEBUG`-only access.
 
 ### `ENG-M3` — Milestone 3 (`M3`): `Micro App 01` Nameless Dark-Mode Visual & Kinetic Text Engine
 - **Status (`2026-12-03`):** `PENDING — GATED BEHIND ENG-EXP COMPLETION`
-- **What Happens on Screen:** Replaces the `[M3 STAGE READY: APP_01]` placeholder with the full `Micro App 01` visual reader—displaying synthetic test lines across pure pitch-black space (`0` glass/aurora chrome per `INV-02`) using spring physics and shaders strictly inside the text: custom colors, `5` fonts, `6` text sizes, `2`/`3`-column clashes, narrowing walls, screen shatters, `60fps` `§k` scrambles, redaction bars, word-bending, cycling pronouns, touch-pry hidden subtext, clock shifts (`18:18` to `18:22`), haptics, and mute-aware latch/tick sounds (`0%` real story words).
+- **What Happens on Screen:** Replaces the `[M3 STAGE READY: APP_01]` placeholder with the full `Micro App 01` visual reader—displaying synthetic test lines across pure pitch-black space (`0` glass/aurora chrome per `INV-02`) using spring physics and shaders strictly inside the text: custom colors, `5` fonts, `6` text sizes, `2`/`3`-column clashes, narrowing walls, screen shatters, `§k` scrambles running at uncapped native VSYNC up to `120Hz+` (`120` symbol swaps/second on `120Hz` panels; `90` swaps/second on `90Hz` panels; `60` swaps/second on `60Hz` panels), redaction bars, word-bending, cycling pronouns, touch-pry hidden subtext, clock shifts (`18:18` to `18:22`), haptics, and mute-aware latch/tick sounds (`0%` real story words).
 - **What Files Are Touched:** Kotlin UI/animation engine files for `Micro App 01` and `M3` unit tests (started in `+ New Conversation` in `Antigravity`).
 - **What Could Go Wrong:** Animation lag, overlapping column text on narrow screens, or `pry` touch gestures conflicting with vertical scrolling—all tested and tuned using the `ui/expressive/` primitives before real writing starts.
 
 ### `ENG-M4` — Milestone 4 (`M4`): `Micro App 02` (`SYS.MIRROR`) Live Liquid-Expressive AI Terminal & Release-1 Empty APK Verification
 - **Status (`2026-12-03`):** `PENDING — GATED BEHIND ENG-M3 COMPLETION`
-- **What Happens on Screen:** Replaces the `[M4 STAGE READY: SYS.MIRROR]` placeholder with the full Liquid Expressive live AI terminal—featuring a glowing gradient input pill, scalloped morphing thinking indicator, dark aurora/halftone ambient backdrop, and spring-animated streaming reply cards styled in the chosen speaker's exact color and font using the saved SIM key (`0%` real story prose).
+- **What Happens on Screen:** Replaces the `[M4 STAGE READY: SYS.MIRROR]` placeholder with the full Liquid Expressive live AI terminal at uncapped native VSYNC up to `120Hz+`—featuring a glowing gradient input pill, scalloped morphing thinking indicator, dark aurora/halftone ambient backdrop, and spring-animated streaming reply cards styled in the chosen speaker's exact color and font using the saved SIM key (`0%` real story prose).
 - **What Files Are Touched:** Kotlin live-API streaming client and `Micro App 02` Liquid Expressive UI files (started in `+ New Conversation` in `Antigravity`), ending in a complete, installable empty `.apk` app.
 - **What Could Go Wrong:** Network timeout crashes, API rate-limit errors, or frame drops while streaming live tokens over animated shaders—handled cleanly inside the fake phone UI before Stage Group 2 begins.
 
@@ -277,7 +277,7 @@
 ### `EXP-03` — Reserved Candidate Expansion Micro-App Archetypes (`APP_03+`)
 - **What Could Be Added Later:** Optional future micro apps held safely outside Release 1, such as a **Notes / Drafts App** (crossed-out thoughts, `$1+1=3$`), a **Forum / Comments App** (angry commenter `benjoemin18`, deleted Slot `22` posts), an **Audio / Lyric Scrubber App**, or a **System `"Terms of Service"` Reader** displaying `/docs/governance/END_USER_TOS.md`.
 
-### `EXP-04` — Tandem Map Version Increment Protocol (`v0.2 -> v0.3+`)
+### `EXP-04` — Tandem Map Version Increment Protocol (`v0.3 -> v0.4+`)
 - **What Happens in Practice:** Before starting any `APP_03+` expansion or changing any project rule, `/READABLE_MAP.md` and `/TECHNICAL_MAP.md` are updated together to the next `v0.x` version and checked for `100%` agreement.
 
 ---
@@ -297,7 +297,7 @@
 - **Status:** `LEFT OPEN UNTIL CRT-01` — Where live `§k` scrambles, black redaction bars, and visible strikethrough/backspace edits appear across the manuscript.
 
 ### `DEF-05` — Total Literary Scale, Movement Architecture & `18 / 21 / 22` Beat Placements
-- **Status:** `LEFT OPEN UNTIL CRT-01` — Total word-count target, internal movement breaks, and exact clock/timestamp placements across `Micro App 01` and `Micro App 02`.
+- **Status:** `LEFT OPEN UNTIL CRT-01` — Target word-count range for `APP_01_END_READER.txt`, internal movement/threshold divisions, and exact timestamps/clock shifts (`18:18`, `18:22`, `21`).
 
 ---
 
@@ -308,3 +308,6 @@
 
 ### `REV-02` — `v0.2` (`2026-12-03`, `CMDUSREXE SYNCB3`)
 - Synchronized `/READABLE_MAP.md (v0.2)` in `1:1` lockstep with `/TECHNICAL_MAP.md (v0.2)` and the `5`-file `/docs/governance/` suite (`END_USER_TOS.md`, `MILA.md`, `MILA_POST_TURN_1.md`, `READABLE_MAP_TEMPLATE.md`, `TECHNICAL_MAP_TEMPLATE.md`). Embedded the complete `ALL-CAPS` Canonical Definitions & Terms Registry (`SEC-00A`: `LEX-00`–`LEX-54`), updated `ENG-SYNC` for `/docs/governance/` placement, and added `ENG-EXP` (Single-App Liquid Expressive Design System, Debug Motion Sandbox, `API 31/33` fallbacks, and Shell/`SYS.MIRROR` expressive chrome while preserving `Micro App 01`'s pitch-black `INV-02` void).
+
+### `REV-03` — `v0.3` (`2026-12-03`, `CMDUSREXE M3SYNC2`)
+- Advanced `/READABLE_MAP.md` (`v0.3`) in `1:1` tandem lockstep with `/TECHNICAL_MAP.md` (`v0.3`) and updated Day-0 specifications (`AGENTS.md`, `docs/ARCHITECTURE_BLUEPRINT.md`, `docs/AUTHORING_STANDARD.md`, `README.md` via `CMDUSREXE M3SYNC1`; `/.gitignore` verified untouched). Integrated uncapped `120Hz` native VSYNC execution (`FrameRateCategory.High` hints on `120Hz`-capable displays, `0` hardcoded `16ms`/`60fps` caps, automatic native VSYNC fallback on `60Hz`/`90Hz` displays, and `120` swaps/second `{{omit: scramble N}}` glyph mutations on every VSYNC tick on `120Hz` panels) and reconciled `ENG-M2` (`c35baba`) and `ENG-SYNC` (`b0ee999`) Git statuses.
