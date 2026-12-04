@@ -1,12 +1,9 @@
 package com.chronicsynergy.withorwithoutit.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.sp
 
 object PhoneColors {
     val DesktopBackdrop = Color(0xFF020305)
@@ -37,34 +34,10 @@ private val DarkPhoneColorScheme = darkColorScheme(
     error = PhoneColors.SignalLost,
 )
 
-private val DarkPhoneTypography = Typography(
-    headlineLarge = TextStyle(
-        fontFamily = AppFontFamilies.Mono,
-        fontSize = 42.sp,
-        letterSpacing = 2.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = AppFontFamilies.Mono,
-        fontSize = 15.sp,
-        letterSpacing = 1.2.sp,
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = AppFontFamilies.Sans,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = AppFontFamilies.Mono,
-        fontSize = 10.sp,
-        letterSpacing = 0.8.sp,
-    ),
-)
-
 @Composable
 fun FakePhoneTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = DarkPhoneColorScheme,
-        typography = DarkPhoneTypography,
         content = content,
     )
 }

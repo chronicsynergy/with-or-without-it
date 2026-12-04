@@ -12,8 +12,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chronicsynergy.withorwithoutit.data.AndroidNetworkStatusProvider
 import com.chronicsynergy.withorwithoutit.data.AndroidShellFeedbackController
 import com.chronicsynergy.withorwithoutit.data.AssetShellConfigDataSource
-import com.chronicsynergy.withorwithoutit.data.EncryptedSimPreferencesRepository
 import com.chronicsynergy.withorwithoutit.data.HttpsGeminiKeyValidator
+import com.chronicsynergy.withorwithoutit.data.KeyStoreSimPreferencesRepository
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellViewModel
 import com.chronicsynergy.withorwithoutit.ui.expressive.requestHighRefreshWindowMode
 import com.chronicsynergy.withorwithoutit.ui.screens.FakePhoneShellApp
@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: PhoneShellViewModel by viewModels {
         PhoneShellViewModel.Factory(
             shellConfigDataSource = AssetShellConfigDataSource(applicationContext.assets),
-            simPreferencesRepository = EncryptedSimPreferencesRepository(applicationContext),
+            simPreferencesRepository = KeyStoreSimPreferencesRepository(applicationContext),
             geminiKeyValidator = HttpsGeminiKeyValidator(),
             networkStatusProvider = networkStatusProvider,
             feedbackController = AndroidShellFeedbackController(applicationContext),

@@ -1,3 +1,11 @@
+/**
+ * Shared-bounds transition modifier and spring-morphing capsule container (`INV-05`).
+ *
+ * Attribution:
+ * - Jetpack Compose `SharedTransitionScope` / `sharedBounds` `@Composable Modifier` idiom:
+ *   Copyright (C) The Android Open Source Project, Apache License 2.0
+ *   (`https://developer.android.com/develop/ui/compose/animation/shared-elements`).
+ */
 package com.chronicsynergy.withorwithoutit.ui.expressive
 
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -23,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -34,6 +41,7 @@ import com.chronicsynergy.withorwithoutit.ui.theme.AppFontFamilies
 import com.chronicsynergy.withorwithoutit.ui.theme.PhoneColors
 
 @OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
 fun Modifier.expressiveSharedBounds(
     sharedTransitionScope: SharedTransitionScope?,
     animatedVisibilityScope: AnimatedVisibilityScope?,
@@ -43,15 +51,13 @@ fun Modifier.expressiveSharedBounds(
     if (sharedTransitionScope == null || animatedVisibilityScope == null) {
         return this
     }
-    return this.composed {
-        with(sharedTransitionScope) {
-            sharedBounds(
-                sharedContentState = rememberSharedContentState(key = key),
-                animatedVisibilityScope = animatedVisibilityScope,
-                boundsTransform = { _, _ -> ExpressiveMotionTokens.spatialBoundsSpring },
-                clipInOverlayDuringTransition = OverlayClip(clipShape),
-            )
-        }
+    return with(sharedTransitionScope) {
+        this@expressiveSharedBounds.sharedBounds(
+            sharedContentState = rememberSharedContentState(key = key),
+            animatedVisibilityScope = animatedVisibilityScope,
+            boundsTransform = { _, _ -> ExpressiveMotionTokens.spatialBoundsSpring },
+            clipInOverlayDuringTransition = OverlayClip(clipShape),
+        )
     }
 }
 

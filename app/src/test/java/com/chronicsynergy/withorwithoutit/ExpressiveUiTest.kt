@@ -3,12 +3,12 @@ package com.chronicsynergy.withorwithoutit
 import android.app.Application
 import android.content.Context
 import android.graphics.Path as AndroidPath
-import android.graphics.RectF
 import androidx.compose.animation.core.Spring
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,7 +18,6 @@ import androidx.graphics.shapes.toPath
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chronicsynergy.withorwithoutit.data.AssetShellConfigDataSource
-import com.chronicsynergy.withorwithoutit.data.EncryptedSimPreferencesRepository
 import com.chronicsynergy.withorwithoutit.data.GeminiKeyValidator
 import com.chronicsynergy.withorwithoutit.data.NetworkStatusProvider
 import com.chronicsynergy.withorwithoutit.data.ShellFeedbackController
@@ -48,9 +47,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.LooperMode
 
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34], application = Application::class)
+@LooperMode(LooperMode.Mode.PAUSED)
+@Config(sdk = [37], application = Application::class)
 class ExpressiveUiTest {
 
     @get:Rule
@@ -67,7 +68,7 @@ class ExpressiveUiTest {
         isDebugBuild: Boolean = true,
         onlineFlow: MutableStateFlow<Boolean> = MutableStateFlow(true),
     ): PhoneShellViewModel {
-        val prefs = EncryptedSimPreferencesRepository(context).also { it.removeSimKey() }
+        val prefs = InMemorySimPreferencesRepository()
         return PhoneShellViewModel(
             shellConfigDataSource = AssetShellConfigDataSource(context.assets),
             simPreferencesRepository = prefs,
@@ -93,11 +94,12 @@ class ExpressiveUiTest {
         assertEquals(GlassRenderMode.API29_TRANSLUCENT_TONAL_FALLBACK, resolveGlassRenderMode(30))
         assertEquals(GlassRenderMode.API31_HARDWARE_RENDER_EFFECT, resolveGlassRenderMode(31))
         assertEquals(GlassRenderMode.API31_HARDWARE_RENDER_EFFECT, resolveGlassRenderMode(35))
+        assertEquals(GlassRenderMode.API31_HARDWARE_RENDER_EFFECT, resolveGlassRenderMode(37))
 
         assertEquals(ShaderRenderMode.API29_CANVAS_GRADIENT_FALLBACK, resolveShaderRenderMode(29))
         assertEquals(ShaderRenderMode.API29_CANVAS_GRADIENT_FALLBACK, resolveShaderRenderMode(32))
         assertEquals(ShaderRenderMode.API33_AGSL_RUNTIME_SHADER, resolveShaderRenderMode(33))
-        assertEquals(ShaderRenderMode.API33_AGSL_RUNTIME_SHADER, resolveShaderRenderMode(35))
+        assertEquals(ShaderRenderMode.API33_AGSL_RUNTIME_SHADER, resolveShaderRenderMode(37))
     }
 
     @Test
@@ -137,12 +139,10 @@ class ExpressiveUiTest {
             for (progress in listOf(0f, 0.5f, 1f)) {
                 val path = AndroidPath()
                 morph.toPath(progress = progress, path = path)
-                val bounds = RectF()
-                @Suppress("DEPRECATION")
-                path.computeBounds(bounds, true)
+                val bounds = path.asComposePath().getBounds()
                 assertFalse("Expected non-empty path for $preset at progress=$progress", path.isEmpty)
-                assertTrue(bounds.width() > 0f)
-                assertTrue(bounds.height() > 0f)
+                assertTrue(bounds.width > 0f)
+                assertTrue(bounds.height > 0f)
             }
         }
 

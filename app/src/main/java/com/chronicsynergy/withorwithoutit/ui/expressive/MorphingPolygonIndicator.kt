@@ -73,7 +73,6 @@ fun MorphingPolygonIndicator(
     preset: ExpressivePolygonPreset = ExpressivePolygonPreset.SCALLOPED_ORBIT,
     primaryColor: Color = ExpressivePalette.CyanGlow,
     secondaryColor: Color = ExpressivePalette.VioletAurora,
-    strokeOnly: Boolean = false,
 ) {
     val morph = remember(preset) { createExpressiveMorph(preset) }
     val androidPath = remember { AndroidPath() }
@@ -102,24 +101,16 @@ fun MorphingPolygonIndicator(
             colors = listOf(primaryColor, secondaryColor),
         )
 
-        if (strokeOnly) {
-            drawPath(
-                path = composePath,
-                brush = brush,
-                style = Stroke(width = 2.dp.toPx()),
-            )
-        } else {
-            drawPath(
-                path = composePath,
-                brush = brush,
-                alpha = 0.28f,
-                style = Fill,
-            )
-            drawPath(
-                path = composePath,
-                brush = brush,
-                style = Stroke(width = 1.6.dp.toPx()),
-            )
-        }
+        drawPath(
+            path = composePath,
+            brush = brush,
+            alpha = 0.28f,
+            style = Fill,
+        )
+        drawPath(
+            path = composePath,
+            brush = brush,
+            style = Stroke(width = 1.6.dp.toPx()),
+        )
     }
 }

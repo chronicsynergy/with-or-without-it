@@ -1,3 +1,12 @@
+/**
+ * Validated network reachability monitor (`INV-04`) and diegetic audio/haptic controller (`INV-05`).
+ *
+ * Attribution:
+ * - Android Platform `ConnectivityManager`, `NetworkCapabilities` (`NET_CAPABILITY_INTERNET` +
+ *   `NET_CAPABILITY_VALIDATED`), `VibratorManager`, and `Vibrator` contracts:
+ *   Copyright (C) The Android Open Source Project, Apache License 2.0
+ *   (`https://developer.android.com/training/monitoring-device-state/connectivity-status-type`).
+ */
 package com.chronicsynergy.withorwithoutit.data
 
 import android.content.Context
@@ -24,7 +33,7 @@ class AndroidNetworkStatusProvider(
 ) : NetworkStatusProvider {
 
     private val connectivityManager =
-        context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        context.applicationContext.getSystemService(ConnectivityManager::class.java)
 
     private val _isOnline = MutableStateFlow(queryActiveInternet())
     override val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
@@ -35,11 +44,23 @@ class AndroidNetworkStatusProvider(
         }
 
         override fun onLost(network: Network) {
-            _isOnline.value = queryActiveInternet()
+            val active = connectivityManager?.activeNetwork
+            _isOnline.value = if (active == null || active == network) {
+                false
+            } else {
+                hasValidatedInternet(connectivityManager.getNetworkCapabilities(active))
+            }
         }
 
-        override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
-            _isOnline.value = hasUsableInternet(networkCapabilities)
+        override fun onCapabilitiesChanged(
+            network: Network,
+            networkCapabilities: NetworkCapabilities,
+        ) {
+            _isOnline.value = hasValidatedInternet(networkCapabilities)
+        }
+
+        override fun onUnavailable() {
+            _isOnline.value = false
         }
     }
 
@@ -75,11 +96,15 @@ class AndroidNetworkStatusProvider(
         val cm = connectivityManager ?: return false
         val active = cm.activeNetwork ?: return false
         val capabilities = cm.getNetworkCapabilities(active) ?: return false
-        return hasUsableInternet(capabilities)
+        return hasValidatedInternet(capabilities)
     }
 
-    private fun hasUsableInternet(capabilities: NetworkCapabilities): Boolean {
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    companion object {
+        internal fun hasValidatedInternet(capabilities: NetworkCapabilities?): Boolean {
+            if (capabilities == null) return false
+            return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        }
     }
 }
 
@@ -96,11 +121,9 @@ class AndroidShellFeedbackController(
 
     private val vibrator: Vibrator? by lazy {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vm = appContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-            vm?.defaultVibrator
+            appContext.getSystemService(VibratorManager::class.java)?.defaultVibrator
         } else {
-            @Suppress("DEPRECATION")
-            appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            appContext.getSystemService(Vibrator::class.java)
         }
     }
 

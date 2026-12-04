@@ -153,33 +153,32 @@ For further information, contact: tavmjong @ free . fr.
 
 ---
 
-## 3. Open-Source Software & Platform SDK Dependencies (`Current & v0.5 Planned`)
+## 3. Open-Source Software & Platform SDK Dependencies (`ENG-OS-M0` Active Stack)
 
 ### 3.1 Android Open Source Project (`AOSP`) & AndroidX Jetpack
 - **Copyright Holder:** Copyright (C) The Android Open Source Project
 - **Upstream URLs:** `https://source.android.com/`, `https://developer.android.com/jetpack`, `https://cs.android.com/androidx`
 - **License:** Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`)
 - **Attributed Artifacts & Platform Modules:**
-  - **Android Gradle Plugin (`com.android.application`):** `8.7.3` on disk at `f447080`; scheduled upgrade to `9.5.0` in `ENG-OS-M0`.
-  - **Jetpack Compose (`androidx.compose:compose-bom`, `ui`, `ui-graphics`, `ui-tooling-preview`, `animation`, `material3`):** `2024.10.01` on disk at `f447080`; scheduled upgrade to `2026.11.01` in `ENG-OS-M0` (`SharedTransitionLayout`, `FrameRateCategory.High` / `preferredFrameRate`, `LayerOutsets`, `Modifier.dropShadow`, `Modifier.innerShadow`).
-  - **AndroidX Graphics-Shapes (`androidx.graphics:graphics-shapes`):** `1.0.1` (`RoundedPolygon`, `Morph`).
-  - **AndroidX WindowManager (`androidx.window:window`):** `1.5.0` scheduled in `ENG-OS-M0` (`WindowSizeClass.BREAKPOINTS_V2`, `FoldingFeature` posture/crease bounds).
-  - **Compose Material 3 Adaptive (`androidx.compose.material3.adaptive:adaptive`):** `1.3.0` scheduled in `ENG-OS-M0` (three-tier `Compact` / `Medium` / `Expanded` layout primitives).
-  - **AndroidX Activity (`androidx.activity:activity-compose`):** `enableEdgeToEdge`, `OnBackPressedDispatcher` / `BackHandler`.
-  - **AndroidX Lifecycle (`androidx.lifecycle:lifecycle-runtime-ktx`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-ktx`, `lifecycle-viewmodel-compose`):** `ViewModel`, `SavedStateHandle`, lifecycle-scoped `StateFlow` collection.
-  - **AndroidX Core (`androidx.core:core-ktx`):** `WindowInsetsControllerCompat`, `WindowInsetsCompat` (`displayCutout`, `ime`).
-  - **Android Platform Runtime APIs (`compileSdk 37` / `targetSdk 37` target in `ENG-OS-M0`):** `android.graphics.RuntimeShader` (`AGSL`), `android.hardware.Sensor.TYPE_HINGE_ANGLE`, `java.security.KeyStore` (`AndroidKeyStore` hardware-backed `AES/GCM/NoPadding`), `android.net.ConnectivityManager` (`NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED`).
-  - **Deprecated Transitive Artifact Slated for Purge in `ENG-OS-M0`:** `androidx.security:security-crypto:1.1.0-alpha06` (present at `f447080`; scheduled for `100%` removal in `ENG-OS-M0` in favor of direct `AndroidKeyStore` `AES-256-GCM`).
-  - **AndroidX Test (`androidx.test:core`, `androidx.test.ext:junit`, `androidx.compose.ui:ui-test-junit4`, `androidx.compose.ui:ui-test-manifest`):** Local JVM/UI verification harness (`src/test/`).
+  - **Android Gradle Plugin (`com.android.application`):** `9.5.0` (with AGP Built-In Kotlin on Gradle `9.6.1`).
+  - **Jetpack Compose (`androidx.compose:compose-bom`, `ui`, `ui-graphics`, `ui-tooling-preview`, `animation`, `material3`):** `2026.11.01` (`SharedTransitionLayout`, `FrameRateCategory.High` / `preferredFrameRate`, `LayerOutsets`, `Modifier.dropShadow`, `Modifier.innerShadow`).
+  - **AndroidX Graphics-Shapes (`androidx.graphics:graphics-shapes`):** `1.1.0` (`RoundedPolygon`, `Morph`).
+  - **AndroidX WindowManager (`androidx.window:window`):** `1.5.0` (`WindowSizeClass.BREAKPOINTS_V2`, `FoldingFeature` posture/crease bounds).
+  - **Compose Material 3 Adaptive (`androidx.compose.material3.adaptive:adaptive`):** `1.3.0` (three-tier `Compact` / `Medium` / `Expanded` layout primitives).
+  - **AndroidX Activity (`androidx.activity:activity-compose`):** `1.13.0` (`enableEdgeToEdge`, `OnBackPressedDispatcher` / `BackHandler`).
+  - **AndroidX Lifecycle (`androidx.lifecycle:lifecycle-runtime-ktx`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-ktx`, `lifecycle-viewmodel-compose`):** `2.11.1` (`ViewModel`, `SavedStateHandle`, lifecycle-scoped `StateFlow` collection).
+  - **AndroidX Core (`androidx.core:core-ktx`):** `1.19.1` (`WindowInsetsControllerCompat`, `WindowInsetsCompat` (`displayCutout`, `ime`)).
+  - **Android Platform Runtime APIs (`compileSdk 37.1` / `targetSdk 37` [Android 17]):** `android.graphics.RuntimeShader` (`AGSL`), `android.hardware.display.DisplayManager`, `android.os.VibratorManager` / `android.os.Vibrator`, `android.hardware.Sensor.TYPE_HINGE_ANGLE`, `java.security.KeyStore` + `android.security.keystore.KeyGenParameterSpec` (`AndroidKeyStore` hardware-backed `AES/GCM/NoPadding`), `android.net.ConnectivityManager` (`NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED`).
+  - **AndroidX Test (`androidx.test:core:1.7.0`, `androidx.test.ext:junit:1.3.0`, `androidx.compose.ui:ui-test-junit4`, `androidx.compose.ui:ui-test-manifest`):** Local JVM/UI verification harness (`src/test/`).
 
 ### 3.2 JetBrains Kotlin, Coroutines & Serialization
 - **Copyright Holder:** Copyright (C) 2010–2026 JetBrains s.r.o. and Kotlin Programming Language contributors
 - **Upstream URLs:** `https://github.com/JetBrains/kotlin`, `https://github.com/Kotlin/kotlinx.coroutines`, `https://github.com/Kotlin/kotlinx.serialization`
 - **License:** Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`)
 - **Attributed Artifacts:**
-  - Kotlin Gradle Plugins & Standard Library (`org.jetbrains.kotlin.android`, `org.jetbrains.kotlin.plugin.compose`, `org.jetbrains.kotlin.plugin.serialization` — `2.0.21` at `f447080`; scheduled upgrade to `2.2+` in `ENG-OS-M0`).
-  - Kotlin Coroutines (`org.jetbrains.kotlinx:kotlinx-coroutines-android`, `org.jetbrains.kotlinx:kotlinx-coroutines-test`).
-  - Kotlinx Serialization JSON (`org.jetbrains.kotlinx:kotlinx-serialization-json`).
+  - Kotlin Gradle Plugins & Standard Library (`org.jetbrains.kotlin.plugin.compose`, `org.jetbrains.kotlin.plugin.serialization`, AGP Built-In Kotlin — `2.4.21`).
+  - Kotlin Coroutines (`org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0`, `org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0`).
+  - Kotlinx Serialization JSON (`org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0`).
 
 ### 3.3 Chris Banes — `Haze`
 - **Author & Copyright Holder:** Copyright (C) Chris Banes (`https://chrisbanes.me/`)
@@ -190,7 +189,8 @@ For further information, contact: tavmjong @ free . fr.
 
 ### 3.4 Local Unit & Robolectric Test Runners (`src/test/` Only — Not Packaged in Release APK)
 - **JUnit 4 (`junit:junit:4.13.2`):** Copyright (C) JUnit Contributors (`https://junit.org/junit4/`), licensed under the Eclipse Public License 1.0 (`https://www.eclipse.org/legal/epl-v10.html`).
-- **Robolectric (`org.robolectric:robolectric:4.14.1`):** Copyright (C) Robolectric Contributors (`https://github.com/robolectric/robolectric`), licensed under the MIT License (`https://opensource.org/licenses/MIT`).
+- **Robolectric (`org.robolectric:robolectric:4.17`):** Copyright (C) Robolectric Contributors (`https://github.com/robolectric/robolectric`), licensed under the MIT License (`https://opensource.org/licenses/MIT`).
+- **Gradle Build Tool (`9.6.1` Wrapper):** Copyright (C) Gradle Inc. (`https://gradle.org/`), licensed under the Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`).
 - **Python 3 Standard Library (`tools/compile_scripts.py`, `tools/sync_governance.py`):** Copyright (C) Python Software Foundation (`https://www.python.org/`), Python Software Foundation License Version 2 (`0` third-party `pip` packages).
 
 ---

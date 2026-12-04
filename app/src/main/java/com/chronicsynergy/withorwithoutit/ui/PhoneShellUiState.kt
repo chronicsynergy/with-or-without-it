@@ -1,7 +1,6 @@
 package com.chronicsynergy.withorwithoutit.ui
 
 import com.chronicsynergy.withorwithoutit.model.AppSlotConfig
-import com.chronicsynergy.withorwithoutit.model.NetworkMode
 import com.chronicsynergy.withorwithoutit.model.NotificationMode
 import com.chronicsynergy.withorwithoutit.model.PhoneShellConfig
 
@@ -44,7 +43,4 @@ data class PhoneShellUiState(
 
     val hasActiveCloudSignal: Boolean
         get() = hasStoredSimKey && isSimValidated && isNetworkOnline
-
-    val isCloudGateEnforced: Boolean
-        get() = shellConfig.network == NetworkMode.MANDATORY_CLOUD_AI
 }

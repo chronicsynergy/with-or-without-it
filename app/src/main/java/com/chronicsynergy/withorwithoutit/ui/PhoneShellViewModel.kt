@@ -8,6 +8,7 @@ import com.chronicsynergy.withorwithoutit.data.GeminiKeyValidator
 import com.chronicsynergy.withorwithoutit.data.NetworkStatusProvider
 import com.chronicsynergy.withorwithoutit.data.ShellConfigDataSource
 import com.chronicsynergy.withorwithoutit.data.ShellFeedbackController
+import com.chronicsynergy.withorwithoutit.data.SimKeyStorageException
 import com.chronicsynergy.withorwithoutit.data.SimPreferencesRepository
 import com.chronicsynergy.withorwithoutit.data.SimValidationResult
 import com.chronicsynergy.withorwithoutit.model.AppSlotConfig
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
 class PhoneShellViewModel(
@@ -118,7 +120,7 @@ class PhoneShellViewModel(
 
             SlotState.ACTIVE -> {
                 val online = networkStatusProvider.refreshOnlineStatus()
-                val updated = _uiState.updateAndGetCompat {
+                val updated = _uiState.updateAndGet {
                     it.copy(isNetworkOnline = online)
                 }
 
@@ -193,17 +195,35 @@ class PhoneShellViewModel(
 
             when (result) {
                 SimValidationResult.Valid -> {
-                    simPreferencesRepository.saveValidatedSimKey(trimmed)
-                    val refreshedOnline = networkStatusProvider.refreshOnlineStatus()
-                    _uiState.update {
-                        it.copy(
-                            isValidatingKey = false,
-                            hasStoredSimKey = true,
-                            maskedSimKey = maskSimKey(trimmed),
-                            isSimValidated = true,
-                            isNetworkOnline = refreshedOnline,
-                            simStatusMessage = "SIM SIGNAL VERIFIED — CLOUD AI ACTIVE",
-                        )
+                    val saved = try {
+                        simPreferencesRepository.saveValidatedSimKey(trimmed)
+                        true
+                    } catch (_: SimKeyStorageException) {
+                        false
+                    }
+                    if (saved) {
+                        val refreshedOnline = networkStatusProvider.refreshOnlineStatus()
+                        _uiState.update {
+                            it.copy(
+                                isValidatingKey = false,
+                                hasStoredSimKey = true,
+                                maskedSimKey = maskSimKey(trimmed),
+                                isSimValidated = true,
+                                isNetworkOnline = refreshedOnline,
+                                simStatusMessage = "SIM SIGNAL VERIFIED — CLOUD AI ACTIVE",
+                            )
+                        }
+                    } else {
+                        _uiState.update {
+                            it.copy(
+                                isValidatingKey = false,
+                                hasStoredSimKey = false,
+                                maskedSimKey = null,
+                                isSimValidated = false,
+                                isNetworkOnline = online,
+                                simStatusMessage = "HARDWARE KEYSTORE ERROR — SIM KEY NOT SAVED",
+                            )
+                        }
                     }
                 }
 
@@ -256,16 +276,6 @@ class PhoneShellViewModel(
             "••••••••"
         } else {
             "••••••••${clean.takeLast(4)}"
-        }
-    }
-
-    private inline fun <T> MutableStateFlow<T>.updateAndGetCompat(transform: (T) -> T): T {
-        while (true) {
-            val prev = value
-            val next = transform(prev)
-            if (compareAndSet(prev, next)) {
-                return next
-            }
         }
     }
 

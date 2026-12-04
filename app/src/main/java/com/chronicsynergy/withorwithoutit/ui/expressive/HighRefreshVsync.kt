@@ -1,8 +1,19 @@
+/**
+ * High-refresh display mode selection and VSYNC frame-rate hint utilities (`INV-05`).
+ *
+ * Attribution:
+ * - Android Platform `DisplayManager`, `Display.Mode`, `WindowManager.LayoutParams.preferredDisplayModeId`,
+ *   and `View.setRequestedFrameRate` contracts: Copyright (C) The Android Open Source Project,
+ *   Apache License 2.0 (`https://developer.android.com/media/optimize/performance/frame-pacing`).
+ * - Jetpack Compose `withInfiniteAnimationFrameNanos`: Copyright (C) The Android Open Source Project,
+ *   Apache License 2.0 (`https://developer.android.com/jetpack/compose`).
+ */
 package com.chronicsynergy.withorwithoutit.ui.expressive
 
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.view.Display
 import android.view.View
@@ -14,8 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.isActive
@@ -81,18 +90,16 @@ private object Api35FrameRateHintHelper {
     }
 }
 
+private fun resolveDefaultDisplayViaManager(context: Context): Display? = runCatching {
+    context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+}.getOrNull()
+
 fun requestHighRefreshWindowMode(activity: Activity): DisplayRefreshProfile {
     val display: Display? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         Api30DisplayHelper.resolveDisplay(activity)
-            ?: runCatching {
-                @Suppress("DEPRECATION")
-                activity.windowManager?.defaultDisplay
-            }.getOrNull()
+            ?: resolveDefaultDisplayViaManager(activity)
     } else {
-        runCatching {
-            @Suppress("DEPRECATION")
-            activity.windowManager?.defaultDisplay
-        }.getOrNull()
+        resolveDefaultDisplayViaManager(activity)
     }
     if (display == null) {
         return DisplayRefreshProfile(
@@ -154,18 +161,17 @@ private tailrec fun Context.findActivityOrNull(): Activity? = when (this) {
 @Composable
 fun RequestHighRefreshRateEffect(
     active: Boolean = true,
-    targetHz: Float = 120f,
 ) {
     val view = LocalView.current
     val context = LocalContext.current
 
-    DisposableEffect(view, context, active, targetHz) {
+    DisposableEffect(view, context, active) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             runCatching {
                 Api35FrameRateHintHelper.setHighFrameRateHint(view, active)
             }
         }
-        if (active && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (active) {
             context.findActivityOrNull()?.let { activity ->
                 requestHighRefreshWindowMode(activity)
             }
@@ -179,11 +185,6 @@ fun RequestHighRefreshRateEffect(
             }
         }
     }
-}
-
-fun Modifier.highRefreshRateHint(active: Boolean = true): Modifier = composed {
-    RequestHighRefreshRateEffect(active = active)
-    this
 }
 
 @Composable

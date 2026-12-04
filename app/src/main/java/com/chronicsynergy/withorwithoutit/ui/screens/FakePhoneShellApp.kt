@@ -121,7 +121,7 @@ fun FakePhoneShellApp(
     onOpenDebugSandbox: () -> Unit = {},
     isDebugBuild: Boolean = BuildConfig.DEBUG,
 ) {
-    RequestHighRefreshRateEffect(active = true, targetHz = 120f)
+    RequestHighRefreshRateEffect(active = true)
     val isMicroApp01Active = uiState.route == PhoneRoute.StageReadyApp01
 
     ResponsivePhoneFrame {
@@ -753,20 +753,18 @@ private fun HomeAppSlotTile(
         when (slot.state) {
             SlotState.ACTIVE -> {
                 val tileShape = RoundedCornerShape(14.dp)
-                val baseTileModifier = Modifier
-                    .size(50.dp)
-                    .let { mod ->
-                        if (sharedBoundsKey != null) {
-                            mod.expressiveSharedBounds(
-                                sharedTransitionScope = sharedTransitionScope,
-                                animatedVisibilityScope = animatedVisibilityScope,
-                                key = sharedBoundsKey,
-                                clipShape = tileShape,
-                            )
-                        } else {
-                            mod
-                        }
-                    }
+                val baseTileModifier = if (sharedBoundsKey != null) {
+                    Modifier
+                        .size(50.dp)
+                        .expressiveSharedBounds(
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope,
+                            key = sharedBoundsKey,
+                            clipShape = tileShape,
+                        )
+                } else {
+                    Modifier.size(50.dp)
+                }
 
                 if (slot.icon == "terminal") {
                     Box(

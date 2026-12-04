@@ -5,9 +5,7 @@ import com.chronicsynergy.withorwithoutit.data.NetworkStatusProvider
 import com.chronicsynergy.withorwithoutit.data.PhoneShellJsonParser
 import com.chronicsynergy.withorwithoutit.data.ShellConfigDataSource
 import com.chronicsynergy.withorwithoutit.data.ShellFeedbackController
-import com.chronicsynergy.withorwithoutit.data.SimPreferencesRepository
 import com.chronicsynergy.withorwithoutit.data.SimValidationResult
-import com.chronicsynergy.withorwithoutit.data.StoredSimState
 import com.chronicsynergy.withorwithoutit.model.PhoneShellConfig
 import com.chronicsynergy.withorwithoutit.ui.PhoneRoute
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellViewModel
@@ -23,6 +21,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -33,7 +32,7 @@ class PhoneShellViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var shellConfig: PhoneShellConfig
-    private lateinit var fakePrefs: FakeSimPreferencesRepository
+    private lateinit var fakePrefs: InMemorySimPreferencesRepository
     private lateinit var fakeValidator: FakeGeminiKeyValidator
     private lateinit var fakeNetwork: FakeNetworkStatusProvider
     private lateinit var fakeFeedback: FakeFeedbackController
@@ -47,7 +46,7 @@ class PhoneShellViewModelTest {
         ).first { it.isFile }
         shellConfig = PhoneShellJsonParser.parse(file.readText(Charsets.UTF_8))
 
-        fakePrefs = FakeSimPreferencesRepository()
+        fakePrefs = InMemorySimPreferencesRepository()
         fakeValidator = FakeGeminiKeyValidator()
         fakeNetwork = FakeNetworkStatusProvider(initialOnline = true)
         fakeFeedback = FakeFeedbackController()
@@ -211,22 +210,25 @@ class PhoneShellViewModelTest {
         assertEquals(PhoneRoute.HomeGrid, releaseVm.uiState.value.route)
     }
 
-    private class FakeSimPreferencesRepository : SimPreferencesRepository {
-        private var state = StoredSimState()
+    @Test
+    fun `keystore write failure during SIM key save fails closed without unlocking cloud gate`() = runTest {
+        fakeValidator.nextResult = SimValidationResult.Valid
+        fakePrefs.failOnSave = true
 
-        override fun loadState(): StoredSimState = state
+        val vm = createViewModel()
+        vm.unlockPhone()
+        vm.openSimSettings()
+        vm.validateAndSaveSimKey("valid-test-token-fail-closed")
 
-        override fun saveValidatedSimKey(apiKey: String) {
-            state = state.copy(apiKey = apiKey, isValidated = true)
-        }
+        assertFalse(vm.uiState.value.hasStoredSimKey)
+        assertFalse(vm.uiState.value.isSimValidated)
+        assertFalse(vm.uiState.value.hasActiveCloudSignal)
+        assertNull(vm.uiState.value.maskedSimKey)
+        assertNull(fakePrefs.loadState().apiKey)
 
-        override fun removeSimKey() {
-            state = state.copy(apiKey = null, isValidated = false)
-        }
-
-        override fun saveMutedPreference(isMuted: Boolean) {
-            state = state.copy(mutedOverride = isMuted)
-        }
+        vm.navigateBackToHome()
+        vm.onAppSlotTapped(1)
+        assertTrue(vm.uiState.value.route is PhoneRoute.NoNetworkGate)
     }
 
     private class FakeGeminiKeyValidator : GeminiKeyValidator {

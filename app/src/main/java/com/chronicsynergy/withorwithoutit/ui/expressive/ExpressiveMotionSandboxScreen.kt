@@ -50,7 +50,7 @@ fun ExpressiveMotionSandboxScreen(
 ) {
     BackHandler(onBack = onBack)
 
-    RequestHighRefreshRateEffect(active = true, targetHz = 120f)
+    RequestHighRefreshRateEffect(active = true)
     val vsync by rememberUncappedVsyncClock(active = true)
 
     var capsuleExpanded by rememberSaveable { mutableStateOf(false) }

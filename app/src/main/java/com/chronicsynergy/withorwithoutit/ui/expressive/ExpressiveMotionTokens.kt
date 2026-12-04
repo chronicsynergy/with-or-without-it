@@ -18,11 +18,6 @@ object ExpressiveMotionTokens {
         stiffness = 700f,
     )
 
-    fun <T> spatialSlowSpring(): SpringSpec<T> = spring(
-        dampingRatio = 0.62f,
-        stiffness = Spring.StiffnessLow,
-    )
-
     val spatialBoundsSpring: SpringSpec<Rect> = spring(
         dampingRatio = Spring.DampingRatioLowBouncy,
         stiffness = 650f,
@@ -32,11 +27,6 @@ object ExpressiveMotionTokens {
     fun <T> effectsFastSpring(): SpringSpec<T> = spring(
         dampingRatio = Spring.DampingRatioNoBouncy,
         stiffness = 1600f,
-    )
-
-    fun <T> effectsDefaultSpring(): SpringSpec<T> = spring(
-        dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = 800f,
     )
 
     fun sparkleBounceSpring(): SpringSpec<Float> = spring(

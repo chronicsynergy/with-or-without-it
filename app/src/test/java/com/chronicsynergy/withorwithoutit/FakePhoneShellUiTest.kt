@@ -5,7 +5,7 @@ import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chronicsynergy.withorwithoutit.data.AssetShellConfigDataSource
-import com.chronicsynergy.withorwithoutit.data.EncryptedSimPreferencesRepository
 import com.chronicsynergy.withorwithoutit.data.GeminiKeyValidator
 import com.chronicsynergy.withorwithoutit.data.NetworkStatusProvider
 import com.chronicsynergy.withorwithoutit.data.ShellFeedbackController
@@ -31,9 +30,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.LooperMode
 
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34], application = Application::class)
+@LooperMode(LooperMode.Mode.PAUSED)
+@Config(sdk = [37], application = Application::class)
 class FakePhoneShellUiTest {
 
     @get:Rule
@@ -50,7 +51,7 @@ class FakePhoneShellUiTest {
         onlineFlow: MutableStateFlow<Boolean> = MutableStateFlow(true),
         validationResult: SimValidationResult = SimValidationResult.Valid,
     ): PhoneShellViewModel {
-        val prefs = EncryptedSimPreferencesRepository(context).also { it.removeSimKey() }
+        val prefs = InMemorySimPreferencesRepository()
         return PhoneShellViewModel(
             shellConfigDataSource = AssetShellConfigDataSource(context.assets),
             simPreferencesRepository = prefs,
