@@ -15,6 +15,7 @@ import com.chronicsynergy.withorwithoutit.data.AssetShellConfigDataSource
 import com.chronicsynergy.withorwithoutit.data.EncryptedSimPreferencesRepository
 import com.chronicsynergy.withorwithoutit.data.HttpsGeminiKeyValidator
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellViewModel
+import com.chronicsynergy.withorwithoutit.ui.expressive.requestHighRefreshWindowMode
 import com.chronicsynergy.withorwithoutit.ui.screens.FakePhoneShellApp
 import com.chronicsynergy.withorwithoutit.ui.theme.FakePhoneTheme
 
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
             geminiKeyValidator = HttpsGeminiKeyValidator(),
             networkStatusProvider = networkStatusProvider,
             feedbackController = AndroidShellFeedbackController(applicationContext),
+            isDebugBuild = BuildConfig.DEBUG,
         )
     }
 
@@ -39,6 +41,11 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        requestHighRefreshWindowMode(this)
+
+        if (BuildConfig.DEBUG && savedInstanceState == null && intent?.getBooleanExtra(EXTRA_DEBUG_SANDBOX, false) == true) {
+            viewModel.openDebugSandbox()
+        }
 
         setContent {
             FakePhoneTheme {
@@ -54,6 +61,8 @@ class MainActivity : ComponentActivity() {
                     onNavigateBackToHome = viewModel::navigateBackToHome,
                     onValidateSimKey = viewModel::validateAndSaveSimKey,
                     onRemoveSimKey = viewModel::removeSimKey,
+                    onOpenDebugSandbox = viewModel::openDebugSandbox,
+                    isDebugBuild = BuildConfig.DEBUG,
                 )
             }
         }
@@ -64,5 +73,9 @@ class MainActivity : ComponentActivity() {
             networkStatusProvider.unregister()
         }
         super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_DEBUG_SANDBOX = "com.chronicsynergy.withorwithoutit.EXTRA_DEBUG_SANDBOX"
     }
 }

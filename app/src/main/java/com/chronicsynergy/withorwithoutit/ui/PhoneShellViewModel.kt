@@ -3,6 +3,7 @@ package com.chronicsynergy.withorwithoutit.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.chronicsynergy.withorwithoutit.BuildConfig
 import com.chronicsynergy.withorwithoutit.data.GeminiKeyValidator
 import com.chronicsynergy.withorwithoutit.data.NetworkStatusProvider
 import com.chronicsynergy.withorwithoutit.data.ShellConfigDataSource
@@ -28,6 +29,7 @@ class PhoneShellViewModel(
     private val networkStatusProvider: NetworkStatusProvider,
     private val feedbackController: ShellFeedbackController,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val isDebugBuild: Boolean = BuildConfig.DEBUG,
 ) : ViewModel() {
 
     private val shellConfig = shellConfigDataSource.loadPhoneShell()
@@ -159,6 +161,16 @@ class PhoneShellViewModel(
         }
     }
 
+    fun openDebugSandbox() {
+        if (!isDebugBuild) return
+        _uiState.update {
+            it.copy(
+                route = PhoneRoute.DebugMotionSandbox,
+                simStatusMessage = null,
+            )
+        }
+    }
+
     fun validateAndSaveSimKey(rawKeyInput: String) {
         val trimmed = rawKeyInput.trim()
         if (trimmed.isEmpty()) {
@@ -263,6 +275,7 @@ class PhoneShellViewModel(
         private val geminiKeyValidator: GeminiKeyValidator,
         private val networkStatusProvider: NetworkStatusProvider,
         private val feedbackController: ShellFeedbackController,
+        private val isDebugBuild: Boolean = BuildConfig.DEBUG,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -272,6 +285,7 @@ class PhoneShellViewModel(
                 geminiKeyValidator = geminiKeyValidator,
                 networkStatusProvider = networkStatusProvider,
                 feedbackController = feedbackController,
+                isDebugBuild = isDebugBuild,
             ) as T
         }
     }

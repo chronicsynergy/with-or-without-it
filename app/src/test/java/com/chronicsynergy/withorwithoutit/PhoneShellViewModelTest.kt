@@ -58,7 +58,7 @@ class PhoneShellViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): PhoneShellViewModel = PhoneShellViewModel(
+    private fun createViewModel(isDebugBuild: Boolean = true): PhoneShellViewModel = PhoneShellViewModel(
         shellConfigDataSource = object : ShellConfigDataSource {
             override fun loadPhoneShell(): PhoneShellConfig = shellConfig
         },
@@ -67,6 +67,7 @@ class PhoneShellViewModelTest {
         networkStatusProvider = fakeNetwork,
         feedbackController = fakeFeedback,
         ioDispatcher = testDispatcher,
+        isDebugBuild = isDebugBuild,
     )
 
     @Test
@@ -192,6 +193,22 @@ class PhoneShellViewModelTest {
         vm.navigateBackToHome()
         vm.onAppSlotTapped(2)
         assertTrue(vm.uiState.value.route is PhoneRoute.NoNetworkGate)
+    }
+
+    @Test
+    fun `openDebugSandbox navigates only when isDebugBuild is true and is blocked in release builds`() {
+        val debugVm = createViewModel(isDebugBuild = true)
+        debugVm.unlockPhone()
+        debugVm.openDebugSandbox()
+        assertEquals(PhoneRoute.DebugMotionSandbox, debugVm.uiState.value.route)
+
+        debugVm.navigateBackToHome()
+        assertEquals(PhoneRoute.HomeGrid, debugVm.uiState.value.route)
+
+        val releaseVm = createViewModel(isDebugBuild = false)
+        releaseVm.unlockPhone()
+        releaseVm.openDebugSandbox()
+        assertEquals(PhoneRoute.HomeGrid, releaseVm.uiState.value.route)
     }
 
     private class FakeSimPreferencesRepository : SimPreferencesRepository {

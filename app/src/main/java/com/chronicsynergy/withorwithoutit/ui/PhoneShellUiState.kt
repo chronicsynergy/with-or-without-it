@@ -12,6 +12,7 @@ sealed interface PhoneRoute {
     data object SettingsSimNetwork : PhoneRoute
     data object StageReadyApp01 : PhoneRoute
     data object StageReadyApp02 : PhoneRoute
+    data object DebugMotionSandbox : PhoneRoute
 }
 
 data class RejectedSlotPulse(
