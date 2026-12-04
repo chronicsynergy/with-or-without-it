@@ -2,9 +2,9 @@
 
 - **Document Classification:** `REPOSITORY THIRD-PARTY SOFTWARE, FONT BINARY & DESIGN ATTRIBUTION LEDGER`
 - **Temporal State Tag:** `CLOSED — BOUNDED TO [2026-12-04] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`
-- **Authorizing Command:** `CMDUSREXE GOVV05 GOVERNANCE_HARDENING_ATTRIBUTION_AND_V05_MAP_REARCHITECTURE`
+- **Authorizing Command:** `CMDUSREXE GOVV06 TANDEM_V06_ROADMAP_ARCHITECTURE_ATTRIBUTION_AND_GOVERNANCE_SYNC`
 - **Target Repository Path:** `/THIRD_PARTY_NOTICES.md`
-- **Synchronized Governance & Roadmap Bindings:** `/READABLE_MAP.md` (`v0.5+`), `/TECHNICAL_MAP.md` (`v0.5+`), `/AGENTS.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/governance/END_USER_TOS.md` (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT`), `/docs/governance/MILA.md`, `/docs/governance/MILA_POST_TURN_1.md`
+- **Synchronized Governance & Roadmap Bindings:** `/READABLE_MAP.md` (`v0.6+`), `/TECHNICAL_MAP.md` (`v0.6+`), `/AGENTS.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/governance/END_USER_TOS.md` (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT`), `/docs/governance/MILA.md`, `/docs/governance/MILA_POST_TURN_1.md`
 - **Canonical Lexicon Binding (`LEX-00`–`LEX-54`):** Incorporates `LEX-00`–`LEX-54` verbatim by cross-reference to `/docs/governance/END_USER_TOS.md` (`ARTICLE II`) and `/TECHNICAL_MAP.md` (`SEC-00A`).
 - **Normative Keyword Convention (`BCP 14`):** The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `SHOULD NOT`, `RECOMMENDED`, `NOT RECOMMENDED`, `MAY`, and `OPTIONAL` in this document are to be interpreted as described in `BCP 14` (`RFC 2119`, `RFC 8174`) when, and only when, words appear in all capitals outside backticks. Backticked `ALL-CAPS` terms are governed by `LEX-00`–`LEX-54`.
 
@@ -168,7 +168,7 @@ For further information, contact: tavmjong @ free . fr.
   - **AndroidX Activity (`androidx.activity:activity-compose`):** `1.13.0` (`enableEdgeToEdge`, `OnBackPressedDispatcher` / `BackHandler`).
   - **AndroidX Lifecycle (`androidx.lifecycle:lifecycle-runtime-ktx`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-ktx`, `lifecycle-viewmodel-compose`):** `2.11.1` (`ViewModel`, `SavedStateHandle`, lifecycle-scoped `StateFlow` collection).
   - **AndroidX Core (`androidx.core:core-ktx`):** `1.19.1` (`WindowInsetsControllerCompat`, `WindowInsetsCompat` (`displayCutout`, `ime`)).
-  - **Android Platform Runtime APIs (`compileSdk 37.1` / `targetSdk 37` [Android 17]):** `android.graphics.RuntimeShader` (`AGSL`), `android.hardware.display.DisplayManager`, `android.os.VibratorManager` / `android.os.Vibrator`, `android.hardware.Sensor.TYPE_HINGE_ANGLE`, `java.security.KeyStore` + `android.security.keystore.KeyGenParameterSpec` (`AndroidKeyStore` hardware-backed `AES/GCM/NoPadding`), `android.net.ConnectivityManager` (`NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED`).
+  - **Android Platform Runtime APIs (`compileSdk 37.1` / `targetSdk 37` [Android 17]):** `android.graphics.RuntimeShader` (`AGSL`), `android.hardware.display.DisplayManager`, `android.media.SoundPool`, `android.os.VibratorManager` / `android.os.Vibrator`, `android.hardware.Sensor.TYPE_HINGE_ANGLE`, `java.security.KeyStore` + `android.security.keystore.KeyGenParameterSpec` (`AndroidKeyStore` hardware-backed `AES/GCM/NoPadding`), `android.net.ConnectivityManager` (`NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED`).
   - **AndroidX Test (`androidx.test:core:1.7.0`, `androidx.test.ext:junit:1.3.0`, `androidx.compose.ui:ui-test-junit4`, `androidx.compose.ui:ui-test-manifest`):** Local JVM/UI verification harness (`src/test/`).
 
 ### 3.2 JetBrains Kotlin, Coroutines & Serialization
@@ -192,6 +192,14 @@ For further information, contact: tavmjong @ free . fr.
 - **Robolectric (`org.robolectric:robolectric:4.17`):** Copyright (C) Robolectric Contributors (`https://github.com/robolectric/robolectric`), licensed under the MIT License (`https://opensource.org/licenses/MIT`).
 - **Gradle Build Tool (`9.6.1` Wrapper):** Copyright (C) Gradle Inc. (`https://gradle.org/`), licensed under the Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`).
 - **Python 3 Standard Library (`tools/compile_scripts.py`, `tools/sync_governance.py`):** Copyright (C) Python Software Foundation (`https://www.python.org/`), Python Software Foundation License Version 2 (`0` third-party `pip` packages).
+
+### 3.5 Planned Cloud AI & Attestation Dependencies (`ENG-M3` — Pre-Gradle Coordinate Verification Gate)
+- **Google Firebase Android SDK (`Firebase AI Logic` + `Firebase App Check`) & Play Integrity Provider:**
+  - **Copyright Holder:** Copyright (C) Google LLC
+  - **Upstream URLs:** `https://github.com/firebase/firebase-android-sdk`, `https://firebase.google.com/docs/ai-logic`, `https://firebase.google.com/docs/app-check`
+  - **License:** Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`) for open-source `firebase-android-sdk` client modules; Google Play Services / Play Integrity provider artifacts governed by applicable Google APIs client distribution terms.
+  - **Planned Architectural Binding (`INV-04`, `ENG-M3`):** Default zero-key cloud inference for `Micro App 02` (`SYS.MIRROR`) using server-side `template-only` prompts, `Play Integrity` attestation + replay protection, per-user rate limits, and spend caps (`0` hardcoded or embedded API keys in `.apk`/`.aab`/repository).
+  - **Unverified Version Gate (`0` Invented Coordinates in `ENG-GOV-V06`):** Exact Maven BOM and artifact version strings (`com.google.firebase:firebase-bom`, Firebase AI Logic, and Firebase App Check Play Integrity artifacts) are `UNVERIFIED — NOT ESTABLISHED AS TRUTH` prior to `ENG-M3` Maven lookup and are intentionally omitted here (`0` guessed versions). In `ENG-M3`, `Antigravity` MUST verify exact coordinates on Google Maven (`https://maven.google.com`)—halting immediately under `/AGENTS.md` Section 2.1 if any coordinate, Gradle plugin requirement, or Firebase configuration file rule needs confirmation from `THE COMMANDING END USER`—and record exact resolved versions in `/THIRD_PARTY_NOTICES.md` and implementing `.kt` KDoc headers inside the same milestone pass.
 
 ---
 
