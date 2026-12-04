@@ -66,6 +66,7 @@ STATIC_CLOSED_GOV_PATHS = (
 )
 OPTIONAL_CLOSED_COMPANION_PATHS = (
     "AGENTS.md",
+    "THIRD_PARTY_NOTICES.md",
     "docs/AUTHORING_STANDARD.md",
     "docs/ARCHITECTURE_BLUEPRINT.md",
 )
@@ -75,6 +76,7 @@ STRICT_TWO_PARAM_CMD_PATHS = (
     ACTIVE_READABLE_REL,
     ACTIVE_TECHNICAL_REL,
     "AGENTS.md",
+    "THIRD_PARTY_NOTICES.md",
 )
 ARCHIVAL_COMPANION_CMD_PATHS = (
     "docs/AUTHORING_STANDARD.md",
@@ -86,7 +88,7 @@ LEX_00_PREFIX = "### `LEX-00` \u2014 "
 LEX_ENTRY_RE = re.compile(r"^(?:### |-\s+\*\*)`(LEX-\d{2})`(?:\*\*)?\s+\u2014\s+")
 SECTION_RE = re.compile(r"^## (SEC-\d{2}[A-Z]?):")
 ITEM_HEADING_RE = re.compile(
-    r"^### `((?:SYNC|LEX|INV|SURF|ENG|CRT|EXP|DEF|REV)-[A-Za-z0-9]+)`\s+\u2014\s+"
+    r"^### `((?:SYNC|LEX|INV|SURF|ENG|CRT|EXP|DEF|REV)-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)`\s+\u2014\s+"
 )
 LEX_BULLET_RE = re.compile(r"^- \*\*`(LEX-\d{2})`\s+\u2014\s+")
 

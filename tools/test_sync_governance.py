@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import shutil
 import stat
 import sys
@@ -33,6 +34,7 @@ FILES_TO_SNAPSHOT = (
     "READABLE_MAP.md",
     "TECHNICAL_MAP.md",
     "AGENTS.md",
+    "THIRD_PARTY_NOTICES.md",
     "docs/AUTHORING_STANDARD.md",
     "docs/ARCHITECTURE_BLUEPRINT.md",
 )
@@ -122,11 +124,13 @@ class GovernanceSyncTests(unittest.TestCase):
         original = tech_path.read_text(encoding="utf-8")
 
         # 1. Status mismatch on ENG-M3 (`IN PROGRESS` vs `PENDING`)
-        mutated_status = original.replace(
-            "`PENDING \u2014 NEXT IN QUEUE (GATED BEHIND COMPLETED ENG-EXP f447080)`",
-            "`IN PROGRESS \u2014 DRIFTED STATUS`",
-            1,
+        mutated_status, count_status = re.subn(
+            r"(### `ENG-M3` \u2014 [^\n]+\n- \*\*Status(?:\s+\(`[^`]+`\))?:\*\* )`[^`]+`",
+            "\\1`IN PROGRESS \u2014 DRIFTED STATUS`",
+            original,
+            count=1,
         )
+        self.assertEqual(count_status, 1)
         self.assertNotEqual(original, mutated_status)
         tech_path.write_text(mutated_status, encoding="utf-8")
 
@@ -137,16 +141,29 @@ class GovernanceSyncTests(unittest.TestCase):
             "\n".join(d.format() for d in diags_status),
         )
 
-        # 2. Version mismatch (only TECHNICAL_MAP bumped to v0.5)
+        # 2. Version mismatch (only TECHNICAL_MAP bumped to next v0.x)
+        m_ver = re.search(r"^- \*\*Document Version:\*\* `v0\.(\d+)`", original, re.MULTILINE)
+        self.assertIsNotNone(m_ver)
+        cur_ver = f"v0.{m_ver.group(1)}"  # type: ignore[union-attr]
+        next_ver = f"v0.{int(m_ver.group(1)) + 1}"  # type: ignore[union-attr]
         mutated_version = (
-            original.replace("# TECHNICAL_MAP.md (v0.4)", "# TECHNICAL_MAP.md (v0.5)", 1)
-            .replace("- **Document Version:** `v0.4`", "- **Document Version:** `v0.5`", 1)
+            original.replace(
+                f"# TECHNICAL_MAP.md ({cur_ver})",
+                f"# TECHNICAL_MAP.md ({next_ver})",
+                1,
+            )
             .replace(
-                "- **Paired Tandem Counterpart:** `/READABLE_MAP.md` (`v0.4`)",
-                "- **Paired Tandem Counterpart:** `/READABLE_MAP.md` (`v0.5`)",
+                f"- **Document Version:** `{cur_ver}`",
+                f"- **Document Version:** `{next_ver}`",
+                1,
+            )
+            .replace(
+                f"- **Paired Tandem Counterpart:** `/READABLE_MAP.md` (`{cur_ver}`)",
+                f"- **Paired Tandem Counterpart:** `/READABLE_MAP.md` (`{next_ver}`)",
                 1,
             )
         )
+        self.assertNotEqual(original, mutated_version)
         tech_path.write_text(mutated_version, encoding="utf-8")
 
         code_ver, diags_ver, _ = sg.run_check(self.temp_dir)
@@ -156,21 +173,69 @@ class GovernanceSyncTests(unittest.TestCase):
             "\n".join(d.format() for d in diags_ver),
         )
 
+    def test_multi_hyphen_milestone_id_and_status_parity_enforced(self) -> None:
+        readable_path = self.temp_dir / "READABLE_MAP.md"
+        tech_path = self.temp_dir / "TECHNICAL_MAP.md"
+        r_orig = readable_path.read_text(encoding="utf-8")
+        t_orig = tech_path.read_text(encoding="utf-8")
+
+        injected_r = r_orig.replace(
+            "### `ENG-M3` \u2014 ",
+            "### `ENG-TEST-SUB-01` \u2014 Synthetic Multi-Hyphen Check\n"
+            "- **Status (`2026-12-04`):** `PENDING`\n\n"
+            "### `ENG-M3` \u2014 ",
+            1,
+        )
+        injected_t_id_mismatch = t_orig.replace(
+            "### `ENG-M3` \u2014 ",
+            "### `ENG-TEST-SUB-02` \u2014 Synthetic Multi-Hyphen Check\n"
+            "- **Status (`2026-12-04`):** `PENDING`\n\n"
+            "### `ENG-M3` \u2014 ",
+            1,
+        )
+        readable_path.write_text(injected_r, encoding="utf-8")
+        tech_path.write_text(injected_t_id_mismatch, encoding="utf-8")
+
+        code_id, diags_id, _ = sg.run_check(self.temp_dir)
+        self.assertEqual(code_id, 1)
+        self.assertIn("ENG-TEST-SUB-01", "\n".join(d.format() for d in diags_id))
+
+        injected_t_status_mismatch = t_orig.replace(
+            "### `ENG-M3` \u2014 ",
+            "### `ENG-TEST-SUB-01` \u2014 Synthetic Multi-Hyphen Check\n"
+            "- **Status (`2026-12-04`):** `COMPLETED`\n\n"
+            "### `ENG-M3` \u2014 ",
+            1,
+        )
+        tech_path.write_text(injected_t_status_mismatch, encoding="utf-8")
+
+        code_st, diags_st, _ = sg.run_check(self.temp_dir)
+        self.assertEqual(code_st, 1)
+        self.assertIn(
+            "Tandem milestone status mismatch on `ENG-TEST-SUB-01`",
+            "\n".join(d.format() for d in diags_st),
+        )
+
     def test_single_token_cmdusrexe_rejected_across_non_template_artifacts(self) -> None:
         for rel_path in (
             "docs/governance/MILA.md",
             "docs/governance/MILA_POST_TURN_1.md",
             "READABLE_MAP.md",
             "AGENTS.md",
+            "THIRD_PARTY_NOTICES.md",
         ):
             target = self.temp_dir / rel_path
+            if not target.is_file():
+                continue
             original = target.read_text(encoding="utf-8")
-            mutated = original.replace(
-                "CMDUSREXE M4SYNC1 GOVERNED_7_ARTIFACT_SYNC_AUTOMATION_AND_V04_MAP_UPDATE",
-                "CMDUSREXE SYNCB1",
-                1,
+            mutated, count_cmd = re.subn(
+                r"^(- \*\*Authorizing Command:\*\* )`CMDUSREXE [^`]+`",
+                r"\1`CMDUSREXE SYNCB1`",
+                original,
+                count=1,
+                flags=re.MULTILINE,
             )
-            self.assertNotEqual(original, mutated, f"Failed to mutate {rel_path}")
+            self.assertEqual(count_cmd, 1, f"Failed to mutate {rel_path}")
             target.write_text(mutated, encoding="utf-8")
 
             exit_code, diags, _ = sg.run_check(self.temp_dir)

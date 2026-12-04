@@ -1,35 +1,35 @@
-# TECHNICAL_MAP.md (v0.4) — WITH_OR_WITHOUT_IT Master Technical & Agent Alignment Roadmap
+# TECHNICAL_MAP.md (v0.5) — WITH_OR_WITHOUT_IT Master Technical & Agent Alignment Roadmap
 
-- **Document Version:** `v0.4` *(Non-final living roadmap; mutable strictly via synchronized `v0.x` tandem updates with `/READABLE_MAP.md`)*
-- **Temporal State Tag:** `ACTIVE — BOUNDED TO [2026-12-03] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`
-- **Authorizing Command:** `CMDUSREXE M4SYNC1 GOVERNED_7_ARTIFACT_SYNC_AUTOMATION_AND_V04_MAP_UPDATE` *(advancing `v0.3` `CMDUSREXE M3SYNC2`, `v0.2` `CMDUSREXE SYNCB3`, Day-0 `CMDUSREXE LCK0` locks & `v0.1` `CMDUSREXE RDMPRNT` baseline)*
+- **Document Version:** `v0.5` *(Non-final living roadmap; mutable solely via synchronized `v0.x` tandem updates with `/READABLE_MAP.md`)*
+- **Temporal State Tag:** `ACTIVE — BOUNDED TO [2026-12-04] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`
+- **Authorizing Command:** `CMDUSREXE GOVV05 GOVERNANCE_HARDENING_ATTRIBUTION_AND_V05_MAP_REARCHITECTURE` *(advancing `v0.4` `CMDUSREXE M4SYNC1 GOVERNED_7_ARTIFACT_SYNC_AUTOMATION_AND_V04_MAP_UPDATE`, `v0.3` `CMDUSREXE M3SYNC2`, `v0.2` `CMDUSREXE SYNCB3`, Day-0 `CMDUSREXE LCK0` locks & `v0.1` `CMDUSREXE RDMPRNT` baseline)*
 - **Target Repository Path:** `/TECHNICAL_MAP.md` *(Repository Root: `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/TECHNICAL_MAP.md` | Android Host URI: `file:///storage/emulated/10/Documents/ANTIGRAVITY/with-or-without-it/TECHNICAL_MAP.md`)*
-- **Remote Git Origin:** `https://github.com/chronicsynergy/with-or-without-it.git` *(Branch: `main`, Private)*
-- **Paired Tandem Counterpart:** `/READABLE_MAP.md` (`v0.4`)
+- **Remote Git Origin:** `https://github.com/chronicsynergy/with-or-without-it.git` *(Branch: `main`, Public)*
+- **Paired Tandem Counterpart:** `/READABLE_MAP.md` (`v0.5`)
 - **Synchronized Governance Suite (`5` Files in `/docs/governance/`):** `/docs/governance/END_USER_TOS.md`, `/docs/governance/MILA.md`, `/docs/governance/MILA_POST_TURN_1.md`, `/docs/governance/READABLE_MAP_TEMPLATE.md`, `/docs/governance/TECHNICAL_MAP_TEMPLATE.md`
-- **Day-0 Bound Companion Artifacts (`5` Core Files):** `/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`
-- **Normative Keyword Convention (`BCP 14`):** The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `SHOULD NOT`, `RECOMMENDED`, `NOT RECOMMENDED`, `MAY`, and `OPTIONAL` in this document are to be interpreted as described in `BCP 14` (`RFC 2119`, `RFC 8174`) when, and only when, words appear in all capitals outside backticks. Backticked `ALL-CAPS` terms are governed strictly by `SEC-00A` (`LEX-00`–`LEX-54`).
+- **Bound Companion Artifacts (`6` Core Files):** `/README.md`, `/.gitignore`, `/AGENTS.md`, `/THIRD_PARTY_NOTICES.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`
+- **Normative Keyword Convention (`BCP 14`):** The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `SHOULD NOT`, `RECOMMENDED`, `NOT RECOMMENDED`, `MAY`, and `OPTIONAL` in this document are to be interpreted as described in `BCP 14` (`RFC 2119`, `RFC 8174`) when, and only when, words appear in all capitals outside backticks. Backticked `ALL-CAPS` terms are governed by `SEC-00A` (`LEX-00`–`LEX-54`).
 
 ---
 
 ## SEC-00: Tandem Synchronization & Governance Protocol
 
-### `SYNC-00` — Dual-Map Role, `/docs/governance/` Covenant & Day-0 Baseline Binding
-- `/TECHNICAL_MAP.md` defines the machine-actionable engineering, file-routing, compiler, Jetpack Compose UI/motion, `120Hz` VSYNC cadence, and verification rules governing local `Antigravity` (`Local Checkout`) sessions and air-gapped `[THIS RESPONDING MODEL]` documentation sessions.
-- `/READABLE_MAP.md` defines the `1:1` plain-English operational counterpart reviewed directly by `THE COMMANDING END USER` (`SELF-CHECK` proprietor), stating observable screen behavior, touched file paths, and concrete failure modes without programmer jargon or `ANALOGY-TO-RULE DRIFT` (`LEX-15`).
-- Both `v0.4` files bind to the Day-0 repository baseline (`/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`) and cross-reference `/docs/governance/END_USER_TOS.md` (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT`), `/docs/governance/MILA.md`, and `/docs/governance/MILA_POST_TURN_1.md` under `HUB-AND-SPOKE COMPARTMENTALIZATION` (`LEX-52`).
+### `SYNC-00` — Dual-Map Role, `/docs/governance/` Covenant & Companion Baseline Binding
+- `/TECHNICAL_MAP.md` defines the machine-actionable engineering, file-routing, compiler, Three-Tier Adaptive Fake OS, `FakeOsWorldState`, `"Sleeping Spark"` draw-phase shader/glass, `120Hz` VSYNC cadence, open-source attribution, and verification rules governing local `Antigravity` (`Local Checkout`) sessions and air-gapped `[THIS RESPONDING MODEL]` documentation sessions.
+- `/READABLE_MAP.md` defines the `1:1` plain-English operational counterpart reviewed by `THE COMMANDING END USER` (`SELF-CHECK` proprietor), stating observable screen behavior, touched file paths, and concrete failure modes without programmer jargon or `ANALOGY-TO-RULE DRIFT` (`LEX-15`).
+- Both `v0.5` files bind to the `6` companion files (`/README.md`, `/.gitignore`, `/AGENTS.md`, `/THIRD_PARTY_NOTICES.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`) and cross-reference `/docs/governance/END_USER_TOS.md` (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT`), `/docs/governance/MILA.md`, and `/docs/governance/MILA_POST_TURN_1.md` under `HUB-AND-SPOKE COMPARTMENTALIZATION` (`LEX-52`).
 
-### `SYNC-01` — Strict `1:1` Mirrored ID & Tandem Update Invariant (`LEX-54`)
+### `SYNC-01` — Exact `1:1` Mirrored ID & Tandem Update Invariant (`LEX-54`)
 - Every section code (`SEC-00`, `SEC-00A`, and `SEC-01` through `SEC-07`) and every item identifier (`SYNC-*`, `LEX-*`, `INV-*`, `SURF-*`, `ENG-*`, `CRT-*`, `EXP-*`, `DEF-*`, `REV-*`) in `/TECHNICAL_MAP.md` MUST exist in identical sequential order with identical version stamps inside `/READABLE_MAP.md`.
-- Neither `/TECHNICAL_MAP.md` nor `/READABLE_MAP.md` MAY be updated, bumped in version (`v0.4 -> v0.5+`), or committed to Git independently; every modification MUST update both files in tandem within the same atomic commit.
+- Neither `/TECHNICAL_MAP.md` nor `/READABLE_MAP.md` MAY be updated, bumped in version (`v0.5 -> v0.6+`), or committed to Git independently; every modification MUST update both files in tandem within the same atomic commit.
 
 ### `SYNC-02` — Mutual Desynchronization Halt & Zero Silent Technical Override (`LEX-54`)
 - Whenever `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` are loaded into any model deployment (`[THIS RESPONDING MODEL]` or local `Antigravity`), the deployment MUST cross-check version strings, item IDs, `LEX-00`–`LEX-54` definitions, milestone statuses, and behavioral rules across all `7` synchronized artifacts—executing `python3 tools/sync_governance.py --check` (`0` artifacts skipped) on local sessions while preserving `/docs/governance/END_USER_TOS.md` as `100%` read-only (`0` bytes modified)—prior to planning or editing any file.
 - If `>= 1` discrepancy exists between `/READABLE_MAP.md` and `/TECHNICAL_MAP.md` (including mismatched IDs, conflicting scope boundaries, or technical clauses altering plain-English behavior stated in `/READABLE_MAP.md`), execution MUST halt immediately with zero files modified, reporting the exact colliding item ID to `THE COMMANDING END USER`. Technical terminology in `/TECHNICAL_MAP.md` MUST NOT override plain-English behavioral rules in `/READABLE_MAP.md`.
 
-### `SYNC-03` — Normative Conventions, Plain-English Directness & Day-0 File Preservation (`LEX-15`, `LEX-51`, `LEX-53`)
-- All governance bindings operate strictly as voluntary internal self-governance commitments (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT` — `0` positive-law contract, `0` runtime compliance locks, `100%` discardable by external `END USERS`).
-- `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/README.md`, `/.gitignore`, and `/docs/governance/*` MUST remain intact on disk as reference specifications (`/docs/governance/END_USER_TOS.md` MUST remain `100%` read-only with `0` modified bytes). Top-level `v0.4` map headers carry `ACTIVE — BOUNDED TO [2026-12-03] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`, while `SEC-01` carries `CLOSED — BOUNDED TO [2026-12-02] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE` with `INV-06` explicitly re-opened on `[2026-12-03]` for `120Hz` VSYNC synchronization under `LEX-53`.
+### `SYNC-03` — Normative Conventions, Plain-English Directness & Baseline File Preservation (`LEX-15`, `LEX-51`, `LEX-53`)
+- All governance bindings operate as voluntary internal self-governance commitments (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT` — `0` positive-law contract, `0` runtime compliance locks, `100%` discardable by external `END USERS`).
+- `/AGENTS.md`, `/THIRD_PARTY_NOTICES.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/README.md`, `/.gitignore`, and `/docs/governance/*` MUST remain intact on disk as reference specifications (`/docs/governance/END_USER_TOS.md` MUST remain `100%` read-only with `0` modified bytes). Top-level `v0.5` map headers carry `ACTIVE — BOUNDED TO [2026-12-04] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`, while `SEC-01` carries `CLOSED — BOUNDED TO [2026-12-04] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE` (re-opened on `[2026-12-03]` for `INV-06` `120Hz` VSYNC synchronization and re-opened on `[2026-12-04]` for `INV-02`, `INV-03`, and `INV-04` under `LEX-53`).
 
 ---
 
@@ -125,40 +125,42 @@
 
 ## SEC-01: Day-0 Locked Architectural & Privacy Invariants (`LCK0`)
 
-- **Section Closure Tag:** `CLOSED — BOUNDED TO [2026-12-02] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE` *(Re-opened on `[2026-12-03]` strictly for `INV-06` `120Hz` VSYNC synchronization under `LEX-53`)*
+- **Section Closure Tag:** `CLOSED — BOUNDED TO [2026-12-04] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE` *(Locked `[2026-12-02]`; re-opened on `[2026-12-03]` for `INV-06` `120Hz` VSYNC sync; re-opened on `[2026-12-04]` under `LEX-53` solely for `INV-02`, `INV-03`, and `INV-04`)*
 
 ### `INV-01` — Two-Step Plain-Text Build Pipeline & Comment-Stripping Firewall (`BL-1: B`)
 - All creative scripts MUST be authored in UTF-8 `.txt` files inside `raw_scripts/` (`00_PHONE_SHELL.txt`, `01_SPEAKERS.txt`, `APP_01_END_READER.txt`, `APP_02_LIVE_TERMINAL.txt`, and future `APP_03+` scripts) conforming to `/docs/AUTHORING_STANDARD.md`.
-- `tools/compile_scripts.py` (Python 3 standard library only; zero external `pip` dependencies) MUST strip `100%` of full-line, end-of-line, and in-tag `//` author comments prior to lexical tokenization and emit validated `.json` bundles into `app/src/main/assets/compiled/`. Zero `//` comments or private author notes MAY enter compiled `.json` assets or `.apk` binaries.
+- `tools/compile_scripts.py` (Python 3 standard library only; `0` external `pip` dependencies) MUST strip `100%` of full-line, end-of-line, and in-tag `//` author comments prior to lexical tokenization and emit validated `.json` bundles into `app/src/main/assets/compiled/`. Zero `//` comments or private author notes MAY enter compiled `.json` assets or `.apk` binaries.
 
-### `INV-02` — `Micro App 01` Nameless Dark-Mode Messenger / Reader Disguise (`BL-2: B`)
-- `Micro App 01` (`APP_01` / `app_01_end_reader.json`) MUST mount on the Fake Phone OS home grid at Slot `01` as an unlabeled dark-bubble icon (`label: ""`) opening onto a stark `#000000` pitch-black messaging/reader canvas.
-- Whenever a speaker record in `speakers.json` carries `Name: NONE`, `Micro App 01` MUST render zero contact headers, zero avatars, zero speaker nameplates, and zero Liquid Expressive frosted-glass or aurora surface chrome—differentiating voices strictly via `Color`, `Font` (`serif`, `sans`, `mono`, `pixel`, `handwritten`), `Size` (`whisper`, `small`, `normal`, `large`, `shout`, `screen`), `Align` (`left`, `center`, `right`), and `Speed`.
+### `INV-02` — Static Micro-App Chrome Exclusion: `Micro App 01` `#000000` Reader & `Micro App 02` Minimal Terminal (`BL-2: B`, Re-Opened `[2026-12-04]`)
+- Micro-apps are exempt from Fake OS Light/Dark polarity and global Theme Skins (`WhiteLightExpressive` and `RetroWin95`) and MUST retain fixed contrasting UI styles:
+  1. **`Micro App 01` (`APP_01` / `app_01_end_reader.json`):** Mounts as an unlabeled dark-bubble icon (`label: ""`) opening onto a `#000000` pitch-black canvas across all OS Light/Dark/Theme modes. Whenever a speaker record in `speakers.json` carries `Name: NONE`, `Micro App 01` MUST render `0` contact headers, `0` avatars, `0` speaker nameplates, and `0` OS/glass/aurora chrome—differentiating voices solely via `Color`, `Font` (`serif`, `sans`, `mono`, `pixel`, `handwritten`), `Size` (`whisper`, `small`, `normal`, `large`, `shout`, `screen`), `Align` (`left`, `center`, `right`), and `Speed`.
+  2. **`Micro App 02` (`SYS.MIRROR` / `app_02_live_terminal.json`):** Renders as a minimal computer terminal across all OS Light/Dark/Theme modes (`0` frosted-glass blur, `0` aurora/halftone shaders, `0` luminous gradient pill borders, `0` scalloped polygon morphing indicators).
 
-### `INV-03` — `"Phone Within a Phone"` Single-App Release-1 Scope Containment (`BL-3: B`)
-- All functional engine and Liquid Expressive UI code MUST reside inside **one single Native Android Application repository** (`Kotlin` + `Jetpack Compose`, `minSdk 29`, `targetSdk 35`, `resizeableActivity="true"`) supporting portrait mobile displays and resizable desktop windows on `Googlebook OS` (rendering a proportional centered phone frame on wide desktop viewports). Splitting the codebase into separate visual vs. functional applications is strictly prohibited.
-- Release 1 MUST ship strictly the **Fake Phone OS Shell** + **`Micro App 01` (`APP_01`)** + **`Micro App 02` (`SYS.MIRROR`)** (plus an internal `BuildConfig.DEBUG`-gated Expressive Motion Sandbox completely stripped/unreachable in release UI). Concepts exceeding Release-1 scope MUST route into standalone `APP_03+` micro apps in Stage Group 3 (`LEX-52`).
+### `INV-03` — Three-Tier Adaptive Fake OS & Spatial ARG Engine Single-Repository Containment (`BL-3: B`, Re-Opened `[2026-12-04]`)
+- `100%` of Fake OS Shell, window-management, expressive shader, and micro-app code MUST reside inside **one Native Android Application repository** (`Kotlin 2.2+`, `AGP 9.5.0`, `minSdk 29`, `compileSdk 37`, `targetSdk 37` [Android 17], `resizeableActivity="true"`) with `0` centered `420dp` desktop phone-frame bezels (`ResponsivePhoneFrame` eliminated) and `0` raster image files (`.png`, `.jpg`, `.jpeg`, `.webp`) in `app/src/main/res/`.
+- The Fake OS Shell adapts across `3` viewport tiers via `WindowSizeClass.BREAKPOINTS_V2`, `FoldingFeature`, and `Sensor.TYPE_HINGE_ANGLE` (`0.0°–180.0°`): **`Compact` Phone** (immersive edge-to-edge + tap-lit transparent bars + Shade/Drawer), **`Medium` Foldable/Tablet** (tablet grid + dock + optional crease-aware 2-pane split-screen), and **`Expanded` Desktop/Googlebook** (desktop icons + Taskbar + Start Menu + movable/resizable freeform `DesktopWindow` instances).
+- The Fake OS Umbrella owns Light/Dark polarity, accent modes (`SystemDynamic` | `CustomOverride` | `Monochrome`), and Theme Skins (`WhiteLightExpressive` default + `RetroWin95` `BuildConfig.DEBUG`-toggleable / release puzzle-unlocked `PENDING`), contrasting against static micro-apps (`Micro App 01` `#000000` reader and `Micro App 02` minimal terminal). Internal debug tuners/sandboxes MUST remain gated behind `BuildConfig.DEBUG` (`0` public grid icons), and `APP_03+` concepts route to Stage Group 3 (`LEX-52`).
 
-### `INV-04` — Mandatory Live Cloud AI Connectivity & Zero Hardcoded Keys (`BL-4: B`)
-- Core micro-app runtime enforces `@network mandatory_cloud_ai`: launching `Micro App 01` or `Micro App 02` while offline or without a validated Cloud AI key MUST display the diegetic Fake Phone OS `"NO NETWORK SIGNAL — INSERT SIM KEY IN SETTINGS"` lock screen.
-- Zero Gemini or cloud API keys MAY be hardcoded in Kotlin, Python, Gradle, or `.txt` files, or committed to Git. End-user keys entered into `"Settings -> SIM & Network"` MUST be validated over live HTTPS and stored locally in encrypted Android preferences (`androidx.security:security-crypto` or Android Keystore).
+### `INV-04` — Mandatory Validated Cloud AI Gate & Hardware-Backed `AndroidKeyStore` Encryption (`BL-4: B`, Re-Opened `[2026-12-04]`)
+- Core micro-app runtime enforces `@network mandatory_cloud_ai`: network reachability MUST verify both `NET_CAPABILITY_INTERNET` and `NET_CAPABILITY_VALIDATED` via `ConnectivityManager`, and launching `Micro App 01` or `Micro App 02` offline or without a validated Cloud AI key MUST render `"NO NETWORK SIGNAL — INSERT SIM KEY IN SETTINGS"`.
+- Zero cloud API keys MAY be hardcoded in Kotlin, Python, Gradle, or `.txt` files, read from build environment variables, or committed to Git. `SimPreferencesRepository` MUST encrypt user-entered keys directly via hardware-backed `AndroidKeyStore` (`AES/GCM/NoPadding`, `256`-bit key, fresh `12`-byte `SecureRandom` IV per write) with `0` deprecated `EncryptedSharedPreferences` dependencies and `0` catch-all plaintext `SharedPreferences` fallbacks in production code (test fakes MUST be injected via constructor interfaces in `src/test/`).
 
-### `INV-05` — Multi-Style Text Animations, Diegetic Sounds & Haptics (`BL-5: A`)
-- The rendering engine MUST execute at uncapped native display refresh rates up to `120Hz+` (`8.33ms` frame budget at `120Hz`), requesting `FrameRateCategory.High` / `120Hz` frame-rate hints on `120Hz`-capable displays (`API 30+` / Compose UI `1.7+`), enforcing `0` hardcoded `16ms`/`60fps` sleep or refresh caps, and falling back automatically to native VSYNC on `60Hz`/`90Hz` hardware.
-- The rendering engine MUST support `@layout` modes (`stream`, `clash 2`, `clash 3`, `crush`, `scatter`), temporal/stage directives (`@pause`, `@space small`, `@space normal`, `@space large`, `@space abyss`, `@require tap`, `@interrupt`, `@screen shatter`, `@screen clear`), and inline `{{...}}` kinetic primitives (`bend`, `pronoun`, `pry`, `anim: tremble|breathe|glitch|fade`, `size: whisper|small|normal|large|shout|screen`).
-- Subtle diegetic phone UI audio cues (`@sound tick`, `@sound latch-shut`, `@sound static`) and Android tactile vibrations (`@haptic pulse`, `@haptic heartbeat`) are enabled by default (`@sound_default`) and MUST obey the Fake Phone OS status-bar global Mute/Silent toggle (`0` audio emitted when muted).
+### `INV-05` — Multi-Style Text Animations, Diegetic Sounds & Draw-Phase `120Hz` Haptics/Motion (`BL-5: A`)
+- The rendering engine MUST execute at uncapped native display refresh rates up to `120Hz+` (`8.33ms` frame budget at `120Hz`), requesting `FrameRateCategory.High` / `120Hz` frame-rate hints on `120Hz`-capable displays, enforcing `0` hardcoded `16ms`/`60fps` sleep or throttle caps, executing `100%` of continuous `120Hz` frame reads inside Compose draw / `graphicsLayer` / shader-uniform phases (`0` per-frame `State` reads in `@Composable` composition scope; `0` per-frame `Brush` / `ShaderBrush` heap allocations), and falling back automatically to native VSYNC on `60Hz`/`90Hz` hardware.
+- Supports `@layout` modes (`stream`, `clash 2`, `clash 3`, `crush`, `scatter`), temporal/stage directives (`@pause`, `@space small`, `@space normal`, `@space large`, `@space abyss`, `@require tap`, `@interrupt`, `@screen shatter`, `@screen clear`), and inline `{{...}}` kinetic primitives (`bend`, `pronoun`, `pry`, `anim: tremble|breathe|glitch|fade`, `size: whisper|small|normal|large|shout|screen`).
+- Diegetic phone UI audio cues (`@sound tick`, `@sound latch-shut`, `@sound static`) and Android tactile vibrations (`@haptic pulse`, `@haptic heartbeat` via `VibratorManager` / modern vibrator APIs) obey the Fake OS status-bar global Mute toggle (`0` audio emitted when muted).
 
 ### `INV-06` — Three Omission Modes, Direct Art References & `100%` Nameless Real-World Privacy (`Turn 9 Lock`, `M1` & `v0.3` `120Hz` Sync)
-- Compiled scripts MUST support all three omission mechanisms: **(1)** `{{omit: scramble N}}` (width-matched symbol cycling at uncapped native VSYNC up to `120Hz+`, mutating glyphs on every display VSYNC tick—`120` swaps/second on `120Hz` panels, `90` swaps/second on `90Hz` panels, and `60` swaps/second on `60Hz` panels—while storing strictly integer `length: N` with zero underlying plaintext words), **(2)** `{{omit: redact N}}` (static `N`-character cutout bar storing strictly integer `length: N` with `100%` of `//` comments stripped at compile time), and **(3)** visible erasures (`{{omit: strike | ...}}`, `{{omit: backspace | ... -> ...}}`, `{{omit: system "..."}}`).
-- Direct references to non-personal external art (such as *Minecraft* and *End Poem* speaker homage) are permitted in `.txt` scripts, whereas `100%` of real-world people in `THE COMMANDING END USER`'s life MUST remain completely nameless (addressed strictly via pronouns and veiled non-literal comparisons), and raw private biographical files (`WITH_IT.md`, `SELF_CONFERENCE.md`, screenshots) MUST NEVER enter Git-tracked directories (`raw_scripts_private/` and `SEALED_THREADS_ARCHIVE_ONLY/` remain ignored by `.gitignore`).
+- Compiled scripts MUST support all three omission mechanisms: **(1)** `{{omit: scramble N}}` (width-matched symbol cycling at uncapped native VSYNC up to `120Hz+`, mutating glyphs on every display VSYNC tick—`120` swaps/second on `120Hz` panels, `90` swaps/second on `90Hz` panels, and `60` swaps/second on `60Hz` panels—storing integer `length: N` with `0` underlying plaintext words), **(2)** `{{omit: redact N}}` (static `N`-character cutout bar storing integer `length: N` with `100%` of `//` comments stripped at compile time), and **(3)** visible erasures (`{{omit: strike | ...}}`, `{{omit: backspace | ... -> ...}}`, `{{omit: system "..."}}`).
+- Direct references to non-personal external art (such as *Minecraft* and *End Poem* speaker homage) are permitted in `.txt` scripts, whereas `100%` of real-world people in `THE COMMANDING END USER`'s life MUST remain nameless (addressed solely via pronouns and veiled non-literal comparisons), and raw private biographical files (`WITH_IT.md`, `SELF_CONFERENCE.md`, screenshots) MUST NOT enter Git-tracked directories (`raw_scripts_private/` and `SEALED_THREADS_ARCHIVE_ONLY/` remain gitignored).
 
 ### `INV-07` — Unexplained Environmental & Textual `18 / 21 / 22` Puzzle Architecture (`BL-6: A`)
-- Numbers `18`, `21`, and `22` bind both the Fake Phone OS chrome (`@clock 18:18` / `18:22`, `@notifications 21`, locked Slot `18` `"UPDATING..."`, locked Slot `21` `"PENDING"`, unlabeled corrupted `ghost` Slot `22`) and in-text handles/timestamps (e.g., `benjoemin18`, `@timestamp 21m ago`).
-- Zero UI dialogs, tooltips, debug grid icons, onboarding screens, comments, or prose lines MAY explain or call out `18`, `21`, or `22`, or alter the public home-grid slot layout.
+- Numbers `18`, `21`, and `22` bind both the Fake OS chrome (`@clock 18:18` / `18:22`, `@notifications 21`, bolted-down locked Slot `18` `"UPDATING..."`, bolted-down locked Slot `21` `"PENDING"`, bolted-down unlabeled corrupted `ghost` Slot `22`) and in-text handles/timestamps (e.g., `benjoemin18`, `@timestamp 21m ago`).
+- Zero UI dialogs, tooltips, debug grid icons, onboarding screens, comments, or prose lines MAY explain or call out `18`, `21`, or `22`, or unlock/move locked slots outside scripted ARG rules.
 
 ### `INV-08` — Technical Plumbing Delegation, Zero Invented Prose & Single-Milestone Operator Sovereignty (`BL-8: A` + `AGENTS.md`)
-- Low-level Kotlin/Gradle/font/shader/JSON plumbing is delegated to `[THIS RESPONDING MODEL]` specifications and `Antigravity` execution while `THE COMMANDING END USER` governs via plain-English milestones.
-- `Antigravity` MUST NEVER invent, rewrite, or hardcode story prose inside `.kt` or UI files, MUST execute strictly one milestone or bounded task per conversation, and MUST stop after automated test execution so `THE COMMANDING END USER` manually verifies and executes all `git commit` and `git push` commands.
+- Low-level Kotlin/Gradle/font/shader/JSON plumbing is delegated to `[THIS RESPONDING MODEL]` specifications and `Antigravity` execution while `THE COMMANDING END USER` governs via plain-English milestones and `/THIRD_PARTY_NOTICES.md` open-source attribution rules.
+- `Antigravity` MUST NOT invent, rewrite, or hardcode story prose inside `.kt` or UI files, MUST execute `1` bounded milestone per conversation, MUST halt immediately on undocumented edge cases or `PENDING` items (`0` guessed workarounds), and MUST stop after automated verification so `THE COMMANDING END USER` manually executes `git commit` and `git push`.
 
 ---
 
@@ -166,19 +168,19 @@
 
 ### `SURF-01` — Air-Gapped Specification & Literary Surface (`[THIS RESPONDING MODEL]`)
 - Holds zero direct read/write access to `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/` or GitHub (`Zero files are modified` enforced physically by air-gap).
-- Operates under `/docs/governance/MILA.md` and `/docs/governance/MILA_POST_TURN_1.md` for pre-code milestone prompt specification, post-run untrusted auditing of `Antigravity` logs and `git status` outputs, tandem updates to `/TECHNICAL_MAP.md` and `/READABLE_MAP.md`, deadlock diagnostics, and Stage Group 2 one-shot creative `.txt` script authoring.
+- Operates under `/docs/governance/MILA.md` and `/docs/governance/MILA_POST_TURN_1.md` for pre-code milestone prompt specification, post-run untrusted auditing of `Antigravity` logs and primary disk outputs, tandem updates to `/TECHNICAL_MAP.md` and `/READABLE_MAP.md`, deadlock diagnostics, and Stage Group 2 one-shot creative `.txt` script authoring.
 
 ### `SURF-02` — Local Coding & Verification Surface (`Antigravity` on `Googlebook OS`) & Conversation Reset Rules
-- Operates on `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/` in `Local Checkout` + `Default` approval mode (never `Turbo`).
+- Operates on `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/` in `Local Checkout` + `Default` approval mode (`Turbo` disabled).
 - **Conversation Lifecycle Rules:**
   1. **Within an Active Milestone (`<= 2` Localized Fix Attempts):** Remain in the active `Antigravity` conversation.
-  2. **Advancing Between Milestones (`ENG-SYNC -> ENG-EXP`, `ENG-EXP -> M3`, `M3 -> M4`) or Starting Any New Task:** Click `+ New Conversation` in `Antigravity`'s sidebar to evict prior milestone token clutter and reload `/AGENTS.md`, `/docs/governance/END_USER_TOS.md`, `/TECHNICAL_MAP.md`, and `/READABLE_MAP.md` cleanly from disk.
-  3. **Error Loop Recovery (`>= 3` Consecutive Failed Fixes on One Bug):** Run `git checkout .` in `droid@debian` Terminal to revert uncommitted edits, click `+ New Conversation`, and route the error trace through `[THIS RESPONDING MODEL]`.
+  2. **Advancing Between Milestones (`ENG-GOV-V05 -> ENG-OS-M0 -> ENG-OS-M1 -> ENG-OS-M2 -> ENG-OS-M3 -> ENG-OS-M4 -> ENG-EXP-REBUILD -> ENG-M3 -> ENG-M4`) or Starting Any New Task:** Click `+ New Conversation` in `Antigravity`'s sidebar to evict prior milestone context and reload `/AGENTS.md`, `/THIRD_PARTY_NOTICES.md`, `/docs/governance/END_USER_TOS.md`, `/TECHNICAL_MAP.md`, and `/READABLE_MAP.md` from disk.
+  3. **Error Loop or `PENDING` Edge-Case Halt (`>= 3` Consecutive Failed Fixes or `>= 1` Undocumented/`PENDING` Conflict):** Halt immediately; revert broken edits via `git checkout .` in `droid@debian` Terminal if needed, click `+ New Conversation`, and route concrete options to `THE COMMANDING END USER` / `[THIS RESPONDING MODEL]`.
 
-### `SURF-03` — Host-to-VM Filesystem Bridge (`droid@debian` Terminal) & Private GitHub Custody
+### `SURF-03` — Host-to-VM Filesystem Bridge (`droid@debian` Terminal) & Public GitHub Custody
 - The `droid@debian` Linux Terminal app (`Debian 13 trixie`) MUST remain open in the background on `Googlebook OS` while `Antigravity` runs.
-- Android SDK files MUST reside outside Git (referenced via gitignored `local.properties`), and Gradle wrapper commands inside `/mnt/shared/...` MUST be invoked via `bash gradlew ...` rather than `./gradlew`.
-- `THE COMMANDING END USER` executes independent verification tests (`python3`, `bash gradlew`), `git status` / `git diff` audits, and `git push` backups to Private GitHub repository `chronicsynergy/with-or-without-it` directly inside `droid@debian` Terminal.
+- Android SDK files MUST reside outside Git (referenced via gitignored `local.properties`), and Gradle wrapper commands inside `/mnt/shared/...` MUST be invoked via `bash gradlew ...` (redirecting build caches to `$HOME/.cache/` when needed).
+- `THE COMMANDING END USER` executes independent verification tests (`python3`, `bash gradlew`), `git status` / `git diff` audits, and manual `git push` updates to Public GitHub repository `chronicsynergy/with-or-without-it` (`main`) inside `droid@debian` Terminal.
 
 ### `SURF-04` — Mandatory `4`-Step Cross-Platform Triangulation Gate
 - Cross-referencing between `Antigravity` and `[THIS RESPONDING MODEL]` is `REQUIRED` whenever `>= 1` condition holds: **(a)** advancing to a new milestone, **(b)** adding or modifying any `@` directive, `{{...}}` tag, `[Speaker_ID]` field, or `18 / 21 / 22` shell rule, **(c)** modifying `>= 3` existing modules/screens or `compile_scripts.py` JSON schemas, or **(d)** hitting `>= 3` failed fix attempts in `Antigravity`.
@@ -190,43 +192,86 @@
 
 ### `ENG-P0` — Phase 0: Repository, Privacy Shield & Governance Baseline
 - **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main)`
-- **Scope & Artifacts:** Initialized Git in `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/`, linked Private remote `origin` (`chronicsynergy/with-or-without-it.git`), and committed `/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, and `/docs/ARCHITECTURE_BLUEPRINT.md`.
+- **Scope & Artifacts:** Initialized Git in `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/`, configured remote `origin` (`chronicsynergy/with-or-without-it.git`), and committed `/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, and `/docs/ARCHITECTURE_BLUEPRINT.md`.
 
 ### `ENG-M1` — Milestone 1 (`M1`): Two-Step Plain-Text Script Compiler & Privacy Firewall
-- **Status (`2026-12-03`):** `M1 PUSHED TO GITHUB (main)` *(15/15 unit tests verified `OK`)*
+- **Status (`2026-12-03`):** `M1 PUSHED TO GITHUB (main)` *(`15/15` unit tests verified `OK`)*
 - **Scope & Artifacts:** Implemented `tools/compile_scripts.py`, `tools/test_compiler.py`, synthetic `0%`-prose `raw_scripts/*.txt`, and compiled `.json` assets in `app/src/main/assets/compiled/`, plus Python cache exclusions in `/.gitignore`.
 
 ### `ENG-M2` — Milestone 2 (`M2`): Native Android Compose Shell, `18 / 21 / 22` Home Grid & Cloud SIM Gate
 - **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main — commit c35baba)`
-- **Scope & Delivered Artifacts:** Native Android Gradle Kotlin DSL scaffold (`minSdk 29`, `targetSdk 35`, `resizeableActivity="true"`), `5` valid binary `.ttf` font files in `app/src/main/res/font/`, `phone_shell.json` loader, Fake Phone OS lock/home screen (`18:18` clock, `21` badge, Mute/Haptics toggle, active Slots `01` & `02`, locked Slots `18` & `21`, corrupted `ghost` Slot `22` with zero explanatory text), and encrypted `"Settings -> SIM & Network"` live HTTPS Gemini API key validation gate (`local.properties` excluded by `.gitignore`).
+- **Scope & Delivered Artifacts:** Initial Android Gradle Kotlin DSL scaffold (`minSdk 29`, `targetSdk 35`, `resizeableActivity="true"`), `5` binary `.ttf` font files in `app/src/main/res/font/`, `phone_shell.json` parser, initial Fake Phone lock/home screen (`18:18` clock, `21` badge, Mute toggle, active Slots `01` & `02`, locked Slots `18` & `21`, `ghost` Slot `22`), and `"Settings -> SIM & Network"` HTTPS key validation gate (`local.properties` excluded by `.gitignore`).
 
 ### `ENG-SYNC` — Post-`M2` Placement of Tandem Maps, `/docs/governance/` Suite, Day-0 Alignment & `7`-Artifact Sync Automation
-- **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main — commits b0ee999, 902738f, 28b14d0; 7-artifact verifier added in M4SYNC1)`
+- **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main — commits b0ee999, 902738f, 28b14d0, c1d50c6)`
 - **Delivered Artifacts & Verification:**
-  1. Committed `5` `/docs/governance/` artifacts (`END_USER_TOS.md`, `MILA.md`, `MILA_POST_TURN_1.md`, `READABLE_MAP_TEMPLATE.md`, `TECHNICAL_MAP_TEMPLATE.md`) and `v0.2` maps to `origin/main` at `b0ee999`.
-  2. Committed `v0.3` tandem maps and Day-0 `120Hz` + `SYNC-02` halt specifications (`/AGENTS.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/docs/AUTHORING_STANDARD.md`, `/README.md`) at `902738f` and `28b14d0` (`/.gitignore` preserved untouched).
-  3. Added deterministic Python 3 standard-library `7`-artifact verifier `tools/sync_governance.py` (`--check` / `--sync`), unit test suite `tools/test_sync_governance.py`, and workspace skill `.agents/skills/sync-artifacts/SKILL.md` under `M4SYNC1`, preserving `/docs/governance/END_USER_TOS.md` at `0` modified bytes (`SHA-256: a470f2d91ae63d7e4595b71e8ed024bfba1897ac7765ed8a79c6a8153b29cc86`).
+  1. Committed `5` `/docs/governance/` artifacts (`END_USER_TOS.md`, `MILA.md`, `MILA_POST_TURN_1.md`, `READABLE_MAP_TEMPLATE.md`, `TECHNICAL_MAP_TEMPLATE.md`) and `v0.2` maps at `b0ee999`.
+  2. Committed `v0.3` tandem maps and Day-0 `120Hz` + `SYNC-02` halt specifications (`/AGENTS.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/docs/AUTHORING_STANDARD.md`, `/README.md`) at `902738f` and `28b14d0`.
+  3. Added deterministic Python 3 standard-library `7`-artifact verifier `tools/sync_governance.py` (`--check` / `--sync`), `tools/test_sync_governance.py`, and `.agents/skills/sync-artifacts/SKILL.md` (`M4SYNC1` / `c1d50c6`), preserving `/docs/governance/END_USER_TOS.md` at `0` modified bytes (`SHA-256: a470f2d91ae63d7e4595b71e8ed024bfba1897ac7765ed8a79c6a8153b29cc86`).
 
-### `ENG-EXP` — Milestone `2.5` (`ENG-EXP`): Single-App Liquid Expressive Design System, Debug Motion Sandbox & Shell Upgrade
-- **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main — commit f447080, tag v1.0.1)`
-- **Delivered Artifacts & Verification:**
-  - Committed and pushed at `f447080` (`tag v1.0.1`) within the single Android project (`minSdk 29`, `targetSdk 35`, `versionCode = 2`, `versionName = "0.2.5"`), adding `androidx.graphics:graphics-shapes:1.0.1` in `app/build.gradle.kts`.
-  - Delivered isolated `ui/expressive/` uncapped `120Hz` VSYNC package (`HighRefreshVsync.kt`, `ExpressiveMotionTokens.kt`, `ExpressiveMorphContainers.kt`, `LuminousGradientBorder.kt`, `MorphingPolygonIndicator.kt`, `FourPointSparkleBounce.kt`, `FrostedGlassSurface.kt`, `ExpressiveShaders.kt`) with `FrameRateCategory.High` / `120Hz` frame-rate hints, `0` hardcoded `16ms`/`60fps` caps, `API 31+` `RenderEffect` blur with `API 29–30` translucent tonal fallback, and `API 33+` AGSL `RuntimeShader` aurora/halftone/Slot-`22` shaders with `API 29–32` Compose `Canvas`/gradient fallback (`API 29/31/33/35` compatibility verified).
-  - Mounted `ExpressiveMotionSandboxScreen.kt` gated behind `BuildConfig.DEBUG` (`0` icons added to the public `18 / 21 / 22` home grid per `INV-07`), upgraded Fake Phone Lock/Home/SIM shell screens in `FakePhoneShellApp.kt`, and preserved `INV-02` `#000000` pitch-black isolation (`0` glass/aurora chrome) on `Micro App 01`.
-  - Verified with `15/15` Python compiler tests (`tools/test_compiler.py`) and `19/19` Android JVM/Robolectric unit and UI tests (`ExpressiveUiTest` [8], `FakePhoneShellUiTest` [2], `PhoneShellParserTest` [3], `PhoneShellViewModelTest` [6]).
+### `ENG-EXP` — Milestone `2.5` (`ENG-EXP`): Initial Single-App Expressive Pass & `[2026-12-04]` Audit Findings
+- **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main — commit f447080, tag v1.0.1; REMEDIATION QUEUED IN ENG-OS-M0..ENG-EXP-REBUILD)`
+- **Delivered Artifacts & Empirical Test Count (`f447080`):**
+  - Committed `ui/expressive/*.kt` (`9` source files), `androidx.graphics:graphics-shapes:1.0.1`, `ExpressiveMotionSandboxScreen.kt` (`BuildConfig.DEBUG`-gated), `FakePhoneShellApp.kt` updates, `15/15` Python compiler tests, and `19/19` verified on-disk JVM/Robolectric `@Test` methods (`ExpressiveUiTest` [`8`], `FakePhoneShellUiTest` [`2`], `PhoneShellParserTest` [`3`], `PhoneShellViewModelTest` [`6`]).
+- **`[2026-12-04]` Empirical Audit Findings Scheduled for Remediation (`ENG-OS-M0`–`ENG-EXP-REBUILD`):**
+  1. **Outdated Toolchain & Bezel:** Pinned to `AGP 8.7.3`, `Kotlin 2.0.21`, `compileSdk 35`, `targetSdk 35`, Compose BOM `2024.10.01`, and centered `420dp` `ResponsivePhoneFrame` bezel on wide viewports.
+  2. **Security, Network & `9` Dead/Deprecated Items:** `SimPreferencesRepository.kt` uses deprecated `EncryptedSharedPreferences` with silent `catch (_: Exception)` plaintext `SharedPreferences` fallback; `SystemAbstractions.kt` checks `NET_CAPABILITY_INTERNET` without `NET_CAPABILITY_VALIDATED` and references deprecated `Context.VIBRATOR_SERVICE`; `HighRefreshVsync.kt` uses deprecated `Modifier.composed` and `windowManager.defaultDisplay` alongside unreferenced expressive symbols (`9` dead/deprecated items total).
+  3. **Render-Phase & Visual Shortcuts:** `rememberUncappedVsyncClock` mutates `State` read in `@Composable` composition scope; `LuminousGradientBorder.kt` allocates `Brush.linearGradient` per frame and simulates glow via `3` concentric `drawOutline` strokes; `FrostedGlassSurface.kt` applies `RenderEffect` blur to an empty gradient child `Box` rather than live backdrop pixels; `ExpressiveShaders.kt` allocates `ShaderBrush` per frame, quantizes `GHOST_CORRUPTION_AGSL` at `floor(uTime * 16.0)` with 1D `uv.y` bands, and caps fallback dots at `28x48`; `FakePhoneShellApp.kt` applies expressive aurora/pill chrome to `Micro App 02` (`SYS.MIRROR`).
 
-### `ENG-M3` — Milestone 3 (`M3`): `Micro App 01` Nameless Dark-Mode Visual & Kinetic Text Engine
-- **Status (`2026-12-03`):** `PENDING — NEXT IN QUEUE (GATED BEHIND COMPLETED ENG-EXP f447080)`
+### `ENG-GOV-V05` — Governance Hardening, Open-Source Attribution & Tandem `v0.5` Roadmap Re-Architecture
+- **Status (`2026-12-04`):** `COMPLETED IN WORKING TREE — PENDING USER COMMIT`
+- **Technical Scope & Delivered Artifacts:**
+  - Authored `/THIRD_PARTY_NOTICES.md` recording OpenType `name`-table metadata and licenses for all `5` `.ttf` fonts (`Kristi`, `DejaVu Sans Mono`, `DotGothic16`, `DejaVu Sans`, `DejaVu Serif`), Apache-2.0/MIT/EPL/PSF dependencies (`AOSP`/`AndroidX`, `Kotlin`/`kotlinx`, `Chris Banes Haze`), conceptual design/shader lineage, and the mandatory dual-location KDoc + `/THIRD_PARTY_NOTICES.md` citation rule.
+  - Hardened `/AGENTS.md` (`< 24,576` bytes), updated `/README.md` and `/docs/ARCHITECTURE_BLUEPRINT.md`, updated `/READABLE_MAP.md` and `/TECHNICAL_MAP.md` in `1:1` tandem to `v0.5`, and updated `tools/sync_governance.py` (`ITEM_HEADING_RE` multi-hyphen support + `THIRD_PARTY_NOTICES.md` companion check) and `tools/test_sync_governance.py` (`9/9` version-agnostic unit tests) with `0` Kotlin/Gradle/script files touched and `0` Git commits created.
+
+### `ENG-OS-M0` — Toolchain Upgrade, `9`-Item Dead/Deprecated Code Purge & Direct `AndroidKeyStore` Rewrite
+- **Status (`2026-12-04`):** `PENDING — NEXT IN QUEUE`
 - **Technical Scope:**
-  - Executed inside a fresh `+ New Conversation` in `Antigravity` reusing `ui/expressive/` spring and shader primitives strictly inside text/shatter mechanics while keeping `Micro App 01`'s canvas pure `#000000` (`Name: NONE` hiding all contact and glass/aurora chrome per `INV-02`).
-  - Loads `speakers.json` and synthetic `app_01_end_reader.json`; implements `@layout` (`stream`, `clash 2`/`3`, `crush`, `scatter`), temporal pacing (`@pause`, `@space` `small`/`normal`/`large`/`abyss`, `@require tap`, `@interrupt`, `@screen shatter`/`clear`), `@clock` updates (`18:18 -> 18:22`), `@timestamp`, and Mute-aware `@sound` + `@haptic`.
-  - Implements Compose inline rendering at uncapped native VSYNC up to `120Hz+` for `{{bend}}`, `{{pronoun}}`, `{{pry}}` (two-finger/hold parting isolated cleanly from vertical scroll), `{{anim}}` (`tremble`, `breathe`, `glitch`, `fade`), `{{size}}`, `{{omit: scramble N}}` (mutating width-matched `§k` glyphs on every display VSYNC tick: `120` swaps/second on `120Hz` panels, `90` swaps/second on `90Hz` panels, `60` swaps/second on `60Hz` panels, storing integer `length: N` only), `{{omit: redact N}}` (integer `length: N` only), `{{omit: strike}}`, `{{omit: backspace}}`, and `{{omit: system}}` (`0%` real story prose).
+  - Upgrade build toolchain to `AGP 9.5.0`, `Kotlin 2.2+`, `compileSdk 37`, `targetSdk 37` (Android 17), Compose BOM `2026.11.01` (`LayerOutsets`, `dropShadow`, `innerShadow`), `androidx.window:window:1.5.0` (`WindowSizeClass.BREAKPOINTS_V2` + `FoldingFeature`), `androidx.compose.material3.adaptive:adaptive:1.3.0`, and `dev.chrisbanes.haze:haze:2.1.0` + `dev.chrisbanes.haze:haze-glass:2.1.0` (halting immediately under `/AGENTS.md` Section 2.1 if any version coordinate is absent from Maven Central / Google Maven).
+  - Purge `100%` of the `9` audited dead/deprecated items (`EncryptedSharedPreferences` dependency, `Modifier.composed`, `windowManager.defaultDisplay`, `Context.VIBRATOR_SERVICE`, and unreferenced helpers).
+  - Enforce `NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED` in `AndroidNetworkStatusProvider`, and rewrite `SimPreferencesRepository` using direct hardware-backed `AndroidKeyStore` (`AES/GCM/NoPadding`, `256`-bit key, fresh `12`-byte `SecureRandom` IV per write) with `0` production plaintext `SharedPreferences` fallbacks (test fakes injected via constructor interfaces in `src/test/`).
 
-### `ENG-M4` — Milestone 4 (`M4`): `Micro App 02` (`SYS.MIRROR`) Live Liquid-Expressive AI Terminal & Release-1 Empty APK Verification
-- **Status (`2026-12-03`):** `PENDING — GATED BEHIND ENG-M3 COMPLETION`
+### `ENG-OS-M1` — Bezel Removal, `FakeOsWorldState` Multi-Window Graph, Hinge Sensor & Reactive Tuning Architecture
+- **Status (`2026-12-04`):** `PENDING`
 - **Technical Scope:**
-  - Executed inside a fresh `+ New Conversation` in `Antigravity` applying `ui/expressive/` Liquid Expressive chrome to `Micro App 02` (`SYS.MIRROR`) at uncapped native VSYNC up to `120Hz+`: luminous gradient input pill, `graphics-shapes` scalloped morphing generation indicator, AGSL/canvas dark aurora & halftone wave backdrop, frosted-glass top/bottom controls (`API 31+` blur / `API 29–30` tonal fallback), and spring-staggered live streaming token cards.
-  - Executes `@live_model [Speaker_ID]`, `@context_rules`, and `@await_user_input` over HTTPS against the Gemini API using strictly the encrypted SIM key validated in `ENG-M2`, styling replies in `[Speaker_ID]`'s exact `Color`, `Font`, `Size`, and `Align`, handling network drops/rate limits diegetically without crashing, and passing `python3` compiler tests + `bash gradlew testDebugUnitTest assembleDebug` to seal the `0%`-prose Release-1 Empty Android Engine.
+  - Delete `ResponsivePhoneFrame` (`420dp` desktop bezel) from `FakePhoneShellApp.kt`.
+  - Implement `FakeOsWorldState` backed by `SavedStateHandle`: multi-surface window graph (`Fullscreen`, `SplitLeft`/`SplitRight`, and movable/resizable `DesktopWindow` [`x`, `y`, `width`, `height`, `zIndex`, `Minimize`, `Maximize/Fullscreen`, `Close`]), persistent home-grid coordinate map (unlocked icons movable; locked slots `18`, `21`, `22` bolted down), `WindowSizeClass.BREAKPOINTS_V2` + `FoldingFeature` + live `Sensor.TYPE_HINGE_ANGLE` (`0.0°–180.0°`) `StateFlow`, persistent ARG puzzle/unlock ledger, and reactive `ExpressiveTuningConfig` (`CompositionLocal` + `StateFlow` so `0` tuning constants are hardcoded inside UI widgets) + OS Light/Dark polarity, accent (`SystemDynamic` | `CustomOverride` | `Monochrome`), and Theme Skin (`WhiteLightExpressive` | `RetroWin95`) tokens.
+
+### `ENG-OS-M2` — Tier 1 `Compact` Phone OS Skeleton (Immersive Bars, Tap-Lit Nav, Shade, Drawer & Grid Drag)
+- **Status (`2026-12-04`):** `PENDING`
+- **Technical Scope:**
+  - Implement full edge-to-edge immersive mode (`WindowInsetsControllerCompat` hiding host status/gesture bars) with Fake OS `18:18` clock and `21` counter aligned to `displayCutout` insets, plus `OnBackPressedDispatcher` Fake-OS back capture.
+  - Render transparent Fake OS status bar and `Back | Home | Recents` 3-button bar illuminating strictly on tap; `Recents` renders static icon+title cards of open Fake OS apps supporting tap-to-resume and swipe-to-close (`0` live GPU screen-capture).
+  - Implement Pixel-Launcher-style home-wallpaper vertical swipe-down for Notification / Quick-Settings Shade and vertical swipe-up for App Drawer, drag-and-drop relocation for unlocked grid icons (keeping Slots `18`, `21`, `22` bolted down), and `imePadding()` integration (halting/flagging `DEF-06` for live hardware inspection of 3-button bar vs. IME overlap).
+
+### `ENG-OS-M3` — Tier 2 `Medium` Foldable / Tablet OS Skeleton (Dock, Crease-Aware Split-Screen & Hinge Inspector)
+- **Status (`2026-12-04`):** `PENDING`
+- **Technical Scope:**
+  - Implement `Medium` Foldable / Tablet home grid and persistent bottom dock, full-screen default micro-app launch with optional crease-aware 2-pane split-screen (`SplitLeft` / `SplitRight` partitioned around `FoldingFeature` bounds), and live `Sensor.TYPE_HINGE_ANGLE` (`0.0°–180.0°`) debug readout + spatial ARG posture trigger hook.
+
+### `ENG-OS-M4` — Tier 3 `Expanded` Desktop / Googlebook OS Skeleton (Desktop Grid, Taskbar, Start Menu & Freeform Windows)
+- **Status (`2026-12-04`):** `PENDING`
+- **Technical Scope:**
+  - Implement `Expanded` Desktop / Googlebook workspace (`0` phone bezel): desktop icon grid, bottom Taskbar + Start Menu (replacing App Drawer), desktop notification flyout stub (`DEF-07` detailed layout held `PENDING`), mouse/trackpad pointer hover states, and movable/resizable `DesktopWindow` containers (`Minimize`, `Maximize/Fullscreen`, `Close`, `zIndex` focus ordering).
+
+### `ENG-EXP-REBUILD` — `"Sleeping Spark"` Expressive Rebuild (`Haze 2.1.0`, Specular Meniscus, Pointer Field, Living Engine, `RetroWin95` & Live Tuner)
+- **Status (`2026-12-04`):** `PENDING`
+- **Technical Scope:**
+  - Implement draw-phase-only `120Hz` VSYNC clock (`0` `@Composable` composition-scope frame `State` reads; `0` per-frame `Brush` or `ShaderBrush` heap allocations).
+  - Implement `Haze 2.1.0` (`haze` + `haze-glass`) real backdrop glass refraction + asymmetric directional contrast-shifted specular meniscus borders using Compose `LayerOutsets`, `Modifier.dropShadow`, and `Modifier.innerShadow` (`0` concentric multi-stroke glow loops).
+  - Implement full-viewport Magic-Pointer electromagnetic field wallpaper, color-capable 4-pointed `SDF` star (attributed in `/THIRD_PARTY_NOTICES.md` + KDoc) + structural-only white-light ignition (dormant internal grain at rest; firing strictly on OS unlock, icon-to-app morph, Shade/Drawer/Start Menu open, and SIM validation; Dark Mode incandescent bloom vs. Light Mode dense refractive glass), rebuilt 2D Slot `22` corruption shader (`0` 1D horizontal stripes; `0` `floor(uTime * 16.0)` quantization), `RetroWin95` skin (`0dp` corners, `2px` 3D bevels, `0` blur, `0ms` snap, `pixel.ttf`; `BuildConfig.DEBUG` toggle), and production `Debug` live-slider/preset tuner + `Release` `120Hz` verification (halting on any unresolved `DEF-08`–`DEF-11` parameter prior to final motif lock).
+
+### `ENG-M3` — Milestone 3 (`M3`): `Micro App 01` Nameless `#000000` Kinetic Text Engine Inside Multi-Form-Factor OS Windows
+- **Status (`2026-12-04`):** `PENDING — GATED BEHIND ENG-EXP-REBUILD`
+- **Technical Scope:**
+  - Mount `Micro App 01` inside `FakeOsWorldState` (`Fullscreen`, `SplitLeft`/`SplitRight`, `DesktopWindow`) locked permanently to a `#000000` pitch-black canvas across all OS Light/Dark polarities and Theme Skins (`Name: NONE` rendering `0` contact headers, `0` avatars, and `0` OS/glass/aurora chrome per `INV-02`).
+  - Load `speakers.json` and synthetic `app_01_end_reader.json`; implement `@layout` (`stream`, `clash 2`/`3`, `crush`, `scatter`), temporal/stage directives (`@pause`, `@space` `small`/`normal`/`large`/`abyss`, `@require tap`, `@interrupt`, `@screen shatter`/`clear`), `@clock` (`18:18 -> 18:22`), `@timestamp`, Mute-governed `@sound` + `@haptic`, and draw-phase `120Hz` inline primitives (`{{bend}}`, `{{pronoun}}`, `{{pry}}` isolated without scroll-gesture interception, `{{anim}}`, `{{size}}`, `{{omit: scramble N}}` mutating width-matched `§k` glyphs on every VSYNC tick [`120`/`90`/`60` swaps/second], `{{omit: redact N}}`, `{{omit: strike}}`, `{{omit: backspace}}`, `{{omit: system}}` — `0%` real story prose).
+
+### `ENG-M4` — Milestone 4 (`M4`): `Micro App 02` (`SYS.MIRROR`) Minimal Computer Terminal & Release-1 Empty Engine APK Verification
+- **Status (`2026-12-04`):** `PENDING — GATED BEHIND ENG-M3`
+- **Technical Scope:**
+  - Mount `Micro App 02` (`SYS.MIRROR`) inside `FakeOsWorldState` locked permanently as a minimal computer terminal across all OS Light/Dark polarities and Theme Skins (`0` frosted-glass blur, `0` aurora/halftone shaders, `0` luminous gradient input pills, `0` scalloped polygon morphing indicators per `INV-02`).
+  - Execute `@live_model [Speaker_ID]`, `@context_rules`, and `@await_user_input` over HTTPS against the Gemini API using the `AndroidKeyStore`-encrypted SIM key from `ENG-OS-M0`, styling streaming tokens in `[Speaker_ID]`'s `Color`, `Font`, `Size`, and `Align` at uncapped `120Hz` VSYNC, handling network drops/rate limits diegetically with `0` crashes, and passing `python3` governance/compiler tests + `bash gradlew testDebugUnitTest assembleDebug assembleRelease` to seal the `0%`-prose Release-1 Empty Android Engine.
 
 ---
 
@@ -234,7 +279,7 @@
 
 ### `CRT-01` — Pre-Authoring Closure of Deferred Creative Registries (`DEF-01`–`DEF-05`)
 - **Status (`2026-12-03`):** `HELD — OPENS AFTER ENG-M4 EMPTY APK PASSES`
-- **Technical Scope:** Inside a clean creative-authoring thread in `[THIS RESPONDING MODEL]`, `THE COMMANDING END USER` resolves `DEF-01` through `DEF-05` and updates `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` in tandem (`v0.x`).
+- **Technical Scope:** Inside a dedicated creative-authoring thread in `[THIS RESPONDING MODEL]`, `THE COMMANDING END USER` resolves `DEF-01` through `DEF-05` and updates `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` in tandem (`v0.x`).
 
 ### `CRT-02` — On-Disk Parser & Schema Read-Only Sync (`Antigravity` -> `[THIS RESPONDING MODEL]`)
 - **Status (`2026-12-03`):** `HELD — GATED BEHIND CRT-01`
@@ -246,31 +291,31 @@
 
 ### `CRT-04` — Two-Step Compilation & `Antigravity` Tag-Only Collision Pass (`0` Spoken Words Altered)
 - **Status (`2026-12-03`):** `HELD — GATED BEHIND CRT-03`
-- **Technical Scope:** `python3 tools/compile_scripts.py` strips `100%` of `//` author notes and emits production `.json` bundles into `app/src/main/assets/compiled/`. During on-device verification, `Antigravity` MUST NOT add, delete, or alter **any** spoken literary word, pronoun token, or punctuation mark (`0` spoken words altered)—adjusting strictly `@` directives, `{{...}}` wrapper delimiters, or Compose layout containers if viewport overflow surfaces.
+- **Technical Scope:** `python3 tools/compile_scripts.py` strips `100%` of `//` author notes and emits production `.json` bundles into `app/src/main/assets/compiled/`. During on-device verification across `Compact`, `Medium`, and `Expanded` layouts, `Antigravity` MUST NOT add, delete, or alter **any** spoken literary word, pronoun token, or punctuation mark (`0` spoken words altered)—adjusting solely `@` directives, `{{...}}` wrapper delimiters, or Compose layout containers if viewport overflow surfaces.
 
 ### `CRT-05` — Release-1 Public-Ready APK Build, Privacy Byte-Scan & Git Tag Seal
 - **Status (`2026-12-03`):** `HELD — GATED BEHIND CRT-04`
-- **Technical Scope:** Execute automated grep/byte-scan over `app/src/main/assets/compiled/*.json` and unpacked release APK assets confirming `0` `//` comments, `0` private names, `0` plaintext behind `scramble`/`redact` spans, `0` exposed debug sandbox routes in release builds, and `0` API keys; build signed Release-1 `.apk`; and tag `v1.0.0-release1` on GitHub.
+- **Technical Scope:** Execute automated grep/byte-scan over `app/src/main/assets/compiled/*.json`, `app/src/main/res/`, and unpacked release APK assets confirming `0` `//` comments, `0` private names, `0` plaintext behind `scramble`/`redact` spans, `0` raster image files, `0` exposed debug tuner/sandbox routes in release builds, and `0` API keys; build signed Release-1 `.apk`; and tag `v1.0.0-release1` on GitHub.
 
 ---
 
 ## SEC-05: Stage Group 3 — Post-Release-1 Infinite Modular Micro-App Expansion (`LEX-52`)
 
 ### `EXP-01` — Self-Contained Micro-App Isolation Contract (`One New Idea = One New Micro App`)
-- Post-Release-1 additions MUST ship as independent micro-app modules (`raw_scripts/APP_03_<NAME>.txt` -> `app/src/main/assets/compiled/app_03_<name>.json` + isolated Compose package `ui/apps/app03/`) under `DUAL-HORIZON SCOPE LAW AND HUB-AND-SPOKE COMPARTMENTALIZATION`, sharing `01_SPEAKERS.txt`, `ui/expressive/`, and Fake Phone OS services without mutating `APP_01` or `APP_02` prose/logic.
+- Post-Release-1 additions MUST ship as independent micro-app modules (`raw_scripts/APP_03_<NAME>.txt` -> `app/src/main/assets/compiled/app_03_<name>.json` + isolated Compose package `ui/apps/app03/`) mounted via `FakeOsWorldState` under `DUAL-HORIZON SCOPE LAW AND HUB-AND-SPOKE COMPARTMENTALIZATION`, sharing `01_SPEAKERS.txt` and Fake OS services without mutating `APP_01` or `APP_02` prose/logic.
 
-### `EXP-02` — Native `"Phone OS System Update"` Delivery & Slot `18` / `21` / `22` Rules
-- New micro apps mount into `00_PHONE_SHELL.txt` either by adding new `@app_slot` grid icons or transitioning reserved locked slots (`18` `"UPDATING..."`, `21` `"PENDING"`) to `active` as diegetic Fake Phone OS updates while preserving `INV-07` (`0` explicit explanation of `18 / 21 / 22`).
+### `EXP-02` — Native `"Fake OS System Update"` Delivery & Slot `18` / `21` / `22` Rules
+- New micro apps mount into `00_PHONE_SHELL.txt` either by adding new `@app_slot` icons or transitioning bolted-down locked slots (`18` `"UPDATING..."`, `21` `"PENDING"`) to `active` as diegetic Fake OS updates while preserving `INV-07` (`0` explicit explanation of `18 / 21 / 22`).
 
 ### `EXP-03` — Reserved Candidate Expansion Micro-App Archetypes (`APP_03+`)
 - Non-binding candidate containers held outside Release 1: **(a)** `Notes / Drafts App` (strikethroughs, backspace edits, `$1+1=3$` fragments), **(b)** `Forum / Thread Reader` (`benjoemin18`, `[DELETED BY SYSTEM — SLOT 22]` tombstones), **(c)** `Audio / Waveform Scrubber` (halfway latch split), and **(d)** `System Info / Quoted "Terms of Service" Viewer` rendering `/docs/governance/END_USER_TOS.md`.
 
-### `EXP-04` — Tandem Map Version Increment Protocol (`v0.4 -> v0.5+`)
-- Prior to implementing any `EXP-01` micro app or altering any `SEC-01`–`SEC-06` parameter, `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` MUST be incremented in tandem (`v0.5`, `v0.6`, ...) with synchronized `SEC-07` revision entries and verified against `SYNC-02`.
+### `EXP-04` — Tandem Map Version Increment Protocol (`v0.5 -> v0.6+`)
+- Prior to implementing any `EXP-01` micro app or altering any `SEC-01`–`SEC-06` parameter, `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` MUST be incremented in tandem (`v0.6`, `v0.7`, ...) with synchronized `SEC-07` revision entries and verified against `SYNC-02` (`python3 tools/sync_governance.py --check`).
 
 ---
 
-## SEC-06: Open Deferred Creative Parameters Register (Held Until Stage Group 2)
+## SEC-06: Open Deferred Creative & Pending UI Parameters Register (`0` Invented Assumptions)
 
 ### `DEF-01` — Master Speaker Registry Identities, Visual Styles & Numeric Sub-Links (`01_SPEAKERS.txt`)
 - **Status:** `DEFERRED UNTIL CRT-01` — Exact count of `[Speaker_ID]` entries, `Name: NONE` vs. archetypal handles (e.g., `benjoemin18`), hex/preset colors (e.g., `#182122`), font pairings, sizes, alignments, speeds, and `18 / 21 / 22` persona groupings remain unlocked.
@@ -287,6 +332,24 @@
 ### `DEF-05` — Total Literary Scale, Movement Architecture & `18 / 21 / 22` Beat Placements
 - **Status:** `DEFERRED UNTIL CRT-01` — Target word-count range for `APP_01_END_READER.txt`, internal movement/threshold divisions, and exact timestamps/clock shifts (`18:18`, `18:22`, `21`) remain unlocked.
 
+### `DEF-06` — Compact Phone `IME` Software Keyboard vs. Fake OS 3-Button Bar Visual Behavior
+- **Status:** `PENDING — LIVE HARDWARE INSPECTION IN ENG-OS-M2` — Exact inset/occlusion/hide rule between the tap-lit Fake OS `Back | Home | Recents` bar and host `WindowInsets.ime` keyboard remains undecided pending live hardware inspection (`0` guessed overrides).
+
+### `DEF-07` — Expanded Desktop / Googlebook Notification Center & Flyout Layout
+- **Status:** `PENDING — HELD BEFORE DESKTOP NOTIFICATION LOCK IN ENG-OS-M4` — Detailed card hierarchy, quick-settings grid, and anchor geometry for the desktop Taskbar notification flyout remain undecided (`ENG-OS-M4` mounts a minimal non-assuming stub).
+
+### `DEF-08` — Slot `22` Exact 2D Procedural Visual Corruption Motif
+- **Status:** `PENDING — HELD BEFORE SLOT 22 SHADER REBUILD IN ENG-EXP-REBUILD` — Exact 2D procedural `AGSL`/`Canvas` corruption math replacing `f447080`'s prohibited 1D horizontal sine bands on Slot `22` remains undecided.
+
+### `DEF-09` — `"SIM & Network"` Screen Per-Element Accent Assignment
+- **Status:** `PENDING — HELD BEFORE SIM ACCENT BINDING IN ENG-EXP-REBUILD` — Exact token-to-element assignment of `SystemDynamic`, `CustomOverride`, and `Monochrome` OS accents across `"SIM & Network"` controls remains undecided.
+
+### `DEF-10` — Exact 4-Pointed `SDF` Star Visibility & Ignition Moments
+- **Status:** `PENDING — HELD BEFORE 4-POINT STAR IGNITION BINDING IN ENG-EXP-REBUILD` — Exact transition keyframes, scale curves, and coordinates where the color-capable 4-pointed `SDF` star renders during structural white-light ignition remain undecided.
+
+### `DEF-11` — Release-Build `RetroWin95` Theme Skin Easter-Egg Unlock Puzzle
+- **Status:** `PENDING — DEBUG TOGGLE IN ENG-EXP-REBUILD; RELEASE PUZZLE UNLOCK UNDECIDED` — `RetroWin95` (`0dp` corners, `2px` 3D bevels, `0` blur, `0ms` snap, `pixel.ttf`) ships with a `BuildConfig.DEBUG` toggle in `ENG-EXP-REBUILD`, while the release-build ARG puzzle unlock condition remains undecided (`0` invented puzzle triggers permitted).
+
 ---
 
 ## SEC-07: Tandem Revision Log
@@ -302,3 +365,6 @@
 
 ### `REV-04` — `v0.4` (`2026-12-03`, `CMDUSREXE M4SYNC1 GOVERNED_7_ARTIFACT_SYNC_AUTOMATION_AND_V04_MAP_UPDATE`)
 - Advanced `/TECHNICAL_MAP.md` (`v0.4`) in `1:1` tandem lockstep with `/READABLE_MAP.md` (`v0.4`). Marked `ENG-SYNC` `COMPLETED` (`b0ee999`, `902738f`, `28b14d0` plus deterministic `7`-artifact `tools/sync_governance.py` and `tools/test_sync_governance.py`) and marked `ENG-EXP` (`Milestone 2.5`) `COMPLETED` (`f447080`, `tag v1.0.1`, `versionCode = 2` / `versionName = "0.2.5"`, `ui/expressive/` `120Hz` VSYNC primitives, `API 29/31/33/35` fallbacks, `BuildConfig.DEBUG` sandbox gate, `INV-02` `#000000` isolation on `Micro App 01`, `INV-07` `18 / 21 / 22` grid preservation, `15/15` compiler tests, and `19/19` unit/UI tests), retaining `ENG-M3` next in queue (`PENDING`), `ENG-M4` `PENDING`, and `CRT-01`–`CRT-05` `HELD` (`0%` story prose). Updated `/docs/governance/MILA.md` and `/docs/governance/MILA_POST_TURN_1.md` to two-parameter `CMDUSREXE` metadata and static specimen blocks, updated `/AGENTS.md` to mandate `python3 tools/sync_governance.py --check`, added `.agents/skills/sync-artifacts/SKILL.md`, and preserved `/docs/governance/END_USER_TOS.md` at `0` modified bytes (`SHA-256: a470f2d91ae63d7e4595b71e8ed024bfba1897ac7765ed8a79c6a8153b29cc86`).
+
+### `REV-05` — `v0.5` (`2026-12-04`, `CMDUSREXE GOVV05 GOVERNANCE_HARDENING_ATTRIBUTION_AND_V05_MAP_REARCHITECTURE`)
+- Advanced `/TECHNICAL_MAP.md` (`v0.5`) in `1:1` tandem lockstep with `/READABLE_MAP.md` (`v0.5`) grounded in the `[2026-12-04]` empirical repository audit (`Remote Git Origin` updated to `Public`; `/docs/governance/END_USER_TOS.md` preserved at `0` modified bytes, `SHA-256: a470f2d91ae63d7e4595b71e8ed024bfba1897ac7765ed8a79c6a8153b29cc86`). Created `/THIRD_PARTY_NOTICES.md` with OpenType `name`-table attribution for all `5` bundled `.ttf` fonts (`Kristi`, `DejaVu Sans Mono`, `DotGothic16`, `DejaVu Sans`, `DejaVu Serif`) and open-source dependencies (`AOSP`/`AndroidX`, `JetBrains Kotlin`, `Chris Banes Haze`), hardened `/AGENTS.md` (`< 24,576` bytes), updated `/README.md` and `/docs/ARCHITECTURE_BLUEPRINT.md`, re-opened `SEC-01` (`INV-02`, `INV-03`, `INV-04`) under `LEX-53` for static micro-app chrome exclusion (`Micro App 01` `#000000` + `Micro App 02` minimal terminal), the Three-Tier Adaptive Fake OS (`targetSdk 37`, `0` `420dp` bezel, `0` raster art), and direct `AndroidKeyStore` `AES-256-GCM` + `NET_CAPABILITY_VALIDATED` security, logged `[2026-12-04]` `ENG-EXP` audit findings alongside verified `19/19` on-disk `@Test` counts, inserted `Path B: OS Skeleton First` milestones (`ENG-GOV-V05`, `ENG-OS-M0`–`ENG-OS-M4`, `ENG-EXP-REBUILD`) ahead of `ENG-M3` and `ENG-M4`, logged undecided UI/ARG parameters (`DEF-06`–`DEF-11`) as `PENDING`, and updated `tools/sync_governance.py` + `tools/test_sync_governance.py` for multi-hyphen IDs and version-agnostic `v0.x` checks.
