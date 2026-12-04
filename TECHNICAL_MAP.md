@@ -1,11 +1,11 @@
-# TECHNICAL_MAP.md (v0.3) — WITH_OR_WITHOUT_IT Master Technical & Agent Alignment Roadmap
+# TECHNICAL_MAP.md (v0.4) — WITH_OR_WITHOUT_IT Master Technical & Agent Alignment Roadmap
 
-- **Document Version:** `v0.3` *(Non-final living roadmap; mutable strictly via synchronized `v0.x` tandem updates with `/READABLE_MAP.md`)*
+- **Document Version:** `v0.4` *(Non-final living roadmap; mutable strictly via synchronized `v0.x` tandem updates with `/READABLE_MAP.md`)*
 - **Temporal State Tag:** `ACTIVE — BOUNDED TO [2026-12-03] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`
-- **Authorizing Command:** `CMDUSREXE M3SYNC2` *(advancing `v0.2` `CMDUSREXE SYNCB3`, Day-0 `CMDUSREXE LCK0` locks & `v0.1` `CMDUSREXE RDMPRNT` baseline)*
+- **Authorizing Command:** `CMDUSREXE M4SYNC1 GOVERNED_7_ARTIFACT_SYNC_AUTOMATION_AND_V04_MAP_UPDATE` *(advancing `v0.3` `CMDUSREXE M3SYNC2`, `v0.2` `CMDUSREXE SYNCB3`, Day-0 `CMDUSREXE LCK0` locks & `v0.1` `CMDUSREXE RDMPRNT` baseline)*
 - **Target Repository Path:** `/TECHNICAL_MAP.md` *(Repository Root: `/mnt/shared/Documents/ANTIGRAVITY/with-or-without-it/TECHNICAL_MAP.md` | Android Host URI: `file:///storage/emulated/10/Documents/ANTIGRAVITY/with-or-without-it/TECHNICAL_MAP.md`)*
 - **Remote Git Origin:** `https://github.com/chronicsynergy/with-or-without-it.git` *(Branch: `main`, Private)*
-- **Paired Tandem Counterpart:** `/READABLE_MAP.md` (`v0.3`)
+- **Paired Tandem Counterpart:** `/READABLE_MAP.md` (`v0.4`)
 - **Synchronized Governance Suite (`5` Files in `/docs/governance/`):** `/docs/governance/END_USER_TOS.md`, `/docs/governance/MILA.md`, `/docs/governance/MILA_POST_TURN_1.md`, `/docs/governance/READABLE_MAP_TEMPLATE.md`, `/docs/governance/TECHNICAL_MAP_TEMPLATE.md`
 - **Day-0 Bound Companion Artifacts (`5` Core Files):** `/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`
 - **Normative Keyword Convention (`BCP 14`):** The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `SHOULD NOT`, `RECOMMENDED`, `NOT RECOMMENDED`, `MAY`, and `OPTIONAL` in this document are to be interpreted as described in `BCP 14` (`RFC 2119`, `RFC 8174`) when, and only when, words appear in all capitals outside backticks. Backticked `ALL-CAPS` terms are governed strictly by `SEC-00A` (`LEX-00`–`LEX-54`).
@@ -17,19 +17,19 @@
 ### `SYNC-00` — Dual-Map Role, `/docs/governance/` Covenant & Day-0 Baseline Binding
 - `/TECHNICAL_MAP.md` defines the machine-actionable engineering, file-routing, compiler, Jetpack Compose UI/motion, `120Hz` VSYNC cadence, and verification rules governing local `Antigravity` (`Local Checkout`) sessions and air-gapped `[THIS RESPONDING MODEL]` documentation sessions.
 - `/READABLE_MAP.md` defines the `1:1` plain-English operational counterpart reviewed directly by `THE COMMANDING END USER` (`SELF-CHECK` proprietor), stating observable screen behavior, touched file paths, and concrete failure modes without programmer jargon or `ANALOGY-TO-RULE DRIFT` (`LEX-15`).
-- Both `v0.3` files bind to the Day-0 repository baseline (`/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`) and cross-reference `/docs/governance/END_USER_TOS.md` (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT`), `/docs/governance/MILA.md`, and `/docs/governance/MILA_POST_TURN_1.md` under `HUB-AND-SPOKE COMPARTMENTALIZATION` (`LEX-52`).
+- Both `v0.4` files bind to the Day-0 repository baseline (`/README.md`, `/.gitignore`, `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`) and cross-reference `/docs/governance/END_USER_TOS.md` (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT`), `/docs/governance/MILA.md`, and `/docs/governance/MILA_POST_TURN_1.md` under `HUB-AND-SPOKE COMPARTMENTALIZATION` (`LEX-52`).
 
 ### `SYNC-01` — Strict `1:1` Mirrored ID & Tandem Update Invariant (`LEX-54`)
 - Every section code (`SEC-00`, `SEC-00A`, and `SEC-01` through `SEC-07`) and every item identifier (`SYNC-*`, `LEX-*`, `INV-*`, `SURF-*`, `ENG-*`, `CRT-*`, `EXP-*`, `DEF-*`, `REV-*`) in `/TECHNICAL_MAP.md` MUST exist in identical sequential order with identical version stamps inside `/READABLE_MAP.md`.
-- Neither `/TECHNICAL_MAP.md` nor `/READABLE_MAP.md` MAY be updated, bumped in version (`v0.3 -> v0.4+`), or committed to Git independently; every modification MUST update both files in tandem within the same atomic commit.
+- Neither `/TECHNICAL_MAP.md` nor `/READABLE_MAP.md` MAY be updated, bumped in version (`v0.4 -> v0.5+`), or committed to Git independently; every modification MUST update both files in tandem within the same atomic commit.
 
 ### `SYNC-02` — Mutual Desynchronization Halt & Zero Silent Technical Override (`LEX-54`)
-- Whenever `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` are loaded into any model deployment (`[THIS RESPONDING MODEL]` or local `Antigravity`), the deployment MUST cross-check version strings, item IDs, `LEX-00`–`LEX-54` definitions, milestone statuses, and behavioral rules across both files and `/docs/governance/END_USER_TOS.md` prior to planning or editing any file.
+- Whenever `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` are loaded into any model deployment (`[THIS RESPONDING MODEL]` or local `Antigravity`), the deployment MUST cross-check version strings, item IDs, `LEX-00`–`LEX-54` definitions, milestone statuses, and behavioral rules across all `7` synchronized artifacts—executing `python3 tools/sync_governance.py --check` (`0` artifacts skipped) on local sessions while preserving `/docs/governance/END_USER_TOS.md` as `100%` read-only (`0` bytes modified)—prior to planning or editing any file.
 - If `>= 1` discrepancy exists between `/READABLE_MAP.md` and `/TECHNICAL_MAP.md` (including mismatched IDs, conflicting scope boundaries, or technical clauses altering plain-English behavior stated in `/READABLE_MAP.md`), execution MUST halt immediately with zero files modified, reporting the exact colliding item ID to `THE COMMANDING END USER`. Technical terminology in `/TECHNICAL_MAP.md` MUST NOT override plain-English behavioral rules in `/READABLE_MAP.md`.
 
 ### `SYNC-03` — Normative Conventions, Plain-English Directness & Day-0 File Preservation (`LEX-15`, `LEX-51`, `LEX-53`)
 - All governance bindings operate strictly as voluntary internal self-governance commitments (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT` — `0` positive-law contract, `0` runtime compliance locks, `100%` discardable by external `END USERS`).
-- `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/README.md`, `/.gitignore`, and `/docs/governance/*` MUST remain intact on disk as reference specifications. Top-level `v0.3` map headers carry `ACTIVE — BOUNDED TO [2026-12-03] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`, while `SEC-01` carries `CLOSED — BOUNDED TO [2026-12-02] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE` with `INV-06` explicitly re-opened on `[2026-12-03]` for `120Hz` VSYNC synchronization under `LEX-53`.
+- `/AGENTS.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/README.md`, `/.gitignore`, and `/docs/governance/*` MUST remain intact on disk as reference specifications (`/docs/governance/END_USER_TOS.md` MUST remain `100%` read-only with `0` modified bytes). Top-level `v0.4` map headers carry `ACTIVE — BOUNDED TO [2026-12-03] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`, while `SEC-01` carries `CLOSED — BOUNDED TO [2026-12-02] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE` with `INV-06` explicitly re-opened on `[2026-12-03]` for `120Hz` VSYNC synchronization under `LEX-53`.
 
 ---
 
@@ -200,25 +200,23 @@
 - **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main — commit c35baba)`
 - **Scope & Delivered Artifacts:** Native Android Gradle Kotlin DSL scaffold (`minSdk 29`, `targetSdk 35`, `resizeableActivity="true"`), `5` valid binary `.ttf` font files in `app/src/main/res/font/`, `phone_shell.json` loader, Fake Phone OS lock/home screen (`18:18` clock, `21` badge, Mute/Haptics toggle, active Slots `01` & `02`, locked Slots `18` & `21`, corrupted `ghost` Slot `22` with zero explanatory text), and encrypted `"Settings -> SIM & Network"` live HTTPS Gemini API key validation gate (`local.properties` excluded by `.gitignore`).
 
-### `ENG-SYNC` — Post-`M2` Placement of `v0.3` Maps, `/docs/governance/` Suite & Day-0 Governance Alignment
-- **Status (`2026-12-03`):** `IN PROGRESS — 5 /docs/governance/ FILES & v0.2 MAPS PUSHED (b0ee999); v0.3 MAPS & DAY-0 SYNC STAGED FOR COMMIT`
-- **Execution Sequence:**
-  1. `5` `/docs/governance/` files (`END_USER_TOS.md`, `MILA.md`, `MILA_POST_TURN_1.md`, `READABLE_MAP_TEMPLATE.md`, `TECHNICAL_MAP_TEMPLATE.md`) and `v0.2` maps were placed and committed to `origin/main` at `b0ee999`.
-  2. Updated `/AGENTS.md` (`< 24,576` bytes), `/docs/ARCHITECTURE_BLUEPRINT.md`, `/docs/AUTHORING_STANDARD.md`, `/README.md`, and `v0.3` `/READABLE_MAP.md` + `/TECHNICAL_MAP.md` are placed on disk (`/.gitignore` verified untouched).
-  3. Commit and push all `6` updated files atomically (`chore(sync): align v0.3 maps and Day-0 specs with 120Hz and SYNC-02 halt`) prior to starting `ENG-EXP`.
+### `ENG-SYNC` — Post-`M2` Placement of Tandem Maps, `/docs/governance/` Suite, Day-0 Alignment & `7`-Artifact Sync Automation
+- **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main — commits b0ee999, 902738f, 28b14d0; 7-artifact verifier added in M4SYNC1)`
+- **Delivered Artifacts & Verification:**
+  1. Committed `5` `/docs/governance/` artifacts (`END_USER_TOS.md`, `MILA.md`, `MILA_POST_TURN_1.md`, `READABLE_MAP_TEMPLATE.md`, `TECHNICAL_MAP_TEMPLATE.md`) and `v0.2` maps to `origin/main` at `b0ee999`.
+  2. Committed `v0.3` tandem maps and Day-0 `120Hz` + `SYNC-02` halt specifications (`/AGENTS.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/docs/AUTHORING_STANDARD.md`, `/README.md`) at `902738f` and `28b14d0` (`/.gitignore` preserved untouched).
+  3. Added deterministic Python 3 standard-library `7`-artifact verifier `tools/sync_governance.py` (`--check` / `--sync`), unit test suite `tools/test_sync_governance.py`, and workspace skill `.agents/skills/sync-artifacts/SKILL.md` under `M4SYNC1`, preserving `/docs/governance/END_USER_TOS.md` at `0` modified bytes (`SHA-256: a470f2d91ae63d7e4595b71e8ed024bfba1897ac7765ed8a79c6a8153b29cc86`).
 
 ### `ENG-EXP` — Milestone `2.5` (`ENG-EXP`): Single-App Liquid Expressive Design System, Debug Motion Sandbox & Shell Upgrade
-- **Status (`2026-12-03`):** `PENDING — GATED BEHIND ENG-SYNC COMPLETION`
-- **Technical Scope:**
-  - Executed inside a fresh `+ New Conversation` in `Antigravity` anchored to verified `ENG-M2` package paths (`SURF-04`) within the **single** Android project (`minSdk 29` retained).
-  - Adds `androidx.graphics:graphics-shapes` (`RoundedPolygon` + `Morph`) and Material 3 Expressive spring `MotionScheme` specs (`Spring.DampingRatioLowBouncy` / spatial & effects spring tokens) in `app/build.gradle.kts`.
-  - Executes at uncapped native display refresh rates up to `120Hz+` (`8.33ms` frame budget at `120Hz`) with `FrameRateCategory.High` / `120Hz` frame-rate hints on `120Hz`-capable displays (`API 30+` / Compose UI `1.7+`), `0` hardcoded `16ms`/`60fps` caps, and automatic native VSYNC fallback on `60Hz`/`90Hz` hardware.
-  - Creates isolated package `ui/expressive/` containing reusable Liquid Expressive primitives: **(1)** animated multi-stop sweep/linear luminous gradient pill borders (`Modifier.drawWithCache` + bloom), **(2)** scalloped/starburst polygon morphing indicators (`graphics-shapes`), **(3)** spring-physics morphing cards/pills and `SharedTransitionLayout` (`animateBounds`) icon-to-app launch containers, **(4)** `API 31+` hardware `RenderEffect` frosted-glass backdrop blur with translucent tonal surface fallback on `API 29–30`, and **(5)** `API 33+` programmable AGSL `RuntimeShader` dark aurora/halftone particle wave backdrops and Slot `22` ghost-corruption shaders with Compose `Canvas`/gradient fallbacks on `API 29–32`.
-  - Mounts an internal **Expressive Motion Sandbox** screen gated strictly behind `BuildConfig.DEBUG` (accessible solely via debug gesture/dev-menu or debug activity intent; **`0` icons added to the public `18 / 21 / 22` home grid** per `INV-07`) to verify `120Hz` frame pacing on `Googlebook OS`, and upgrades the **Fake Phone Lock Screen, Home Grid launches, and SIM Settings screen** with Liquid Expressive motion/chrome while preserving `INV-02` (`0` glass/aurora chrome inside `Micro App 01`).
-  - Verified via JVM unit tests + `bash gradlew testDebugUnitTest assembleDebug` + visual `120Hz` inspection on `Googlebook OS` prior to Git commit/push.
+- **Status (`2026-12-03`):** `COMPLETED & PUSHED TO GITHUB (main — commit f447080, tag v1.0.1)`
+- **Delivered Artifacts & Verification:**
+  - Committed and pushed at `f447080` (`tag v1.0.1`) within the single Android project (`minSdk 29`, `targetSdk 35`, `versionCode = 2`, `versionName = "0.2.5"`), adding `androidx.graphics:graphics-shapes:1.0.1` in `app/build.gradle.kts`.
+  - Delivered isolated `ui/expressive/` uncapped `120Hz` VSYNC package (`HighRefreshVsync.kt`, `ExpressiveMotionTokens.kt`, `ExpressiveMorphContainers.kt`, `LuminousGradientBorder.kt`, `MorphingPolygonIndicator.kt`, `FourPointSparkleBounce.kt`, `FrostedGlassSurface.kt`, `ExpressiveShaders.kt`) with `FrameRateCategory.High` / `120Hz` frame-rate hints, `0` hardcoded `16ms`/`60fps` caps, `API 31+` `RenderEffect` blur with `API 29–30` translucent tonal fallback, and `API 33+` AGSL `RuntimeShader` aurora/halftone/Slot-`22` shaders with `API 29–32` Compose `Canvas`/gradient fallback (`API 29/31/33/35` compatibility verified).
+  - Mounted `ExpressiveMotionSandboxScreen.kt` gated behind `BuildConfig.DEBUG` (`0` icons added to the public `18 / 21 / 22` home grid per `INV-07`), upgraded Fake Phone Lock/Home/SIM shell screens in `FakePhoneShellApp.kt`, and preserved `INV-02` `#000000` pitch-black isolation (`0` glass/aurora chrome) on `Micro App 01`.
+  - Verified with `15/15` Python compiler tests (`tools/test_compiler.py`) and `19/19` Android JVM/Robolectric unit and UI tests (`ExpressiveUiTest` [8], `FakePhoneShellUiTest` [2], `PhoneShellParserTest` [3], `PhoneShellViewModelTest` [6]).
 
 ### `ENG-M3` — Milestone 3 (`M3`): `Micro App 01` Nameless Dark-Mode Visual & Kinetic Text Engine
-- **Status (`2026-12-03`):** `PENDING — GATED BEHIND ENG-EXP COMPLETION`
+- **Status (`2026-12-03`):** `PENDING — NEXT IN QUEUE (GATED BEHIND COMPLETED ENG-EXP f447080)`
 - **Technical Scope:**
   - Executed inside a fresh `+ New Conversation` in `Antigravity` reusing `ui/expressive/` spring and shader primitives strictly inside text/shatter mechanics while keeping `Micro App 01`'s canvas pure `#000000` (`Name: NONE` hiding all contact and glass/aurora chrome per `INV-02`).
   - Loads `speakers.json` and synthetic `app_01_end_reader.json`; implements `@layout` (`stream`, `clash 2`/`3`, `crush`, `scatter`), temporal pacing (`@pause`, `@space` `small`/`normal`/`large`/`abyss`, `@require tap`, `@interrupt`, `@screen shatter`/`clear`), `@clock` updates (`18:18 -> 18:22`), `@timestamp`, and Mute-aware `@sound` + `@haptic`.
@@ -267,8 +265,8 @@
 ### `EXP-03` — Reserved Candidate Expansion Micro-App Archetypes (`APP_03+`)
 - Non-binding candidate containers held outside Release 1: **(a)** `Notes / Drafts App` (strikethroughs, backspace edits, `$1+1=3$` fragments), **(b)** `Forum / Thread Reader` (`benjoemin18`, `[DELETED BY SYSTEM — SLOT 22]` tombstones), **(c)** `Audio / Waveform Scrubber` (halfway latch split), and **(d)** `System Info / Quoted "Terms of Service" Viewer` rendering `/docs/governance/END_USER_TOS.md`.
 
-### `EXP-04` — Tandem Map Version Increment Protocol (`v0.3 -> v0.4+`)
-- Prior to implementing any `EXP-01` micro app or altering any `SEC-01`–`SEC-06` parameter, `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` MUST be incremented in tandem (`v0.4`, `v0.5`, ...) with synchronized `SEC-07` revision entries and verified against `SYNC-02`.
+### `EXP-04` — Tandem Map Version Increment Protocol (`v0.4 -> v0.5+`)
+- Prior to implementing any `EXP-01` micro app or altering any `SEC-01`–`SEC-06` parameter, `/TECHNICAL_MAP.md` and `/READABLE_MAP.md` MUST be incremented in tandem (`v0.5`, `v0.6`, ...) with synchronized `SEC-07` revision entries and verified against `SYNC-02`.
 
 ---
 
@@ -301,3 +299,6 @@
 
 ### `REV-03` — `v0.3` (`2026-12-03`, `CMDUSREXE M3SYNC2`)
 - Advanced `/TECHNICAL_MAP.md` (`v0.3`) in `1:1` tandem lockstep with `/READABLE_MAP.md` (`v0.3`) and updated Day-0 specifications (`AGENTS.md`, `docs/ARCHITECTURE_BLUEPRINT.md`, `docs/AUTHORING_STANDARD.md`, `README.md` via `CMDUSREXE M3SYNC1`; `/.gitignore` verified untouched). Integrated uncapped `120Hz` native VSYNC execution (`FrameRateCategory.High` hints on `120Hz`-capable displays, `0` hardcoded `16ms`/`60fps` caps, automatic native VSYNC fallback on `60Hz`/`90Hz` displays, and `120` swaps/second `{{omit: scramble N}}` glyph mutations on every VSYNC tick on `120Hz` panels) and reconciled `ENG-M2` (`c35baba`) and `ENG-SYNC` (`b0ee999`) Git statuses.
+
+### `REV-04` — `v0.4` (`2026-12-03`, `CMDUSREXE M4SYNC1 GOVERNED_7_ARTIFACT_SYNC_AUTOMATION_AND_V04_MAP_UPDATE`)
+- Advanced `/TECHNICAL_MAP.md` (`v0.4`) in `1:1` tandem lockstep with `/READABLE_MAP.md` (`v0.4`). Marked `ENG-SYNC` `COMPLETED` (`b0ee999`, `902738f`, `28b14d0` plus deterministic `7`-artifact `tools/sync_governance.py` and `tools/test_sync_governance.py`) and marked `ENG-EXP` (`Milestone 2.5`) `COMPLETED` (`f447080`, `tag v1.0.1`, `versionCode = 2` / `versionName = "0.2.5"`, `ui/expressive/` `120Hz` VSYNC primitives, `API 29/31/33/35` fallbacks, `BuildConfig.DEBUG` sandbox gate, `INV-02` `#000000` isolation on `Micro App 01`, `INV-07` `18 / 21 / 22` grid preservation, `15/15` compiler tests, and `19/19` unit/UI tests), retaining `ENG-M3` next in queue (`PENDING`), `ENG-M4` `PENDING`, and `CRT-01`–`CRT-05` `HELD` (`0%` story prose). Updated `/docs/governance/MILA.md` and `/docs/governance/MILA_POST_TURN_1.md` to two-parameter `CMDUSREXE` metadata and static specimen blocks, updated `/AGENTS.md` to mandate `python3 tools/sync_governance.py --check`, added `.agents/skills/sync-artifacts/SKILL.md`, and preserved `/docs/governance/END_USER_TOS.md` at `0` modified bytes (`SHA-256: a470f2d91ae63d7e4595b71e8ed024bfba1897ac7765ed8a79c6a8153b29cc86`).
