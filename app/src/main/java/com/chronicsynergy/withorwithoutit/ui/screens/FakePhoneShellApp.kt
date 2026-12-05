@@ -1,31 +1,40 @@
 /**
- * Full-viewport edge-to-edge Fake OS Compose host (`INV-03`, `0` `420dp` phone bezels) and
- * `INV-02` micro-app stage routing (`Micro App 01`, `SYS.MIRROR`, `STACK`).
+ * Full-viewport edge-to-edge Fake OS Compose host (`ENG-OS-M2`, `INV-02`, `INV-03`, `0` `420dp`
+ * phone bezels), `WindowSlotMode.Fullscreen` cartridge host containers (`Slots 01–04`), and
+ * `TextFieldState`-backed `"SIM & Network"` + Fake OS Settings (`0` deprecated `value`/`onValueChange`
+ * `TextField` overloads).
  *
  * Attribution:
- * - Jetpack Compose Foundation, Animation (`SharedTransitionLayout`), Material 3, and WindowInsets:
+ * - Jetpack Compose Foundation (`TextFieldState`, `rememberTextFieldState`, `WindowInsets.safeDrawing`,
+ *   `imePadding`), Animation (`SharedTransitionLayout`, `DeferredTransitionState`), and Material 3
+ *   (`OutlinedSecureTextField`, `Switch`):
  *   Copyright (C) The Android Open Source Project, Apache License 2.0
  *   (`https://developer.android.com/jetpack/compose`).
+ * - AndroidX Activity Compose (`BackHandler`):
+ *   Copyright (C) The Android Open Source Project, Apache License 2.0
+ *   (`https://developer.android.com/jetpack/androidx/releases/activity`).
  */
+@file:OptIn(
+    androidx.compose.animation.ExperimentalSharedTransitionApi::class,
+    androidx.compose.animation.core.ExperimentalTransitionApi::class,
+)
+
 package com.chronicsynergy.withorwithoutit.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.DeferredTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -35,10 +44,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -48,19 +58,21 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,35 +82,28 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chronicsynergy.withorwithoutit.BuildConfig
-import com.chronicsynergy.withorwithoutit.model.AppSlotConfig
-import com.chronicsynergy.withorwithoutit.model.SlotState
+import com.chronicsynergy.withorwithoutit.os.DevicePosture
 import com.chronicsynergy.withorwithoutit.os.FakeOsGridDefaults
+import com.chronicsynergy.withorwithoutit.os.FakeOsViewModel
 import com.chronicsynergy.withorwithoutit.os.FakeOsWorldState
+import com.chronicsynergy.withorwithoutit.os.OsOpenWindow
+import com.chronicsynergy.withorwithoutit.os.OsSkinMode
+import com.chronicsynergy.withorwithoutit.os.OsThemePolarity
 import com.chronicsynergy.withorwithoutit.os.StackBinderIcons
+import com.chronicsynergy.withorwithoutit.os.TransientOsUiFlags
+import com.chronicsynergy.withorwithoutit.os.WindowSlotMode
 import com.chronicsynergy.withorwithoutit.ui.PhoneRoute
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellUiState
-import com.chronicsynergy.withorwithoutit.ui.RejectedSlotPulse
 import com.chronicsynergy.withorwithoutit.ui.expressive.DarkAuroraHalftoneBackdrop
 import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressiveMotionSandboxScreen
 import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressiveMotionTokens
@@ -109,17 +114,14 @@ import com.chronicsynergy.withorwithoutit.ui.expressive.FrostedGlassSurface
 import com.chronicsynergy.withorwithoutit.ui.expressive.LuminousGradientPill
 import com.chronicsynergy.withorwithoutit.ui.expressive.MorphingPolygonIndicator
 import com.chronicsynergy.withorwithoutit.ui.expressive.RequestHighRefreshRateEffect
-import com.chronicsynergy.withorwithoutit.ui.expressive.Slot22GhostCorruptionBackdrop
 import com.chronicsynergy.withorwithoutit.ui.expressive.expressiveSharedBounds
 import com.chronicsynergy.withorwithoutit.ui.expressive.luminousGradientBorder
 import com.chronicsynergy.withorwithoutit.ui.expressive.rememberUncappedVsyncClock
 import com.chronicsynergy.withorwithoutit.ui.theme.AppFontFamilies
 import com.chronicsynergy.withorwithoutit.ui.theme.PhoneColors
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun FakePhoneShellApp(
     uiState: PhoneShellUiState,
@@ -134,15 +136,69 @@ fun FakePhoneShellApp(
     onOpenDebugSandbox: () -> Unit = {},
     isDebugBuild: Boolean = BuildConfig.DEBUG,
     osWorldState: FakeOsWorldState = FakeOsWorldState(),
+    fakeOsViewModel: FakeOsViewModel? = null,
 ) {
     RequestHighRefreshRateEffect(active = true)
-    val isMicroApp01Active = uiState.route == PhoneRoute.StageReadyApp01
-    val isStackBinderActive = uiState.route == PhoneRoute.StageReadyApp03
-    val isIsolatedMicroApp = isMicroApp01Active || isStackBinderActive
+    val coroutineScope = rememberCoroutineScope()
+    val umbrellaStyle = rememberCompactOsUmbrellaStyle(
+        skinMode = osWorldState.skinMode,
+        themePolarity = osWorldState.themePolarity,
+    )
+
+    val focusedFullscreenWindow: OsOpenWindow? = remember(osWorldState.openWindows) {
+        osWorldState.openWindows.lastOrNull {
+            it.isFocused && it.slotMode == WindowSlotMode.Fullscreen
+        }
+    }
+
+    val isMicroApp01Active = focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_01 ||
+        (focusedFullscreenWindow == null && uiState.route == PhoneRoute.StageReadyApp01)
+    val isSysMirrorWindowActive = focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_02
+    val isStackBinderActive = focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_03 ||
+        (focusedFullscreenWindow == null && uiState.route == PhoneRoute.StageReadyApp03)
+    val isIsolatedMicroApp = isMicroApp01Active || isSysMirrorWindowActive || isStackBinderActive
+
     val rootBgColor = when {
-        isMicroApp01Active -> Color.Black
+        isMicroApp01Active || isSysMirrorWindowActive -> Color.Black
         isStackBinderActive -> Color(0xFF0A0A0C)
-        else -> PhoneColors.ScreenBg
+        else -> umbrellaStyle.surfaceBg
+    }
+
+    val effectiveMuted = if (fakeOsViewModel != null) osWorldState.isMuted else uiState.isMuted
+    val effectiveSimSignal = uiState.hasActiveCloudSignal || osWorldState.hasCustomApiKeyOverride
+
+    val shadeDeferredState = remember {
+        DeferredTransitionState(osWorldState.transientUi.isShadeExpanded)
+    }
+    val drawerDeferredState = remember {
+        DeferredTransitionState(osWorldState.transientUi.isAppDrawerOpen)
+    }
+    var isRecentsOpen by rememberSaveable { mutableStateOf(false) }
+
+    val dispatchMuteToggle: () -> Unit = {
+        val nextMuted = !effectiveMuted
+        if (uiState.isMuted != nextMuted) {
+            onToggleMute()
+        }
+        if (fakeOsViewModel != null && osWorldState.isMuted != nextMuted) {
+            coroutineScope.launch {
+                fakeOsViewModel.setMuted(nextMuted)
+            }
+        }
+    }
+
+    val dispatchOpenSimSettings: () -> Unit = {
+        isRecentsOpen = false
+        if (fakeOsViewModel != null) {
+            fakeOsViewModel.setShadeExpanded(false)
+            fakeOsViewModel.setAppDrawerOpen(false)
+            fakeOsViewModel.openAppWindow(
+                appId = FakeOsGridDefaults.ID_SIM_NETWORK,
+                slotMode = WindowSlotMode.Fullscreen,
+            )
+        } else {
+            onOpenSimSettings()
+        }
     }
 
     Box(
@@ -151,272 +207,534 @@ fun FakePhoneShellApp(
             .background(rootBgColor)
             .testTag("full_viewport_root"),
     ) {
-        if (!isIsolatedMicroApp) {
+        if (!isIsolatedMicroApp && !umbrellaStyle.isRetroWin95) {
             DarkAuroraHalftoneBackdrop(
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag("shell_aurora_backdrop"),
-                intensity = 0.85f,
+                intensity = if (umbrellaStyle.isLightPolarity) 0.28f else 0.85f,
             )
         }
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing),
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .consumeWindowInsets(WindowInsets.safeDrawing)
+                .imePadding(),
         ) {
-            PhoneStatusBar(
+            CompactPhoneStatusBar(
                 clockText = uiState.clockText,
                 badgeCount = uiState.badgeCount,
                 showSilentBadge = uiState.showSilentBadge,
-                hasActiveCloudSignal = uiState.hasActiveCloudSignal,
-                isMuted = uiState.isMuted,
+                unreadNotificationCount = osWorldState.notifications.size,
+                hasActiveSimSignal = effectiveSimSignal,
+                isMuted = effectiveMuted,
                 isPureBlackCanvas = isIsolatedMicroApp,
                 isDebugBuild = isDebugBuild,
-                onSimIndicatorClick = onOpenSimSettings,
-                onToggleMute = onToggleMute,
-                onDebugClockLongPress = onOpenDebugSandbox,
+                style = umbrellaStyle,
+                onToggleShade = {
+                    isRecentsOpen = false
+                    fakeOsViewModel?.setShadeExpanded(!osWorldState.transientUi.isShadeExpanded)
+                },
+                onExpandShade = {
+                    isRecentsOpen = false
+                    fakeOsViewModel?.setShadeExpanded(true)
+                },
+                onPrepareShadeGesture = {
+                    if (!osWorldState.transientUi.isShadeExpanded) {
+                        shadeDeferredState.defer(true)
+                    }
+                },
+                onSimIndicatorClick = dispatchOpenSimSettings,
+                onToggleMute = dispatchMuteToggle,
+                onDebugClockLongPress = {
+                    if (isDebugBuild) {
+                        fakeOsViewModel?.navigateHome()
+                        onOpenDebugSandbox()
+                    }
+                },
             )
 
-            SharedTransitionLayout(
+            Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
             ) {
-                AnimatedContent(
-                    targetState = uiState.route,
-                    transitionSpec = {
-                        fadeIn(animationSpec = ExpressiveMotionTokens.effectsFastSpring()) togetherWith
-                            fadeOut(animationSpec = ExpressiveMotionTokens.effectsFastSpring())
-                    },
-                    label = "phone_route_transition",
-                ) { route ->
-                    when (route) {
-                        PhoneRoute.LockScreen -> {
-                            LockScreenView(
-                                clockText = uiState.clockText,
-                                badgeCount = uiState.badgeCount,
-                                showSilentBadge = uiState.showSilentBadge,
-                                onUnlock = onUnlock,
-                            )
-                        }
+                SharedTransitionLayout(
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    if (focusedFullscreenWindow != null) {
+                        FullscreenCartridgeWindowHost(
+                            window = focusedFullscreenWindow,
+                            uiState = uiState,
+                            osWorldState = osWorldState,
+                            style = umbrellaStyle,
+                            isDebugBuild = isDebugBuild,
+                            sharedTransitionScope = this@SharedTransitionLayout,
+                            onCloseWindow = {
+                                fakeOsViewModel?.closeAppWindow(focusedFullscreenWindow.appId)
+                                onNavigateBackToHome()
+                            },
+                            onValidateSimKey = onValidateSimKey,
+                            onRemoveSimKey = {
+                                onRemoveSimKey()
+                                fakeOsViewModel?.setCustomApiKeyOverride(false)
+                            },
+                            onToggleMute = dispatchMuteToggle,
+                            onSelectSkinMode = { skin ->
+                                if (fakeOsViewModel != null) {
+                                    coroutineScope.launch { fakeOsViewModel.setSkinMode(skin) }
+                                }
+                            },
+                            onSelectPolarity = { polarity ->
+                                if (fakeOsViewModel != null) {
+                                    coroutineScope.launch { fakeOsViewModel.setThemePolarity(polarity) }
+                                }
+                            },
+                            onSelectSettingsTab = { tab ->
+                                fakeOsViewModel?.setActiveSettingsTab(tab)
+                            },
+                            onOpenDebugSandbox = {
+                                fakeOsViewModel?.closeAppWindow(focusedFullscreenWindow.appId)
+                                onOpenDebugSandbox()
+                            },
+                        )
+                    } else {
+                        AnimatedContent(
+                            targetState = uiState.route,
+                            transitionSpec = {
+                                fadeIn(animationSpec = ExpressiveMotionTokens.effectsFastSpring()) togetherWith
+                                    fadeOut(animationSpec = ExpressiveMotionTokens.effectsFastSpring())
+                            },
+                            label = "phone_route_transition",
+                        ) { route ->
+                            when (route) {
+                                PhoneRoute.LockScreen -> {
+                                    LockScreenView(
+                                        clockText = uiState.clockText,
+                                        badgeCount = uiState.badgeCount,
+                                        showSilentBadge = uiState.showSilentBadge,
+                                        onUnlock = onUnlock,
+                                    )
+                                }
 
-                        PhoneRoute.HomeGrid -> {
-                            HomeGridScreen(
-                                uiState = uiState,
-                                osWorldState = osWorldState,
-                                sharedTransitionScope = this@SharedTransitionLayout,
-                                animatedVisibilityScope = this@AnimatedContent,
-                                onSlotTapped = onSlotTapped,
-                                onOpenSimSettings = onOpenSimSettings,
-                                onLock = onLock,
-                            )
-                        }
+                                PhoneRoute.HomeGrid -> {
+                                    CompactDraggableHomeGridScreen(
+                                        uiState = uiState,
+                                        osWorldState = osWorldState,
+                                        style = umbrellaStyle,
+                                        sharedTransitionScope = this@SharedTransitionLayout,
+                                        animatedVisibilityScope = this@AnimatedContent,
+                                        onIconTapped = { icon ->
+                                            isRecentsOpen = false
+                                            if (fakeOsViewModel != null) {
+                                                if (icon.isLocked) {
+                                                    fakeOsViewModel.onBoltedSlotInteractionRejected(icon.id)
+                                                    onSlotTapped(icon.defaultSlotNumber)
+                                                } else {
+                                                    fakeOsViewModel.clearBoltedSlotFeedback()
+                                                    fakeOsViewModel.openAppWindow(
+                                                        appId = icon.id,
+                                                        slotMode = WindowSlotMode.Fullscreen,
+                                                    )
+                                                }
+                                            } else if (icon.id == FakeOsGridDefaults.ID_SIM_NETWORK) {
+                                                onOpenSimSettings()
+                                            } else {
+                                                onSlotTapped(icon.defaultSlotNumber)
+                                            }
+                                        },
+                                        onOpenSimSettings = {
+                                            if (fakeOsViewModel != null) {
+                                                dispatchOpenSimSettings()
+                                            } else {
+                                                onOpenSimSettings()
+                                            }
+                                        },
+                                        onLock = onLock,
+                                        onExpandShade = {
+                                            isRecentsOpen = false
+                                            fakeOsViewModel?.setShadeExpanded(true)
+                                        },
+                                        onPrepareShadeGesture = {
+                                            if (!osWorldState.transientUi.isShadeExpanded) {
+                                                shadeDeferredState.defer(true)
+                                            }
+                                        },
+                                        onOpenAppDrawer = {
+                                            isRecentsOpen = false
+                                            fakeOsViewModel?.setAppDrawerOpen(true)
+                                        },
+                                        onPrepareDrawerGesture = {
+                                            if (!osWorldState.transientUi.isAppDrawerOpen) {
+                                                drawerDeferredState.defer(true)
+                                            }
+                                        },
+                                        onBoltedDragRejected = { slotId ->
+                                            fakeOsViewModel?.onBoltedSlotInteractionRejected(slotId)
+                                        },
+                                        onDropHomeGridItem = { draggedId, targetCoord ->
+                                            if (fakeOsViewModel != null) {
+                                                coroutineScope.launch {
+                                                    fakeOsViewModel.dropHomeGridItem(draggedId, targetCoord)
+                                                }
+                                            }
+                                        },
+                                        onDissolveFolder = { folderId ->
+                                            if (fakeOsViewModel != null) {
+                                                coroutineScope.launch {
+                                                    fakeOsViewModel.dissolveFolder(folderId)
+                                                }
+                                            }
+                                        },
+                                    )
+                                }
 
-                        is PhoneRoute.NoNetworkGate -> {
-                            NoNetworkGateScreen(
-                                isNetworkOnline = uiState.isNetworkOnline,
-                                isSimValidated = uiState.isSimValidated,
-                                onOpenSimSettings = onOpenSimSettings,
-                                onBackToHome = onNavigateBackToHome,
-                            )
-                        }
+                                is PhoneRoute.NoNetworkGate -> {
+                                    NoNetworkGateScreen(
+                                        isNetworkOnline = uiState.isNetworkOnline,
+                                        isSimValidated = uiState.isSimValidated,
+                                        onOpenSimSettings = onOpenSimSettings,
+                                        onBackToHome = onNavigateBackToHome,
+                                    )
+                                }
 
-                        PhoneRoute.SettingsSimNetwork -> {
-                            SimNetworkSettingsScreen(
-                                uiState = uiState,
-                                isDebugBuild = isDebugBuild,
-                                sharedTransitionScope = this@SharedTransitionLayout,
-                                animatedVisibilityScope = this@AnimatedContent,
-                                onValidateSimKey = onValidateSimKey,
-                                onRemoveSimKey = onRemoveSimKey,
-                                onToggleMute = onToggleMute,
-                                onOpenDebugSandbox = onOpenDebugSandbox,
-                                onBackToHome = onNavigateBackToHome,
-                            )
-                        }
+                                PhoneRoute.SettingsSimNetwork -> {
+                                    SimAndFakeOsSettingsScreen(
+                                        uiState = uiState,
+                                        osWorldState = osWorldState,
+                                        style = umbrellaStyle,
+                                        isDebugBuild = isDebugBuild,
+                                        sharedTransitionScope = this@SharedTransitionLayout,
+                                        animatedVisibilityScope = this@AnimatedContent,
+                                        onValidateSimKey = onValidateSimKey,
+                                        onRemoveSimKey = onRemoveSimKey,
+                                        onToggleMute = dispatchMuteToggle,
+                                        onSelectSkinMode = { skin ->
+                                            if (fakeOsViewModel != null) {
+                                                coroutineScope.launch { fakeOsViewModel.setSkinMode(skin) }
+                                            }
+                                        },
+                                        onSelectPolarity = { polarity ->
+                                            if (fakeOsViewModel != null) {
+                                                coroutineScope.launch { fakeOsViewModel.setThemePolarity(polarity) }
+                                            }
+                                        },
+                                        onSelectSettingsTab = { tab ->
+                                            fakeOsViewModel?.setActiveSettingsTab(tab)
+                                        },
+                                        onOpenDebugSandbox = onOpenDebugSandbox,
+                                        onBackToHome = onNavigateBackToHome,
+                                    )
+                                }
 
-                        PhoneRoute.StageReadyApp01 -> {
-                            MicroApp01StagePlaceholder(
-                                sharedTransitionScope = this@SharedTransitionLayout,
-                                animatedVisibilityScope = this@AnimatedContent,
-                                onBackToHome = onNavigateBackToHome,
-                            )
-                        }
+                                PhoneRoute.StageReadyApp01 -> {
+                                    MicroApp01StagePlaceholder(
+                                        sharedTransitionScope = this@SharedTransitionLayout,
+                                        animatedVisibilityScope = this@AnimatedContent,
+                                        onBackToHome = onNavigateBackToHome,
+                                    )
+                                }
 
-                        PhoneRoute.StageReadyApp02 -> {
-                            SysMirrorStagePlaceholder(
-                                sharedTransitionScope = this@SharedTransitionLayout,
-                                animatedVisibilityScope = this@AnimatedContent,
-                                onBackToHome = onNavigateBackToHome,
-                            )
-                        }
+                                PhoneRoute.StageReadyApp02 -> {
+                                    SysMirrorStagePlaceholder(
+                                        sharedTransitionScope = this@SharedTransitionLayout,
+                                        animatedVisibilityScope = this@AnimatedContent,
+                                        onBackToHome = onNavigateBackToHome,
+                                    )
+                                }
 
-                        PhoneRoute.StageReadyApp03 -> {
-                            StackStagePlaceholder(
-                                stackCounterText = osWorldState.stackCounterText,
-                                sharedTransitionScope = this@SharedTransitionLayout,
-                                animatedVisibilityScope = this@AnimatedContent,
-                                onBackToHome = onNavigateBackToHome,
-                            )
-                        }
+                                PhoneRoute.StageReadyApp03 -> {
+                                    StackStagePlaceholder(
+                                        stackCounterText = osWorldState.stackCounterText,
+                                        unopenedPackCount = osWorldState.unopenedPackQueue.size,
+                                        sharedTransitionScope = this@SharedTransitionLayout,
+                                        animatedVisibilityScope = this@AnimatedContent,
+                                        onBackToHome = onNavigateBackToHome,
+                                    )
+                                }
 
-                        PhoneRoute.DebugMotionSandbox -> {
-                            if (isDebugBuild) {
-                                ExpressiveMotionSandboxScreen(
-                                    onBack = onNavigateBackToHome,
-                                )
+                                PhoneRoute.DebugMotionSandbox -> {
+                                    if (isDebugBuild) {
+                                        ExpressiveMotionSandboxScreen(
+                                            onBack = onNavigateBackToHome,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
+
+                if (osWorldState.posture == DevicePosture.CompactPhone) {
+                    CompactAppDrawerHost(
+                        isOpen = osWorldState.transientUi.isAppDrawerOpen,
+                        deferredState = drawerDeferredState,
+                        osWorldState = osWorldState,
+                        style = umbrellaStyle,
+                        onDismissDrawer = { fakeOsViewModel?.setAppDrawerOpen(false) },
+                        onLaunchUnlockedApp = { appId ->
+                            isRecentsOpen = false
+                            fakeOsViewModel?.setAppDrawerOpen(false)
+                            fakeOsViewModel?.openAppWindow(
+                                appId = appId,
+                                slotMode = WindowSlotMode.Fullscreen,
+                            )
+                        },
+                    )
+
+                    CompactNotificationShadeHost(
+                        isExpanded = osWorldState.transientUi.isShadeExpanded,
+                        deferredState = shadeDeferredState,
+                        osWorldState = osWorldState,
+                        style = umbrellaStyle,
+                        onDismissShade = { fakeOsViewModel?.setShadeExpanded(false) },
+                        onSelectSkinMode = { skin ->
+                            if (fakeOsViewModel != null) {
+                                coroutineScope.launch { fakeOsViewModel.setSkinMode(skin) }
+                            }
+                        },
+                        onSelectPolarity = { polarity ->
+                            if (fakeOsViewModel != null) {
+                                coroutineScope.launch { fakeOsViewModel.setThemePolarity(polarity) }
+                            }
+                        },
+                        onToggleMute = dispatchMuteToggle,
+                        onOpenSettings = dispatchOpenSimSettings,
+                        onNotificationTapped = { notificationId ->
+                            fakeOsViewModel?.onNotificationTapped(notificationId)
+                        },
+                        onNotificationDismissed = { notificationId ->
+                            fakeOsViewModel?.dismissNotification(notificationId)
+                        },
+                        onClearAllNotifications = {
+                            fakeOsViewModel?.clearNotifications()
+                        },
+                    )
+
+                    if (isRecentsOpen) {
+                        CompactRecentsStaticOverlay(
+                            openWindows = osWorldState.openWindows,
+                            style = umbrellaStyle,
+                            onDismiss = { isRecentsOpen = false },
+                            onResumeApp = { appId ->
+                                isRecentsOpen = false
+                                fakeOsViewModel?.openAppWindow(
+                                    appId = appId,
+                                    slotMode = WindowSlotMode.Fullscreen,
+                                )
+                            },
+                            onCloseApp = { appId ->
+                                fakeOsViewModel?.closeAppWindow(appId)
+                                if (osWorldState.openWindows.size <= 1) {
+                                    isRecentsOpen = false
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+
+            if (osWorldState.posture == DevicePosture.CompactPhone) {
+                CompactNavigationGestureBar(
+                    hasFocusedWindow = focusedFullscreenWindow != null,
+                    openWindowCount = osWorldState.openWindows.size,
+                    style = umbrellaStyle,
+                    isPureBlackCanvas = isIsolatedMicroApp,
+                    onBackClick = {
+                        when {
+                            osWorldState.transientUi.isShadeExpanded -> {
+                                fakeOsViewModel?.setShadeExpanded(false)
+                            }
+
+                            osWorldState.transientUi.isAppDrawerOpen -> {
+                                fakeOsViewModel?.setAppDrawerOpen(false)
+                            }
+
+                            isRecentsOpen -> {
+                                isRecentsOpen = false
+                            }
+
+                            focusedFullscreenWindow != null -> {
+                                fakeOsViewModel?.closeAppWindow(focusedFullscreenWindow.appId)
+                                onNavigateBackToHome()
+                            }
+
+                            uiState.route != PhoneRoute.HomeGrid && uiState.route != PhoneRoute.LockScreen -> {
+                                onNavigateBackToHome()
+                            }
+                        }
+                    },
+                    onHomeClick = {
+                        isRecentsOpen = false
+                        fakeOsViewModel?.navigateHome()
+                        if (uiState.route != PhoneRoute.HomeGrid && uiState.route != PhoneRoute.LockScreen) {
+                            onNavigateBackToHome()
+                        }
+                    },
+                    onMinimizeClick = {
+                        isRecentsOpen = false
+                        if (focusedFullscreenWindow != null) {
+                            fakeOsViewModel?.minimizeAppWindow(focusedFullscreenWindow.appId)
+                        }
+                    },
+                    onCloseClick = {
+                        isRecentsOpen = false
+                        if (focusedFullscreenWindow != null) {
+                            fakeOsViewModel?.closeAppWindow(focusedFullscreenWindow.appId)
+                            onNavigateBackToHome()
+                        }
+                    },
+                    onRecentsClick = {
+                        fakeOsViewModel?.setShadeExpanded(false)
+                        fakeOsViewModel?.setAppDrawerOpen(false)
+                        isRecentsOpen = !isRecentsOpen
+                    },
+                    onHomeSwipeUp = {
+                        isRecentsOpen = false
+                        when {
+                            focusedFullscreenWindow != null -> {
+                                fakeOsViewModel?.navigateHome()
+                                onNavigateBackToHome()
+                            }
+
+                            uiState.route == PhoneRoute.LockScreen -> {
+                                onUnlock()
+                            }
+
+                            else -> {
+                                fakeOsViewModel?.setAppDrawerOpen(true)
+                            }
+                        }
+                    },
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+/**
+ * Mounts `WindowSlotMode.Fullscreen` host containers for `Slot 01` (`app_01`), `Slot 02` (`app_02`),
+ * `Slot 03` (`app_03`), and `Slot 04` (`os_sim_network` `"SIM & Network"` + Fake OS Settings).
+ */
 @Composable
-private fun PhoneStatusBar(
-    clockText: String,
-    badgeCount: Int,
-    showSilentBadge: Boolean,
-    hasActiveCloudSignal: Boolean,
-    isMuted: Boolean,
-    isPureBlackCanvas: Boolean,
+private fun FullscreenCartridgeWindowHost(
+    window: OsOpenWindow,
+    uiState: PhoneShellUiState,
+    osWorldState: FakeOsWorldState,
+    style: CompactOsUmbrellaStyle,
     isDebugBuild: Boolean,
-    onSimIndicatorClick: () -> Unit,
+    sharedTransitionScope: SharedTransitionScope,
+    onCloseWindow: () -> Unit,
+    onValidateSimKey: (String) -> Unit,
+    onRemoveSimKey: () -> Unit,
     onToggleMute: () -> Unit,
-    onDebugClockLongPress: () -> Unit,
+    onSelectSkinMode: (OsSkinMode) -> Unit,
+    onSelectPolarity: (OsThemePolarity) -> Unit,
+    onSelectSettingsTab: (String) -> Unit,
+    onOpenDebugSandbox: () -> Unit,
 ) {
-    val barBg = if (isPureBlackCanvas) Color.Black else PhoneColors.ScreenBg.copy(alpha = 0.72f)
-    val clockModifier = if (isDebugBuild) {
-        Modifier
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {},
-                onLongClick = onDebugClockLongPress,
-            )
-            .testTag("status_clock")
-    } else {
-        Modifier.testTag("status_clock")
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(barBg)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-            .testTag("phone_status_bar"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+    AnimatedContent(
+        targetState = window.appId,
+        transitionSpec = {
+            fadeIn(animationSpec = ExpressiveMotionTokens.effectsFastSpring()) togetherWith
+                fadeOut(animationSpec = ExpressiveMotionTokens.effectsFastSpring())
+        },
+        label = "fullscreen_window_host_transition",
+    ) { activeAppId ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("fullscreen_window_$activeAppId"),
         ) {
-            Text(
-                text = clockText,
-                color = PhoneColors.PrimaryInk,
-                fontFamily = AppFontFamilies.Mono,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = clockModifier,
-            )
+            when (activeAppId) {
+                FakeOsGridDefaults.ID_APP_01 -> {
+                    MicroApp01StagePlaceholder(
+                        sharedTransitionScope = sharedTransitionScope,
+                        animatedVisibilityScope = this@AnimatedContent,
+                        onBackToHome = onCloseWindow,
+                    )
+                }
 
-            if (showSilentBadge) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(if (isPureBlackCanvas) Color(0xFF0A0A0A) else PhoneColors.SubtleSurface)
-                        .border(1.dp, PhoneColors.HairlineBorder, RoundedCornerShape(6.dp))
-                        .padding(horizontal = 6.dp, vertical = 1.dp)
-                        .testTag("status_silent_badge"),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = badgeCount.toString(),
-                        color = PhoneColors.SecondaryInk,
-                        fontFamily = AppFontFamilies.Mono,
-                        fontSize = 10.sp,
+                FakeOsGridDefaults.ID_APP_02 -> {
+                    SysMirrorFullscreenHostPlaceholder(
+                        sharedTransitionScope = sharedTransitionScope,
+                        animatedVisibilityScope = this@AnimatedContent,
+                        onBackToHome = onCloseWindow,
+                    )
+                }
+
+                FakeOsGridDefaults.ID_APP_03 -> {
+                    StackStagePlaceholder(
+                        stackCounterText = osWorldState.stackCounterText,
+                        unopenedPackCount = osWorldState.unopenedPackQueue.size,
+                        sharedTransitionScope = sharedTransitionScope,
+                        animatedVisibilityScope = this@AnimatedContent,
+                        onBackToHome = onCloseWindow,
+                    )
+                }
+
+                FakeOsGridDefaults.ID_SIM_NETWORK -> {
+                    SimAndFakeOsSettingsScreen(
+                        uiState = uiState,
+                        osWorldState = osWorldState,
+                        style = style,
+                        isDebugBuild = isDebugBuild,
+                        sharedTransitionScope = sharedTransitionScope,
+                        animatedVisibilityScope = this@AnimatedContent,
+                        onValidateSimKey = onValidateSimKey,
+                        onRemoveSimKey = onRemoveSimKey,
+                        onToggleMute = onToggleMute,
+                        onSelectSkinMode = onSelectSkinMode,
+                        onSelectPolarity = onSelectPolarity,
+                        onSelectSettingsTab = onSelectSettingsTab,
+                        onOpenDebugSandbox = onOpenDebugSandbox,
+                        onBackToHome = onCloseWindow,
+                    )
+                }
+
+                else -> {
+                    GenericCartridgeFullscreenHost(
+                        cartridgeId = activeAppId,
+                        onCloseWindow = onCloseWindow,
                     )
                 }
             }
         }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .clickable(onClick = onSimIndicatorClick)
-                    .padding(horizontal = 6.dp, vertical = 3.dp)
-                    .testTag("status_sim_indicator"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                SimSignalBarsIcon(active = hasActiveCloudSignal)
-                Text(
-                    text = if (hasActiveCloudSignal) "SIM" else "NO SIM",
-                    color = if (hasActiveCloudSignal) PhoneColors.SignalActive else PhoneColors.SignalLost,
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 10.sp,
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(if (isPureBlackCanvas) Color(0xFF0A0A0A) else PhoneColors.SubtleSurface)
-                    .border(
-                        width = 1.dp,
-                        color = if (isMuted) PhoneColors.HairlineBorder else PhoneColors.SecondaryInk.copy(alpha = 0.4f),
-                        shape = RoundedCornerShape(6.dp),
-                    )
-                    .clickable(onClick = onToggleMute)
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
-                    .testTag("status_mute_toggle"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = if (isMuted) "MUTED" else "SOUND ON",
-                    color = if (isMuted) PhoneColors.DimInk else PhoneColors.PrimaryInk,
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 10.sp,
-                )
-            }
-        }
     }
 }
 
 @Composable
-private fun SimSignalBarsIcon(active: Boolean) {
-    val barColor = if (active) PhoneColors.SignalActive else PhoneColors.DimInk
-    Canvas(modifier = Modifier.size(width = 14.dp, height = 11.dp)) {
-        if (size.minDimension <= 0f) return@Canvas
-        val barWidth = size.width / 6f
-        val gap = barWidth * 0.5f
-        for (i in 0 until 4) {
-            val fraction = (i + 1) / 4f
-            val barHeight = size.height * fraction
-            val x = i * (barWidth + gap)
-            drawRoundRect(
-                color = barColor,
-                topLeft = Offset(x, size.height - barHeight),
-                size = Size(barWidth, barHeight),
-                cornerRadius = CornerRadius(1f, 1f),
-            )
-        }
-        if (!active) {
-            drawLine(
-                color = PhoneColors.SignalLost,
-                start = Offset(0f, 0f),
-                end = Offset(size.width, size.height),
-                strokeWidth = 1.8f,
-                cap = StrokeCap.Round,
+private fun GenericCartridgeFullscreenHost(
+    cartridgeId: String,
+    onCloseWindow: () -> Unit,
+) {
+    BackHandler(onBack = onCloseWindow)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = "[CARTRIDGE HOST: $cartridgeId]",
+            color = PhoneColors.PrimaryInk,
+            fontFamily = AppFontFamilies.Mono,
+            fontSize = 13.sp,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        OutlinedButton(
+            onClick = onCloseWindow,
+            modifier = Modifier.testTag("stage_back_button"),
+        ) {
+            Text(
+                text = "BACK TO HOME",
+                color = PhoneColors.PrimaryInk,
+                fontFamily = AppFontFamilies.Mono,
+                fontSize = 12.sp,
             )
         }
     }
@@ -543,422 +861,6 @@ private fun LockScreenView(
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
-@Composable
-private fun HomeGridScreen(
-    uiState: PhoneShellUiState,
-    osWorldState: FakeOsWorldState,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
-    onSlotTapped: (Int) -> Unit,
-    onOpenSimSettings: () -> Unit,
-    onLock: () -> Unit,
-) {
-    val columns = 4
-    val totalCells = uiState.shellConfig.totalGridCells(minCells = 24, columns = columns)
-    val rows = totalCells / columns
-    val slotsByPos = remember(uiState.shellConfig) { uiState.shellConfig.slotsByPosition() }
-    val stackIconMeta = osWorldState.homeGridIcons[FakeOsGridDefaults.ID_APP_03]
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-            .testTag("home_grid_screen"),
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            for (rowIndex in 0 until rows) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    for (colIndex in 0 until columns) {
-                        val gridPosition = rowIndex * columns + colIndex + 1
-                        val slot = slotsByPos[gridPosition]
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (slot != null) {
-                                HomeAppSlotTile(
-                                    slot = slot,
-                                    stackCounterText = stackIconMeta?.counterText,
-                                    hasUnopenedPackBadge = stackIconMeta?.hasUnopenedPackBadge == true,
-                                    rejectedPulse = uiState.rejectedSlotPulse,
-                                    ghostFlickerCount = uiState.ghostFlickerCount,
-                                    sharedTransitionScope = sharedTransitionScope,
-                                    animatedVisibilityScope = animatedVisibilityScope,
-                                    onTap = { onSlotTapped(slot.slotNumber) },
-                                )
-                            } else {
-                                Spacer(
-                                    modifier = Modifier
-                                        .size(52.dp)
-                                        .testTag("grid_empty_$gridPosition")
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Diegetic Fake Phone OS Bottom Dock with Frosted Glass Chrome
-        FrostedGlassSurface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedButton(
-                    onClick = onOpenSimSettings,
-                    modifier = Modifier
-                        .expressiveSharedBounds(
-                            sharedTransitionScope = sharedTransitionScope,
-                            animatedVisibilityScope = animatedVisibilityScope,
-                            key = "sim_settings_bounds",
-                            clipShape = RoundedCornerShape(12.dp),
-                        )
-                        .testTag("dock_sim_settings_button"),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, ExpressivePalette.GlassRimLight.copy(alpha = 0.65f)),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                ) {
-                    Text(
-                        text = "SIM & NETWORK",
-                        color = PhoneColors.PrimaryInk,
-                        fontFamily = AppFontFamilies.Mono,
-                        fontSize = 11.sp,
-                    )
-                }
-
-                TextButton(
-                    onClick = onLock,
-                    modifier = Modifier.testTag("dock_lock_button"),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                ) {
-                    Text(
-                        text = "LOCK",
-                        color = PhoneColors.SecondaryInk,
-                        fontFamily = AppFontFamilies.Mono,
-                        fontSize = 11.sp,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalSharedTransitionApi::class)
-@Composable
-private fun HomeAppSlotTile(
-    slot: AppSlotConfig,
-    stackCounterText: String?,
-    hasUnopenedPackBadge: Boolean,
-    rejectedPulse: RejectedSlotPulse?,
-    ghostFlickerCount: Int,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
-    onTap: () -> Unit,
-) {
-    val shakeOffset = remember { Animatable(0f) }
-    val pulseSequence = if (rejectedPulse?.slotNumber == slot.slotNumber) rejectedPulse.sequence else 0
-
-    LaunchedEffect(pulseSequence) {
-        if (pulseSequence > 0) {
-            shakeOffset.snapTo(-6f)
-            shakeOffset.animateTo(
-                targetValue = 0f,
-                animationSpec = ExpressiveMotionTokens.spatialFastSpring(),
-            )
-        }
-    }
-
-    var ghostLit by remember { mutableStateOf(false) }
-    LaunchedEffect(ghostFlickerCount) {
-        if (slot.state == SlotState.GHOST && ghostFlickerCount > 0) {
-            ghostLit = true
-            delay(130L)
-            ghostLit = false
-        }
-    }
-
-    val labelText = slot.displayLabel
-    val sharedBoundsKey = when {
-        slot.state == SlotState.ACTIVE && (slot.appId == "app_01_end_reader" || slot.slotNumber == 1) -> "slot_01_bounds"
-        slot.state == SlotState.ACTIVE && (slot.appId == "app_02_live_terminal" || slot.slotNumber == 2) -> "slot_02_bounds"
-        slot.state == SlotState.ACTIVE && (slot.appId == "app_03_stack" || slot.slotNumber == 3) -> "slot_03_bounds"
-        else -> null
-    }
-    val vsync by rememberUncappedVsyncClock(active = slot.state == SlotState.ACTIVE && slot.icon == "terminal")
-
-    Column(
-        modifier = Modifier
-            .offset { IntOffset(shakeOffset.value.dp.roundToPx(), 0) }
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onTap,
-            )
-            .padding(horizontal = 2.dp, vertical = 2.dp)
-            .testTag("app_slot_${slot.slot}"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        when (slot.state) {
-            SlotState.ACTIVE -> {
-                val tileShape = RoundedCornerShape(14.dp)
-                val baseTileModifier = if (sharedBoundsKey != null) {
-                    Modifier
-                        .size(50.dp)
-                        .expressiveSharedBounds(
-                            sharedTransitionScope = sharedTransitionScope,
-                            animatedVisibilityScope = animatedVisibilityScope,
-                            key = sharedBoundsKey,
-                            clipShape = tileShape,
-                        )
-                } else {
-                    Modifier.size(50.dp)
-                }
-
-                when (slot.icon) {
-                    "terminal" -> {
-                        Box(
-                            modifier = baseTileModifier
-                                .luminousGradientBorder(
-                                    shape = tileShape,
-                                    angleDegrees = (vsync.elapsedSeconds * 64f) % 360f,
-                                    borderWidth = 1.2.dp,
-                                    glowWidth = 4.dp,
-                                )
-                                .clip(tileShape)
-                                .background(ExpressivePalette.GlassTint.copy(alpha = 0.90f)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = ">_",
-                                color = PhoneColors.SignalActive,
-                                fontFamily = AppFontFamilies.Mono,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
-
-                    "stack" -> {
-                        Box(
-                            modifier = baseTileModifier
-                                .clip(tileShape)
-                                .background(Color(0xFF0A0A0C))
-                                .border(1.dp, Color(0xFFEDEDED).copy(alpha = 0.55f), tileShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = StackBinderIcons.BinderGrid2x2,
-                                contentDescription = "STACK",
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp),
-                            )
-                            if (hasUnopenedPackBadge) {
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(5.dp)
-                                        .size(6.dp)
-                                        .clip(CircleShape)
-                                        .background(Color.White)
-                                        .testTag("slot_03_unopened_pack_badge"),
-                                )
-                            }
-                        }
-                    }
-
-                    else -> {
-                        Box(
-                            modifier = baseTileModifier
-                                .clip(tileShape)
-                                .background(PhoneColors.ElevatedSurface)
-                                .border(1.dp, PhoneColors.HairlineBorder, tileShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            DarkBubbleGlyph()
-                        }
-                    }
-                }
-            }
-
-            SlotState.LOCKED -> {
-                Box(
-                    modifier = Modifier
-                        .size(50.dp)
-                        .alpha(0.46f)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(PhoneColors.ElevatedSurface)
-                        .border(1.dp, PhoneColors.HairlineBorder, RoundedCornerShape(14.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    LockedGlyph()
-                }
-            }
-
-            SlotState.GHOST -> {
-                GhostCorruptedOutline(isFlickering = ghostLit)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        if (labelText.isNotEmpty()) {
-            Text(
-                text = labelText,
-                color = if (slot.state == SlotState.LOCKED) PhoneColors.DimInk else PhoneColors.SecondaryInk,
-                fontFamily = AppFontFamilies.Mono,
-                fontSize = 9.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-            )
-            if (slot.icon == "stack" && !stackCounterText.isNullOrEmpty()) {
-                Text(
-                    text = stackCounterText,
-                    color = Color(0xFFB8B8BE),
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 8.sp,
-                    maxLines = 1,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        } else {
-            Spacer(modifier = Modifier.height(11.dp))
-        }
-    }
-}
-
-@Composable
-private fun DarkBubbleGlyph() {
-    Canvas(modifier = Modifier.size(24.dp)) {
-        if (size.minDimension <= 0f) return@Canvas
-        val bubbleWidth = size.width * 0.84f
-        val bubbleHeight = size.height * 0.68f
-        val left = (size.width - bubbleWidth) / 2f
-        val top = size.height * 0.12f
-
-        drawRoundRect(
-            color = PhoneColors.SubtleSurface,
-            topLeft = Offset(left, top),
-            size = Size(bubbleWidth, bubbleHeight),
-            cornerRadius = CornerRadius(8f, 8f),
-        )
-        drawRoundRect(
-            color = PhoneColors.SecondaryInk.copy(alpha = 0.55f),
-            topLeft = Offset(left, top),
-            size = Size(bubbleWidth, bubbleHeight),
-            cornerRadius = CornerRadius(8f, 8f),
-            style = Stroke(width = 1.8f),
-        )
-        val tail = Path().apply {
-            moveTo(left + bubbleWidth * 0.26f, top + bubbleHeight)
-            lineTo(left + bubbleWidth * 0.16f, size.height * 0.92f)
-            lineTo(left + bubbleWidth * 0.44f, top + bubbleHeight)
-            close()
-        }
-        drawPath(path = tail, color = PhoneColors.SecondaryInk.copy(alpha = 0.55f))
-    }
-}
-
-@Composable
-private fun LockedGlyph() {
-    Canvas(modifier = Modifier.size(20.dp)) {
-        if (size.minDimension <= 0f) return@Canvas
-        val bodyWidth = size.width * 0.68f
-        val bodyHeight = size.height * 0.50f
-        val bodyLeft = (size.width - bodyWidth) / 2f
-        val bodyTop = size.height * 0.42f
-
-        drawArc(
-            color = PhoneColors.SecondaryInk,
-            startAngle = 180f,
-            sweepAngle = 180f,
-            useCenter = false,
-            topLeft = Offset(size.width * 0.28f, size.height * 0.12f),
-            size = Size(size.width * 0.44f, size.height * 0.52f),
-            style = Stroke(width = 1.8f),
-        )
-        drawRoundRect(
-            color = PhoneColors.SecondaryInk,
-            topLeft = Offset(bodyLeft, bodyTop),
-            size = Size(bodyWidth, bodyHeight),
-            cornerRadius = CornerRadius(4f, 4f),
-            style = Stroke(width = 1.8f),
-        )
-    }
-}
-
-@Composable
-private fun GhostCorruptedOutline(isFlickering: Boolean) {
-    val strokeColor = if (isFlickering) PhoneColors.GhostFlickerStroke else PhoneColors.GhostStroke
-    val jitter = if (isFlickering) 2.5f else 0.8f
-    val slotShape = RoundedCornerShape(14.dp)
-
-    Box(
-        modifier = Modifier
-            .size(50.dp)
-            .clip(slotShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Slot22GhostCorruptionBackdrop(
-            modifier = Modifier.fillMaxSize(),
-            isFlickering = isFlickering,
-        )
-
-        Canvas(
-            modifier = Modifier
-                .fillMaxSize()
-                .alpha(if (isFlickering) 0.72f else 0.34f)
-        ) {
-            if (size.minDimension <= 0f) return@Canvas
-            val dashEffect = PathEffect.dashPathEffect(floatArrayOf(7f, 6f), phase = if (isFlickering) 4f else 0f)
-            drawRoundRect(
-                color = strokeColor,
-                topLeft = Offset(2f, 2f),
-                size = Size(size.width - 4f, size.height - 4f),
-                cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
-                style = Stroke(width = 1.2f, pathEffect = dashEffect),
-            )
-            drawLine(
-                color = strokeColor,
-                start = Offset(size.width * 0.22f - jitter, size.height * 0.38f),
-                end = Offset(size.width * 0.78f + jitter, size.height * 0.38f),
-                strokeWidth = 1f,
-            )
-            drawLine(
-                color = strokeColor,
-                start = Offset(size.width * 0.30f + jitter, size.height * 0.62f),
-                end = Offset(size.width * 0.66f - jitter, size.height * 0.62f),
-                strokeWidth = 1f,
-            )
-        }
-    }
-}
-
 @Composable
 private fun NoNetworkGateScreen(
     isNetworkOnline: Boolean,
@@ -1051,24 +953,35 @@ private fun NoNetworkGateScreen(
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
+/**
+ * `Slot 04` (`os_sim_network`) `"SIM & Network"` + Fake OS Settings UI built strictly with
+ * `rememberTextFieldState()` / `TextFieldState` (`0` deprecated `value`/`onValueChange` `TextField` overloads).
+ */
 @Composable
-private fun SimNetworkSettingsScreen(
+private fun SimAndFakeOsSettingsScreen(
     uiState: PhoneShellUiState,
+    osWorldState: FakeOsWorldState,
+    style: CompactOsUmbrellaStyle,
     isDebugBuild: Boolean,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     onValidateSimKey: (String) -> Unit,
     onRemoveSimKey: () -> Unit,
     onToggleMute: () -> Unit,
+    onSelectSkinMode: (OsSkinMode) -> Unit,
+    onSelectPolarity: (OsThemePolarity) -> Unit,
+    onSelectSettingsTab: (String) -> Unit,
     onOpenDebugSandbox: () -> Unit,
     onBackToHome: () -> Unit,
 ) {
     BackHandler(onBack = onBackToHome)
 
-    var keyInput by rememberSaveable { mutableStateOf("") }
+    val simKeyTextFieldState = rememberTextFieldState()
     var revealInput by rememberSaveable { mutableStateOf(false) }
+    val activeTab = osWorldState.transientUi.activeSettingsTab
     val vsync by rememberUncappedVsyncClock(active = true)
+    val hasEffectiveSim = uiState.hasActiveCloudSignal || osWorldState.hasCustomApiKeyOverride
+    val hasStoredKey = uiState.hasStoredSimKey || osWorldState.hasCustomApiKeyOverride
 
     Column(
         modifier = Modifier
@@ -1077,7 +990,7 @@ private fun SimNetworkSettingsScreen(
                 sharedTransitionScope = sharedTransitionScope,
                 animatedVisibilityScope = animatedVisibilityScope,
                 key = "sim_settings_bounds",
-                clipShape = RoundedCornerShape(16.dp),
+                clipShape = RoundedCornerShape(style.containerRadius.coerceAtMost(16.dp)),
             )
             .verticalScroll(rememberScrollState())
             .padding(18.dp)
@@ -1090,8 +1003,8 @@ private fun SimNetworkSettingsScreen(
         ) {
             Text(
                 text = "SETTINGS : SIM & NETWORK",
-                color = PhoneColors.PrimaryInk,
-                fontFamily = AppFontFamilies.Mono,
+                color = style.primaryInk,
+                fontFamily = style.fontFamily,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -1102,19 +1015,56 @@ private fun SimNetworkSettingsScreen(
             ) {
                 Text(
                     text = "BACK",
-                    color = PhoneColors.SignalActive,
-                    fontFamily = AppFontFamilies.Mono,
+                    color = style.accent,
+                    fontFamily = style.fontFamily,
                     fontSize = 11.sp,
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-        // SIM Signal Status Card with Frosted Glass & Morphing Indicator
+        // Settings section tabs (`sim_network` | `os_display`)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SettingsTabButton(
+                title = "SIM OVERRIDE",
+                selected = activeTab != SETTINGS_TAB_OS_DISPLAY,
+                style = style,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("settings_tab_sim"),
+                onClick = { onSelectSettingsTab(TransientOsUiFlags.DEFAULT_SETTINGS_TAB) },
+            )
+            SettingsTabButton(
+                title = "OS DISPLAY",
+                selected = activeTab == SETTINGS_TAB_OS_DISPLAY,
+                style = style,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("settings_tab_os_display"),
+                onClick = { onSelectSettingsTab(SETTINGS_TAB_OS_DISPLAY) },
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        if (activeTab == SETTINGS_TAB_OS_DISPLAY) {
+            OsDisplaySettingsSection(
+                osWorldState = osWorldState,
+                style = style,
+                onSelectSkinMode = onSelectSkinMode,
+                onSelectPolarity = onSelectPolarity,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        // SIM Signal Status Card
         FrostedGlassSurface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(style.pillRadius.coerceAtMost(14.dp)),
             contentPadding = PaddingValues(16.dp),
         ) {
             Row(
@@ -1125,11 +1075,11 @@ private fun SimNetworkSettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = when {
-                            uiState.hasActiveCloudSignal -> "CARRIER: CLOUD AI ACTIVE"
+                            hasEffectiveSim -> "CARRIER: CLOUD AI ACTIVE"
                             uiState.isSimValidated && !uiState.isNetworkOnline -> "CARRIER: SIM READY (DEVICE OFFLINE)"
                             else -> "CARRIER: NO SIM KEY ACTIVE"
                         },
-                        color = if (uiState.hasActiveCloudSignal) PhoneColors.SignalActive else PhoneColors.SignalLost,
+                        color = if (hasEffectiveSim) PhoneColors.SignalActive else PhoneColors.SignalLost,
                         fontFamily = AppFontFamilies.Mono,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
@@ -1146,7 +1096,7 @@ private fun SimNetworkSettingsScreen(
                     }
                 }
 
-                if (uiState.hasActiveCloudSignal || uiState.isValidatingKey) {
+                if (hasEffectiveSim || uiState.isValidatingKey) {
                     Spacer(modifier = Modifier.width(10.dp))
                     MorphingPolygonIndicator(
                         modifier = Modifier.size(26.dp),
@@ -1164,13 +1114,11 @@ private fun SimNetworkSettingsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedTextField(
-            value = keyInput,
-            onValueChange = { keyInput = it },
+        OutlinedSecureTextField(
+            state = simKeyTextFieldState,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("sim_key_input"),
-            singleLine = true,
             label = {
                 Text(
                     text = "GEMINI API SIM KEY",
@@ -1178,46 +1126,49 @@ private fun SimNetworkSettingsScreen(
                     fontSize = 11.sp,
                 )
             },
-            visualTransformation = if (revealInput) {
-                VisualTransformation.None
+            textObfuscationMode = if (revealInput) {
+                TextObfuscationMode.Visible
             } else {
-                PasswordVisualTransformation()
+                TextObfuscationMode.Hidden
             },
             trailingIcon = {
-                TextButton(onClick = { revealInput = !revealInput }) {
+                TextButton(
+                    onClick = { revealInput = !revealInput },
+                    modifier = Modifier.testTag("sim_key_visibility_toggle"),
+                ) {
                     Text(
                         text = if (revealInput) "HIDE" else "SHOW",
-                        color = PhoneColors.SecondaryInk,
-                        fontFamily = AppFontFamilies.Mono,
+                        color = style.secondaryInk,
+                        fontFamily = style.fontFamily,
                         fontSize = 10.sp,
                     )
                 }
             },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = PhoneColors.PrimaryInk,
-                unfocusedTextColor = PhoneColors.PrimaryInk,
-                focusedBorderColor = PhoneColors.SignalActive,
-                unfocusedBorderColor = PhoneColors.HairlineBorder,
-                focusedLabelColor = PhoneColors.SignalActive,
-                unfocusedLabelColor = PhoneColors.SecondaryInk,
+                focusedTextColor = style.primaryInk,
+                unfocusedTextColor = style.primaryInk,
+                focusedBorderColor = style.accent,
+                unfocusedBorderColor = style.borderColor,
+                focusedLabelColor = style.accent,
+                unfocusedLabelColor = style.secondaryInk,
             ),
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
         Button(
-            onClick = { onValidateSimKey(keyInput) },
+            onClick = { onValidateSimKey(simKeyTextFieldState.text.toString()) },
             enabled = !uiState.isValidatingKey,
             modifier = Modifier
                 .fillMaxWidth()
                 .luminousGradientBorder(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
                     angleDegrees = (vsync.elapsedSeconds * 70f) % 360f,
                     borderWidth = 1.2.dp,
                     glowWidth = 4.dp,
                 )
                 .testTag("sim_validate_button"),
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
             colors = ButtonDefaults.buttonColors(
                 containerColor = PhoneColors.SignalActive,
                 contentColor = Color(0xFF041014),
@@ -1250,20 +1201,20 @@ private fun SimNetworkSettingsScreen(
 
         OutlinedButton(
             onClick = {
-                keyInput = ""
+                simKeyTextFieldState.clearText()
                 onRemoveSimKey()
             },
-            enabled = uiState.hasStoredSimKey && !uiState.isValidatingKey,
+            enabled = hasStoredKey && !uiState.isValidatingKey,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("sim_remove_button"),
-            shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(1.dp, PhoneColors.HairlineBorder),
+            shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
+            border = BorderStroke(1.dp, style.borderColor),
         ) {
             Text(
                 text = "REMOVE SIM KEY",
-                color = if (uiState.hasStoredSimKey) PhoneColors.SignalLost else PhoneColors.DimInk,
-                fontFamily = AppFontFamilies.Mono,
+                color = if (hasStoredKey) PhoneColors.SignalLost else style.dimInk,
+                fontFamily = style.fontFamily,
                 fontSize = 12.sp,
             )
         }
@@ -1272,19 +1223,19 @@ private fun SimNetworkSettingsScreen(
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = uiState.simStatusMessage,
-                color = if (uiState.hasActiveCloudSignal) PhoneColors.SignalActive else PhoneColors.SecondaryInk,
-                fontFamily = AppFontFamilies.Mono,
+                color = if (hasEffectiveSim) style.accent else style.secondaryInk,
+                fontFamily = style.fontFamily,
                 fontSize = 11.sp,
                 modifier = Modifier.testTag("sim_status_message"),
             )
         }
 
-        Spacer(modifier = Modifier.height(22.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         // Sound & Haptics toggle inside Settings
         FrostedGlassSurface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(style.pillRadius.coerceAtMost(14.dp)),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Row(
@@ -1299,8 +1250,9 @@ private fun SimNetworkSettingsScreen(
                     fontSize = 11.sp,
                 )
                 Switch(
-                    checked = uiState.isMuted,
+                    checked = uiState.isMuted || osWorldState.isMuted,
                     onCheckedChange = { onToggleMute() },
+                    modifier = Modifier.testTag("settings_mute_switch"),
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = PhoneColors.PrimaryInk,
                         checkedTrackColor = PhoneColors.SubtleSurface,
@@ -1318,7 +1270,7 @@ private fun SimNetworkSettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("debug_open_motion_sandbox_button"),
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
                 border = BorderStroke(1.dp, ExpressivePalette.VioletAurora.copy(alpha = 0.55f)),
             ) {
                 Text(
@@ -1332,11 +1284,141 @@ private fun SimNetworkSettingsScreen(
     }
 }
 
+@Composable
+private fun SettingsTabButton(
+    title: String,
+    selected: Boolean,
+    style: CompactOsUmbrellaStyle,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp))
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(if (selected) style.accent.copy(alpha = 0.22f) else style.cardBg)
+            .border(
+                width = 1.dp,
+                color = if (selected) style.accent else style.borderColor,
+                shape = shape,
+            )
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = title,
+            color = if (selected) style.primaryInk else style.secondaryInk,
+            fontFamily = style.fontFamily,
+            fontSize = 10.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+        )
+    }
+}
+
+@Composable
+private fun OsDisplaySettingsSection(
+    osWorldState: FakeOsWorldState,
+    style: CompactOsUmbrellaStyle,
+    onSelectSkinMode: (OsSkinMode) -> Unit,
+    onSelectPolarity: (OsThemePolarity) -> Unit,
+) {
+    val cardShape = RoundedCornerShape(style.pillRadius.coerceAtMost(14.dp))
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(cardShape)
+            .background(style.cardBg)
+            .border(1.dp, style.borderColor, cardShape)
+            .padding(14.dp)
+            .testTag("os_display_settings_section"),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = "OS SKIN MODE",
+            color = style.secondaryInk,
+            fontFamily = style.fontFamily,
+            fontSize = 10.sp,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SettingsTabButton(
+                title = "EXPRESSIVE",
+                selected = osWorldState.skinMode == OsSkinMode.WhiteLightExpressive,
+                style = style,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("settings_skin_expressive"),
+                onClick = { onSelectSkinMode(OsSkinMode.WhiteLightExpressive) },
+            )
+            SettingsTabButton(
+                title = "WIN95",
+                selected = osWorldState.skinMode == OsSkinMode.RetroWin95,
+                style = style,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("settings_skin_win95"),
+                onClick = { onSelectSkinMode(OsSkinMode.RetroWin95) },
+            )
+        }
+
+        Text(
+            text = "POLARITY",
+            color = style.secondaryInk,
+            fontFamily = style.fontFamily,
+            fontSize = 10.sp,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            SettingsTabButton(
+                title = "AUTO",
+                selected = osWorldState.themePolarity is OsThemePolarity.SystemDynamic,
+                style = style,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("settings_polarity_system"),
+                onClick = { onSelectPolarity(OsThemePolarity.SystemDynamic) },
+            )
+            SettingsTabButton(
+                title = "LIGHT",
+                selected = osWorldState.themePolarity is OsThemePolarity.ForceLight,
+                style = style,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("settings_polarity_light"),
+                onClick = { onSelectPolarity(OsThemePolarity.ForceLight) },
+            )
+            SettingsTabButton(
+                title = "DARK",
+                selected = osWorldState.themePolarity is OsThemePolarity.ForceDark,
+                style = style,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("settings_polarity_dark"),
+                onClick = { onSelectPolarity(OsThemePolarity.ForceDark) },
+            )
+            SettingsTabButton(
+                title = "CUSTOM",
+                selected = osWorldState.themePolarity is OsThemePolarity.CustomOverride,
+                style = style,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("settings_polarity_custom"),
+                onClick = {
+                    onSelectPolarity(OsThemePolarity.CustomOverride(seedArgb = 0xFF5CE1E6.toInt()))
+                },
+            )
+        }
+    }
+}
+
 /**
- * INV-02: Micro App 01 preserves a pure #000000 pitch-black canvas with 0 frosted-glass,
- * 0 aurora/halftone chrome, 0 luminous borders, 0 contact headers, and 0 avatars.
+ * `INV-02`: `Micro App 01` preserves a pure `#000000` pitch-black canvas (`0` headers/avatars/chrome).
  */
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun MicroApp01StagePlaceholder(
     sharedTransitionScope: SharedTransitionScope,
@@ -1396,10 +1478,61 @@ private fun MicroApp01StagePlaceholder(
 }
 
 /**
- * Micro App 02 (SYS.MIRROR) stage placeholder styled with Liquid Expressive chrome
- * while preserving the ENG-M2 [M4 STAGE READY: SYS.MIRROR] placeholder (0% story prose).
+ * `INV-02`: `SYS.MIRROR` (`Slot 02` `app_02`) `#000000` `Fullscreen` host container prior to `ENG-M3`.
  */
-@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun SysMirrorFullscreenHostPlaceholder(
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+    onBackToHome: () -> Unit,
+) {
+    BackHandler(onBack = onBackToHome)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .expressiveSharedBounds(
+                sharedTransitionScope = sharedTransitionScope,
+                animatedVisibilityScope = animatedVisibilityScope,
+                key = "slot_02_bounds",
+                clipShape = RoundedCornerShape(0.dp),
+            )
+            .background(Color.Black)
+            .padding(24.dp)
+            .testTag("stage_ready_app_02"),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = "[M4 STAGE READY: SYS.MIRROR]",
+            color = PhoneColors.SignalActive,
+            fontFamily = AppFontFamilies.Mono,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(22.dp))
+
+        OutlinedButton(
+            onClick = onBackToHome,
+            modifier = Modifier.testTag("stage_back_button"),
+            shape = RoundedCornerShape(0.dp),
+            border = BorderStroke(1.dp, PhoneColors.HairlineBorder),
+        ) {
+            Text(
+                text = "BACK TO HOME",
+                color = PhoneColors.PrimaryInk,
+                fontFamily = AppFontFamilies.Mono,
+                fontSize = 12.sp,
+            )
+        }
+    }
+}
+
+/**
+ * Legacy `PhoneRoute.StageReadyApp02` placeholder preserved for `ExpressiveUiTest` prior to `ENG-EXP-REBUILD`.
+ */
 @Composable
 private fun SysMirrorStagePlaceholder(
     sharedTransitionScope: SharedTransitionScope,
@@ -1494,13 +1627,13 @@ private fun SysMirrorStagePlaceholder(
 }
 
 /**
- * INV-02: Slot 03 (`STACK`) preserves a 0%-saturation `#0A0A0C`–`#FFFFFF` achromatic canvas
+ * `INV-02`: `Slot 03` (`STACK`) preserves a `0%`-saturation `#0A0A0C`–`#FFFFFF` achromatic canvas
  * prior to full `54`-card procedural binder and `3D` pack opener assembly in `ENG-M5`.
  */
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun StackStagePlaceholder(
     stackCounterText: String,
+    unopenedPackCount: Int = 0,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     onBackToHome: () -> Unit,
@@ -1537,6 +1670,16 @@ private fun StackStagePlaceholder(
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
         )
+        if (unopenedPackCount > 0) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "UNOPENED PACKS: $unopenedPackCount",
+                color = Color(0xFFD0D0D6),
+                fontFamily = AppFontFamilies.Mono,
+                fontSize = 11.sp,
+                modifier = Modifier.testTag("stack_unopened_pack_count"),
+            )
+        }
         Spacer(modifier = Modifier.height(22.dp))
         OutlinedButton(
             onClick = onBackToHome,
@@ -1553,3 +1696,5 @@ private fun StackStagePlaceholder(
         }
     }
 }
+
+private const val SETTINGS_TAB_OS_DISPLAY: String = "os_display"

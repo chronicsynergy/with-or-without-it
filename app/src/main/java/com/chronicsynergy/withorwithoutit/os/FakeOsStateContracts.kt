@@ -245,6 +245,7 @@ data class FakeOsWorldState(
     val fixedTimestep: FixedTimestepState = FixedTimestepState(),
     val inputFocusLock: WindowInputFocusLock = WindowInputFocusLock(),
     val cartridgeFlags: Map<String, String> = emptyMap(),
+    val boltedSlotFeedback: String? = null,
 ) {
     val stackCounterText: String
         get() = FakeOsGridDefaults.formatStackCounter(unlockedCards.size)
@@ -321,6 +322,19 @@ object FakeOsGridDefaults {
 
     fun isBoltedCoordinate(coordinate: GridCoordinate): Boolean =
         coordinate in BOLTED_COORDINATE_SET
+
+    fun boltedDescriptorForId(rawId: String): String? = when (normalizeIconId(rawId)) {
+        ID_SLOT_18 -> DESCRIPTOR_SLOT_18
+        ID_SLOT_21 -> DESCRIPTOR_SLOT_21
+        ID_SLOT_22 -> DESCRIPTOR_SLOT_22
+        else -> null
+    }
+
+    fun boltedDescriptorForCoordinate(coordinate: GridCoordinate): String? {
+        val boltedEntry = BOLTED_COORDINATES.entries.firstOrNull { it.value == coordinate }
+            ?: return null
+        return boltedDescriptorForId(boltedEntry.key)
+    }
 
     fun isMovableUnlockedId(iconId: String): Boolean =
         normalizeIconId(iconId) in MOVABLE_ICON_IDS

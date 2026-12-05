@@ -135,6 +135,55 @@ class FakeOsViewModel(
         }
     }
 
+    fun minimizeAppWindow(appId: String) {
+        val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
+        updateWorldState { current ->
+            val nextLock = if (current.inputFocusLock.ownerAppId == normalizedId) {
+                WindowInputFocusLock()
+            } else {
+                current.inputFocusLock
+            }
+            val nextWindows = current.openWindows.map { win ->
+                if (win.appId != normalizedId) {
+                    win
+                } else if (win.slotMode is WindowSlotMode.DesktopWindow) {
+                    win.copy(
+                        slotMode = win.slotMode.copy(isMinimized = true),
+                        isFocused = false,
+                    )
+                } else {
+                    win.copy(isFocused = false)
+                }
+            }
+            current.copy(
+                openWindows = nextWindows,
+                inputFocusLock = nextLock,
+            )
+        }
+    }
+
+    fun navigateHome() {
+        savedStateHandle[KEY_IS_SHADE_EXPANDED] = false
+        savedStateHandle[KEY_IS_APP_DRAWER_OPEN] = false
+        updateWorldState { current ->
+            val nextWindows = current.openWindows.map { win ->
+                if (win.slotMode is WindowSlotMode.DesktopWindow) {
+                    win
+                } else {
+                    win.copy(isFocused = false)
+                }
+            }
+            current.copy(
+                openWindows = nextWindows,
+                transientUi = current.transientUi.copy(
+                    isShadeExpanded = false,
+                    isAppDrawerOpen = false,
+                ),
+                boltedSlotFeedback = null,
+            )
+        }
+    }
+
     fun closeAppWindow(appId: String) {
         val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
         updateWorldState { current ->
@@ -309,6 +358,111 @@ class FakeOsViewModel(
         return true
     }
 
+    fun onBoltedSlotInteractionRejected(iconOrSlotId: String): String? {
+        val descriptor = FakeOsGridDefaults.boltedDescriptorForId(iconOrSlotId) ?: return null
+        updateWorldState { it.copy(boltedSlotFeedback = descriptor) }
+        return descriptor
+    }
+
+    fun clearBoltedSlotFeedback() {
+        updateWorldState { it.copy(boltedSlotFeedback = null) }
+    }
+
+    suspend fun dropHomeGridItem(draggedId: String, target: GridCoordinate): Boolean {
+        val sourceBolted = FakeOsGridDefaults.boltedDescriptorForId(draggedId)
+        if (sourceBolted != null) {
+            updateWorldState { it.copy(boltedSlotFeedback = sourceBolted) }
+            return false
+        }
+
+        val normalizedDragged = FakeOsGridDefaults.normalizeIconId(draggedId)
+        if (!FakeOsGridDefaults.isMovableUnlockedId(normalizedDragged) || !target.isValid()) {
+            return false
+        }
+
+        val targetBolted = FakeOsGridDefaults.boltedDescriptorForCoordinate(target)
+        if (targetBolted != null) {
+            updateWorldState { it.copy(boltedSlotFeedback = targetBolted) }
+            return false
+        }
+
+        val currentState = _worldState.value
+        val existingFolderAtTarget = currentState.folders.firstOrNull { it.coordinate == target }
+        if (existingFolderAtTarget != null) {
+            val grouped = createOrUpdateFolder(
+                folderId = existingFolderAtTarget.folderId,
+                title = existingFolderAtTarget.title,
+                memberIconIds = existingFolderAtTarget.memberIconIds + normalizedDragged,
+                coordinate = target,
+            )
+            if (grouped) {
+                clearBoltedSlotFeedback()
+            }
+            return grouped
+        }
+
+        val folderedIds = currentState.folders.flatMap { it.memberIconIds }.toSet()
+        val unfolderedTargetIcon = currentState.homeGridIcons.values.firstOrNull { icon ->
+            icon.id in FakeOsGridDefaults.MOVABLE_ICON_IDS &&
+                icon.id !in folderedIds &&
+                icon.id != normalizedDragged &&
+                icon.coordinate == target
+        }
+        if (unfolderedTargetIcon != null) {
+            val existingIds = currentState.folders.map { it.folderId }.toSet()
+            var index = currentState.folders.size + 1
+            var candidateId = "folder_$index"
+            while (candidateId in existingIds) {
+                index += 1
+                candidateId = "folder_$index"
+            }
+            val created = createOrUpdateFolder(
+                folderId = candidateId,
+                title = "FOLDER",
+                memberIconIds = listOf(unfolderedTargetIcon.id, normalizedDragged),
+                coordinate = target,
+            )
+            if (created) {
+                clearBoltedSlotFeedback()
+            }
+            return created
+        }
+
+        if (normalizedDragged in folderedIds) {
+            val updatedFolders = currentState.folders.mapNotNull { existing ->
+                val remaining = existing.memberIconIds.filterNot { it == normalizedDragged }
+                if (remaining.size >= 2) {
+                    PersistedFolder(
+                        folderId = existing.folderId,
+                        title = existing.title,
+                        memberIconIds = remaining,
+                        coordinate = existing.coordinate,
+                    )
+                } else {
+                    null
+                }
+            }
+            val updatedPositions = currentState.homeGridIcons
+                .filterKeys { it in FakeOsGridDefaults.MOVABLE_ICON_IDS }
+                .mapValues { it.value.coordinate }
+                .toMutableMap()
+            updatedPositions[normalizedDragged] = target
+            persistenceRepository.updateHomeLayout(
+                gridPositions = updatedPositions,
+                folders = updatedFolders,
+            )
+            syncFromPersistence()
+            clearBoltedSlotFeedback()
+            return true
+        }
+
+        val moved = moveHomeIcon(normalizedDragged, target)
+        if (moved) {
+            clearBoltedSlotFeedback()
+        }
+        return moved
+    }
+
     suspend fun enqueuePackForCard(cardId: String): Boolean {
         val enqueued = persistenceRepository.enqueuePackForCard(cardId)
         if (!enqueued) return false
@@ -352,6 +506,25 @@ class FakeOsViewModel(
     fun dismissNotification(notificationId: String) {
         updateWorldState { current ->
             current.copy(notifications = current.notifications.filterNot { it.id == notificationId })
+        }
+    }
+
+    fun onNotificationTapped(notificationId: String) {
+        val targetNotification = _worldState.value.notifications.firstOrNull { it.id == notificationId }
+            ?: return
+        dismissNotification(notificationId)
+        setShadeExpanded(false)
+        setAppDrawerOpen(false)
+        val destinationAppId = when {
+            targetNotification.title == UNOPENED_PACK_NOTIFICATION_TITLE -> FakeOsGridDefaults.ID_APP_03
+            targetNotification.sourceAppId != null -> targetNotification.sourceAppId
+            else -> null
+        }
+        if (destinationAppId != null) {
+            openAppWindow(
+                appId = destinationAppId,
+                slotMode = WindowSlotMode.Fullscreen,
+            )
         }
     }
 
