@@ -58,6 +58,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -73,6 +74,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -150,12 +152,26 @@ fun FakePhoneShellApp(
             it.isFocused && it.slotMode == WindowSlotMode.Fullscreen
         }
     }
+    val splitLeftWindow: OsOpenWindow? = remember(osWorldState.openWindows) {
+        osWorldState.openWindows.lastOrNull { it.slotMode == WindowSlotMode.SplitLeft }
+    }
+    val splitRightWindow: OsOpenWindow? = remember(osWorldState.openWindows) {
+        osWorldState.openWindows.lastOrNull { it.slotMode == WindowSlotMode.SplitRight }
+    }
+    val isSplitWorkspaceForeground: Boolean = osWorldState.posture == DevicePosture.MediumFoldFlat &&
+        focusedFullscreenWindow == null &&
+        (splitLeftWindow?.isFocused == true || splitRightWindow?.isFocused == true)
 
-    val isMicroApp01Active = focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_01 ||
-        (focusedFullscreenWindow == null && uiState.route == PhoneRoute.StageReadyApp01)
-    val isSysMirrorWindowActive = focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_02
-    val isStackBinderActive = focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_03 ||
-        (focusedFullscreenWindow == null && uiState.route == PhoneRoute.StageReadyApp03)
+    val isMicroApp01Active = (!isSplitWorkspaceForeground && osWorldState.posture != DevicePosture.MediumTabletopHinge) && (
+        focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_01 ||
+            (focusedFullscreenWindow == null && uiState.route == PhoneRoute.StageReadyApp01)
+        )
+    val isSysMirrorWindowActive = (!isSplitWorkspaceForeground && osWorldState.posture != DevicePosture.MediumTabletopHinge) &&
+        focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_02
+    val isStackBinderActive = (!isSplitWorkspaceForeground && osWorldState.posture != DevicePosture.MediumTabletopHinge) && (
+        focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_03 ||
+            (focusedFullscreenWindow == null && uiState.route == PhoneRoute.StageReadyApp03)
+        )
     val isIsolatedMicroApp = isMicroApp01Active || isSysMirrorWindowActive || isStackBinderActive
 
     val rootBgColor = when {
@@ -166,6 +182,7 @@ fun FakePhoneShellApp(
 
     val effectiveMuted = if (fakeOsViewModel != null) osWorldState.isMuted else uiState.isMuted
     val effectiveSimSignal = uiState.hasActiveCloudSignal || osWorldState.hasCustomApiKeyOverride
+    val sharedSimKeyTextFieldState = rememberTextFieldState()
 
     val shadeDeferredState = remember {
         DeferredTransitionState(osWorldState.transientUi.isShadeExpanded)
@@ -174,6 +191,13 @@ fun FakePhoneShellApp(
         DeferredTransitionState(osWorldState.transientUi.isAppDrawerOpen)
     }
     var isRecentsOpen by rememberSaveable { mutableStateOf(false) }
+    var pendingSplitLaunchMode by remember { mutableStateOf<WindowSlotMode?>(null) }
+
+    LaunchedEffect(osWorldState.posture) {
+        if (osWorldState.posture != DevicePosture.MediumFoldFlat) {
+            pendingSplitLaunchMode = null
+        }
+    }
 
     val dispatchMuteToggle: () -> Unit = {
         val nextMuted = !effectiveMuted
@@ -189,6 +213,7 @@ fun FakePhoneShellApp(
 
     val dispatchOpenSimSettings: () -> Unit = {
         isRecentsOpen = false
+        pendingSplitLaunchMode = null
         if (fakeOsViewModel != null) {
             fakeOsViewModel.setShadeExpanded(false)
             fakeOsViewModel.setAppDrawerOpen(false)
@@ -198,6 +223,76 @@ fun FakePhoneShellApp(
             )
         } else {
             onOpenSimSettings()
+        }
+    }
+
+    val renderSlotViewportContent: @Composable (String, () -> Unit) -> Unit = { activeAppId, onClose ->
+        when (activeAppId) {
+            FakeOsGridDefaults.ID_APP_01 -> {
+                MicroApp01StagePlaceholder(
+                    enableBackHandler = false,
+                    onBackToHome = onClose,
+                )
+            }
+
+            FakeOsGridDefaults.ID_APP_02 -> {
+                SysMirrorFullscreenHostPlaceholder(
+                    enableBackHandler = false,
+                    onBackToHome = onClose,
+                )
+            }
+
+            FakeOsGridDefaults.ID_APP_03 -> {
+                StackStagePlaceholder(
+                    stackCounterText = osWorldState.stackCounterText,
+                    unopenedPackCount = osWorldState.unopenedPackQueue.size,
+                    enableBackHandler = false,
+                    onBackToHome = onClose,
+                )
+            }
+
+            FakeOsGridDefaults.ID_SIM_NETWORK -> {
+                SimAndFakeOsSettingsScreen(
+                    uiState = uiState,
+                    osWorldState = osWorldState,
+                    style = umbrellaStyle,
+                    isDebugBuild = isDebugBuild,
+                    simKeyTextFieldState = sharedSimKeyTextFieldState,
+                    enableBackHandler = false,
+                    onValidateSimKey = onValidateSimKey,
+                    onRemoveSimKey = {
+                        onRemoveSimKey()
+                        fakeOsViewModel?.setCustomApiKeyOverride(false)
+                    },
+                    onToggleMute = dispatchMuteToggle,
+                    onSelectSkinMode = { skin ->
+                        if (fakeOsViewModel != null) {
+                            coroutineScope.launch { fakeOsViewModel.setSkinMode(skin) }
+                        }
+                    },
+                    onSelectPolarity = { polarity ->
+                        if (fakeOsViewModel != null) {
+                            coroutineScope.launch { fakeOsViewModel.setThemePolarity(polarity) }
+                        }
+                    },
+                    onSelectSettingsTab = { tab ->
+                        fakeOsViewModel?.setActiveSettingsTab(tab)
+                    },
+                    onOpenDebugSandbox = {
+                        fakeOsViewModel?.closeAppWindow(activeAppId)
+                        onOpenDebugSandbox()
+                    },
+                    onBackToHome = onClose,
+                )
+            }
+
+            else -> {
+                GenericCartridgeFullscreenHost(
+                    cartridgeId = activeAppId,
+                    enableBackHandler = false,
+                    onCloseWindow = onClose,
+                )
+            }
         }
     }
 
@@ -216,6 +311,104 @@ fun FakePhoneShellApp(
             )
         }
 
+        if (osWorldState.posture == DevicePosture.MediumTabletopHinge) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .consumeWindowInsets(WindowInsets.safeDrawing)
+                    .imePadding(),
+            ) {
+                MediumTabletopHingeScreen(
+                    uiState = uiState,
+                    osWorldState = osWorldState,
+                    style = umbrellaStyle,
+                    effectiveSimSignal = effectiveSimSignal,
+                    effectiveMuted = effectiveMuted,
+                    isDebugBuild = isDebugBuild,
+                    onUnlock = onUnlock,
+                    onToggleMute = dispatchMuteToggle,
+                    onOpenSimSettings = dispatchOpenSimSettings,
+                    onOpenDebugSandbox = {
+                        fakeOsViewModel?.navigateHome()
+                        onOpenDebugSandbox()
+                    },
+                    onIconTapped = { icon ->
+                        if (fakeOsViewModel != null) {
+                            if (icon.isLocked) {
+                                fakeOsViewModel.onBoltedSlotInteractionRejected(icon.id)
+                                onSlotTapped(icon.defaultSlotNumber)
+                            } else {
+                                fakeOsViewModel.clearBoltedSlotFeedback()
+                                fakeOsViewModel.openAppWindow(
+                                    appId = icon.id,
+                                    slotMode = WindowSlotMode.Fullscreen,
+                                )
+                            }
+                        } else if (icon.id == FakeOsGridDefaults.ID_SIM_NETWORK) {
+                            onOpenSimSettings()
+                        } else {
+                            onSlotTapped(icon.defaultSlotNumber)
+                        }
+                    },
+                    onBoltedDragRejected = { slotId ->
+                        fakeOsViewModel?.onBoltedSlotInteractionRejected(slotId)
+                    },
+                    onDropHomeGridItem = { draggedId, targetCoord ->
+                        if (fakeOsViewModel != null) {
+                            coroutineScope.launch {
+                                fakeOsViewModel.dropHomeGridItem(draggedId, targetCoord)
+                            }
+                        }
+                    },
+                    onDissolveFolder = { folderId ->
+                        if (fakeOsViewModel != null) {
+                            coroutineScope.launch {
+                                fakeOsViewModel.dissolveFolder(folderId)
+                            }
+                        }
+                    },
+                    onFocusWindow = { appId ->
+                        fakeOsViewModel?.focusWindow(appId)
+                    },
+                    onCloseWindow = { appId ->
+                        fakeOsViewModel?.closeAppWindow(appId)
+                    },
+                    onNavigateHome = {
+                        fakeOsViewModel?.navigateHome()
+                        if (uiState.route != PhoneRoute.HomeGrid && uiState.route != PhoneRoute.LockScreen) {
+                            onNavigateBackToHome()
+                        }
+                    },
+                    onLaunchAppFromDeck = { appId ->
+                        fakeOsViewModel?.openAppWindow(
+                            appId = appId,
+                            slotMode = WindowSlotMode.Fullscreen,
+                        )
+                    },
+                    onSelectSkinMode = { skin ->
+                        if (fakeOsViewModel != null) {
+                            coroutineScope.launch { fakeOsViewModel.setSkinMode(skin) }
+                        }
+                    },
+                    onSelectPolarity = { polarity ->
+                        if (fakeOsViewModel != null) {
+                            coroutineScope.launch { fakeOsViewModel.setThemePolarity(polarity) }
+                        }
+                    },
+                    onNotificationTapped = { notificationId ->
+                        fakeOsViewModel?.onNotificationTapped(notificationId)
+                    },
+                    onNotificationDismissed = { notificationId ->
+                        fakeOsViewModel?.dismissNotification(notificationId)
+                    },
+                    onClearAllNotifications = {
+                        fakeOsViewModel?.clearNotifications()
+                    },
+                    renderViewportContent = renderSlotViewportContent,
+                )
+            }
+        } else {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -271,6 +464,7 @@ fun FakePhoneShellApp(
                             osWorldState = osWorldState,
                             style = umbrellaStyle,
                             isDebugBuild = isDebugBuild,
+                            simKeyTextFieldState = sharedSimKeyTextFieldState,
                             sharedTransitionScope = this@SharedTransitionLayout,
                             onCloseWindow = {
                                 fakeOsViewModel?.closeAppWindow(focusedFullscreenWindow.appId)
@@ -300,6 +494,35 @@ fun FakePhoneShellApp(
                                 onOpenDebugSandbox()
                             },
                         )
+                    } else if (isSplitWorkspaceForeground) {
+                        MediumDualPaneSplitHost(
+                            leftWindow = splitLeftWindow,
+                            rightWindow = splitRightWindow,
+                            osWorldState = osWorldState,
+                            style = umbrellaStyle,
+                            onFocusPane = { appId ->
+                                fakeOsViewModel?.focusWindow(appId)
+                            },
+                            onSwapPanes = {
+                                fakeOsViewModel?.swapSplitPanes()
+                            },
+                            onPromotePaneToFullscreen = { appId ->
+                                pendingSplitLaunchMode = null
+                                fakeOsViewModel?.promoteSplitPaneToFullscreen(appId)
+                            },
+                            onClosePane = { appId ->
+                                pendingSplitLaunchMode = null
+                                fakeOsViewModel?.closeSplitPane(appId)
+                            },
+                            onLaunchInEmptyPane = { appId, slotMode ->
+                                pendingSplitLaunchMode = null
+                                fakeOsViewModel?.openAppWindow(appId = appId, slotMode = slotMode)
+                            },
+                            onSplitRatioChange = { ratio ->
+                                fakeOsViewModel?.setSplitRatio(ratio)
+                            },
+                            renderViewportContent = renderSlotViewportContent,
+                        )
                     } else {
                         AnimatedContent(
                             targetState = uiState.route,
@@ -320,75 +543,141 @@ fun FakePhoneShellApp(
                                 }
 
                                 PhoneRoute.HomeGrid -> {
-                                    CompactDraggableHomeGridScreen(
-                                        uiState = uiState,
-                                        osWorldState = osWorldState,
-                                        style = umbrellaStyle,
-                                        sharedTransitionScope = this@SharedTransitionLayout,
-                                        animatedVisibilityScope = this@AnimatedContent,
-                                        onIconTapped = { icon ->
-                                            isRecentsOpen = false
-                                            if (fakeOsViewModel != null) {
-                                                if (icon.isLocked) {
-                                                    fakeOsViewModel.onBoltedSlotInteractionRejected(icon.id)
-                                                    onSlotTapped(icon.defaultSlotNumber)
+                                    if (osWorldState.posture == DevicePosture.MediumFoldFlat) {
+                                        MediumUnfoldedHomeGridScreen(
+                                            uiState = uiState,
+                                            osWorldState = osWorldState,
+                                            style = umbrellaStyle,
+                                            sharedTransitionScope = this@SharedTransitionLayout,
+                                            animatedVisibilityScope = this@AnimatedContent,
+                                            onIconTapped = { icon ->
+                                                isRecentsOpen = false
+                                                if (fakeOsViewModel != null) {
+                                                    if (icon.isLocked) {
+                                                        fakeOsViewModel.onBoltedSlotInteractionRejected(icon.id)
+                                                        onSlotTapped(icon.defaultSlotNumber)
+                                                    } else {
+                                                        fakeOsViewModel.clearBoltedSlotFeedback()
+                                                        val targetMode = pendingSplitLaunchMode ?: WindowSlotMode.Fullscreen
+                                                        pendingSplitLaunchMode = null
+                                                        fakeOsViewModel.openAppWindow(
+                                                            appId = icon.id,
+                                                            slotMode = targetMode,
+                                                        )
+                                                    }
+                                                } else if (icon.id == FakeOsGridDefaults.ID_SIM_NETWORK) {
+                                                    onOpenSimSettings()
                                                 } else {
-                                                    fakeOsViewModel.clearBoltedSlotFeedback()
-                                                    fakeOsViewModel.openAppWindow(
-                                                        appId = icon.id,
-                                                        slotMode = WindowSlotMode.Fullscreen,
-                                                    )
+                                                    onSlotTapped(icon.defaultSlotNumber)
                                                 }
-                                            } else if (icon.id == FakeOsGridDefaults.ID_SIM_NETWORK) {
-                                                onOpenSimSettings()
-                                            } else {
-                                                onSlotTapped(icon.defaultSlotNumber)
-                                            }
-                                        },
-                                        onOpenSimSettings = {
-                                            if (fakeOsViewModel != null) {
-                                                dispatchOpenSimSettings()
-                                            } else {
-                                                onOpenSimSettings()
-                                            }
-                                        },
-                                        onLock = onLock,
-                                        onExpandShade = {
-                                            isRecentsOpen = false
-                                            fakeOsViewModel?.setShadeExpanded(true)
-                                        },
-                                        onPrepareShadeGesture = {
-                                            if (!osWorldState.transientUi.isShadeExpanded) {
-                                                shadeDeferredState.defer(true)
-                                            }
-                                        },
-                                        onOpenAppDrawer = {
-                                            isRecentsOpen = false
-                                            fakeOsViewModel?.setAppDrawerOpen(true)
-                                        },
-                                        onPrepareDrawerGesture = {
-                                            if (!osWorldState.transientUi.isAppDrawerOpen) {
-                                                drawerDeferredState.defer(true)
-                                            }
-                                        },
-                                        onBoltedDragRejected = { slotId ->
-                                            fakeOsViewModel?.onBoltedSlotInteractionRejected(slotId)
-                                        },
-                                        onDropHomeGridItem = { draggedId, targetCoord ->
-                                            if (fakeOsViewModel != null) {
-                                                coroutineScope.launch {
-                                                    fakeOsViewModel.dropHomeGridItem(draggedId, targetCoord)
+                                            },
+                                            onExpandShade = {
+                                                isRecentsOpen = false
+                                                fakeOsViewModel?.setShadeExpanded(true)
+                                            },
+                                            onPrepareShadeGesture = {
+                                                if (!osWorldState.transientUi.isShadeExpanded) {
+                                                    shadeDeferredState.defer(true)
                                                 }
-                                            }
-                                        },
-                                        onDissolveFolder = { folderId ->
-                                            if (fakeOsViewModel != null) {
-                                                coroutineScope.launch {
-                                                    fakeOsViewModel.dissolveFolder(folderId)
+                                            },
+                                            onOpenAppDrawer = {
+                                                isRecentsOpen = false
+                                                fakeOsViewModel?.setAppDrawerOpen(true)
+                                            },
+                                            onPrepareDrawerGesture = {
+                                                if (!osWorldState.transientUi.isAppDrawerOpen) {
+                                                    drawerDeferredState.defer(true)
                                                 }
-                                            }
-                                        },
-                                    )
+                                            },
+                                            onBoltedDragRejected = { slotId ->
+                                                fakeOsViewModel?.onBoltedSlotInteractionRejected(slotId)
+                                            },
+                                            onDropHomeGridItem = { draggedId, targetCoord ->
+                                                if (fakeOsViewModel != null) {
+                                                    coroutineScope.launch {
+                                                        fakeOsViewModel.dropHomeGridItem(draggedId, targetCoord)
+                                                    }
+                                                }
+                                            },
+                                            onDissolveFolder = { folderId ->
+                                                if (fakeOsViewModel != null) {
+                                                    coroutineScope.launch {
+                                                        fakeOsViewModel.dissolveFolder(folderId)
+                                                    }
+                                                }
+                                            },
+                                        )
+                                    } else {
+                                        CompactDraggableHomeGridScreen(
+                                            uiState = uiState,
+                                            osWorldState = osWorldState,
+                                            style = umbrellaStyle,
+                                            sharedTransitionScope = this@SharedTransitionLayout,
+                                            animatedVisibilityScope = this@AnimatedContent,
+                                            onIconTapped = { icon ->
+                                                isRecentsOpen = false
+                                                if (fakeOsViewModel != null) {
+                                                    if (icon.isLocked) {
+                                                        fakeOsViewModel.onBoltedSlotInteractionRejected(icon.id)
+                                                        onSlotTapped(icon.defaultSlotNumber)
+                                                    } else {
+                                                        fakeOsViewModel.clearBoltedSlotFeedback()
+                                                        fakeOsViewModel.openAppWindow(
+                                                            appId = icon.id,
+                                                            slotMode = WindowSlotMode.Fullscreen,
+                                                        )
+                                                    }
+                                                } else if (icon.id == FakeOsGridDefaults.ID_SIM_NETWORK) {
+                                                    onOpenSimSettings()
+                                                } else {
+                                                    onSlotTapped(icon.defaultSlotNumber)
+                                                }
+                                            },
+                                            onOpenSimSettings = {
+                                                if (fakeOsViewModel != null) {
+                                                    dispatchOpenSimSettings()
+                                                } else {
+                                                    onOpenSimSettings()
+                                                }
+                                            },
+                                            onLock = onLock,
+                                            onExpandShade = {
+                                                isRecentsOpen = false
+                                                fakeOsViewModel?.setShadeExpanded(true)
+                                            },
+                                            onPrepareShadeGesture = {
+                                                if (!osWorldState.transientUi.isShadeExpanded) {
+                                                    shadeDeferredState.defer(true)
+                                                }
+                                            },
+                                            onOpenAppDrawer = {
+                                                isRecentsOpen = false
+                                                fakeOsViewModel?.setAppDrawerOpen(true)
+                                            },
+                                            onPrepareDrawerGesture = {
+                                                if (!osWorldState.transientUi.isAppDrawerOpen) {
+                                                    drawerDeferredState.defer(true)
+                                                }
+                                            },
+                                            onBoltedDragRejected = { slotId ->
+                                                fakeOsViewModel?.onBoltedSlotInteractionRejected(slotId)
+                                            },
+                                            onDropHomeGridItem = { draggedId, targetCoord ->
+                                                if (fakeOsViewModel != null) {
+                                                    coroutineScope.launch {
+                                                        fakeOsViewModel.dropHomeGridItem(draggedId, targetCoord)
+                                                    }
+                                                }
+                                            },
+                                            onDissolveFolder = { folderId ->
+                                                if (fakeOsViewModel != null) {
+                                                    coroutineScope.launch {
+                                                        fakeOsViewModel.dissolveFolder(folderId)
+                                                    }
+                                                }
+                                            },
+                                        )
+                                    }
                                 }
 
                                 is PhoneRoute.NoNetworkGate -> {
@@ -406,6 +695,7 @@ fun FakePhoneShellApp(
                                         osWorldState = osWorldState,
                                         style = umbrellaStyle,
                                         isDebugBuild = isDebugBuild,
+                                        simKeyTextFieldState = sharedSimKeyTextFieldState,
                                         sharedTransitionScope = this@SharedTransitionLayout,
                                         animatedVisibilityScope = this@AnimatedContent,
                                         onValidateSimKey = onValidateSimKey,
@@ -467,7 +757,9 @@ fun FakePhoneShellApp(
                     }
                 }
 
-                if (osWorldState.posture == DevicePosture.CompactPhone) {
+                if (osWorldState.posture == DevicePosture.CompactPhone ||
+                    osWorldState.posture == DevicePosture.MediumFoldFlat
+                ) {
                     CompactAppDrawerHost(
                         isOpen = osWorldState.transientUi.isAppDrawerOpen,
                         deferredState = drawerDeferredState,
@@ -477,9 +769,11 @@ fun FakePhoneShellApp(
                         onLaunchUnlockedApp = { appId ->
                             isRecentsOpen = false
                             fakeOsViewModel?.setAppDrawerOpen(false)
+                            val targetMode = pendingSplitLaunchMode ?: WindowSlotMode.Fullscreen
+                            pendingSplitLaunchMode = null
                             fakeOsViewModel?.openAppWindow(
                                 appId = appId,
-                                slotMode = WindowSlotMode.Fullscreen,
+                                slotMode = targetMode,
                             )
                         },
                     )
@@ -513,7 +807,7 @@ fun FakePhoneShellApp(
                         },
                     )
 
-                    if (isRecentsOpen) {
+                    if (isRecentsOpen && osWorldState.posture == DevicePosture.CompactPhone) {
                         CompactRecentsStaticOverlay(
                             openWindows = osWorldState.openWindows,
                             style = umbrellaStyle,
@@ -536,7 +830,87 @@ fun FakePhoneShellApp(
                 }
             }
 
-            if (osWorldState.posture == DevicePosture.CompactPhone) {
+            if (osWorldState.posture == DevicePosture.MediumFoldFlat &&
+                (uiState.route != PhoneRoute.LockScreen || focusedFullscreenWindow != null || isSplitWorkspaceForeground)
+            ) {
+                MediumFloatingToolbarDock(
+                    osWorldState = osWorldState,
+                    style = umbrellaStyle,
+                    pendingSplitLaunchMode = pendingSplitLaunchMode,
+                    onHomeClick = {
+                        isRecentsOpen = false
+                        pendingSplitLaunchMode = null
+                        fakeOsViewModel?.navigateHome()
+                        if (uiState.route != PhoneRoute.HomeGrid && uiState.route != PhoneRoute.LockScreen) {
+                            onNavigateBackToHome()
+                        }
+                    },
+                    onAppIconClick = { appId ->
+                        isRecentsOpen = false
+                        fakeOsViewModel?.setShadeExpanded(false)
+                        fakeOsViewModel?.setAppDrawerOpen(false)
+                        val targetMode = when {
+                            pendingSplitLaunchMode != null -> pendingSplitLaunchMode!!
+                            isSplitWorkspaceForeground &&
+                                splitLeftWindow != null &&
+                                splitRightWindow == null &&
+                                appId != splitLeftWindow.appId -> WindowSlotMode.SplitRight
+                            isSplitWorkspaceForeground &&
+                                splitRightWindow != null &&
+                                splitLeftWindow == null &&
+                                appId != splitRightWindow.appId -> WindowSlotMode.SplitLeft
+                            else -> WindowSlotMode.Fullscreen
+                        }
+                        pendingSplitLaunchMode = null
+                        if (fakeOsViewModel != null) {
+                            fakeOsViewModel.openAppWindow(appId = appId, slotMode = targetMode)
+                        } else if (appId == FakeOsGridDefaults.ID_SIM_NETWORK) {
+                            onOpenSimSettings()
+                        }
+                    },
+                    onSplitLeftTriggerClick = {
+                        isRecentsOpen = false
+                        fakeOsViewModel?.setShadeExpanded(false)
+                        fakeOsViewModel?.setAppDrawerOpen(false)
+                        if (focusedFullscreenWindow != null) {
+                            fakeOsViewModel?.updateWindowSlotMode(
+                                appId = focusedFullscreenWindow.appId,
+                                slotMode = WindowSlotMode.SplitLeft,
+                            )
+                            pendingSplitLaunchMode = WindowSlotMode.SplitRight
+                        } else {
+                            pendingSplitLaunchMode = if (pendingSplitLaunchMode == WindowSlotMode.SplitLeft) {
+                                null
+                            } else {
+                                WindowSlotMode.SplitLeft
+                            }
+                        }
+                    },
+                    onSplitRightTriggerClick = {
+                        isRecentsOpen = false
+                        fakeOsViewModel?.setShadeExpanded(false)
+                        fakeOsViewModel?.setAppDrawerOpen(false)
+                        if (focusedFullscreenWindow != null) {
+                            fakeOsViewModel?.updateWindowSlotMode(
+                                appId = focusedFullscreenWindow.appId,
+                                slotMode = WindowSlotMode.SplitRight,
+                            )
+                            pendingSplitLaunchMode = WindowSlotMode.SplitLeft
+                        } else {
+                            pendingSplitLaunchMode = if (pendingSplitLaunchMode == WindowSlotMode.SplitRight) {
+                                null
+                            } else {
+                                WindowSlotMode.SplitRight
+                            }
+                        }
+                    },
+                    onToggleShadeClick = {
+                        isRecentsOpen = false
+                        fakeOsViewModel?.setAppDrawerOpen(false)
+                        fakeOsViewModel?.setShadeExpanded(!osWorldState.transientUi.isShadeExpanded)
+                    },
+                )
+            } else if (osWorldState.posture == DevicePosture.CompactPhone) {
                 CompactNavigationGestureBar(
                     hasFocusedWindow = focusedFullscreenWindow != null,
                     openWindowCount = osWorldState.openWindows.size,
@@ -611,6 +985,7 @@ fun FakePhoneShellApp(
                 )
             }
         }
+        }
     }
 }
 
@@ -625,6 +1000,7 @@ private fun FullscreenCartridgeWindowHost(
     osWorldState: FakeOsWorldState,
     style: CompactOsUmbrellaStyle,
     isDebugBuild: Boolean,
+    simKeyTextFieldState: TextFieldState,
     sharedTransitionScope: SharedTransitionScope,
     onCloseWindow: () -> Unit,
     onValidateSimKey: (String) -> Unit,
@@ -681,6 +1057,7 @@ private fun FullscreenCartridgeWindowHost(
                         osWorldState = osWorldState,
                         style = style,
                         isDebugBuild = isDebugBuild,
+                        simKeyTextFieldState = simKeyTextFieldState,
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = this@AnimatedContent,
                         onValidateSimKey = onValidateSimKey,
@@ -708,9 +1085,10 @@ private fun FullscreenCartridgeWindowHost(
 @Composable
 private fun GenericCartridgeFullscreenHost(
     cartridgeId: String,
+    enableBackHandler: Boolean = true,
     onCloseWindow: () -> Unit,
 ) {
-    BackHandler(onBack = onCloseWindow)
+    BackHandler(enabled = enableBackHandler, onBack = onCloseWindow)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -963,8 +1341,10 @@ private fun SimAndFakeOsSettingsScreen(
     osWorldState: FakeOsWorldState,
     style: CompactOsUmbrellaStyle,
     isDebugBuild: Boolean,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
+    simKeyTextFieldState: TextFieldState = rememberTextFieldState(),
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
+    enableBackHandler: Boolean = true,
     onValidateSimKey: (String) -> Unit,
     onRemoveSimKey: () -> Unit,
     onToggleMute: () -> Unit,
@@ -974,24 +1354,28 @@ private fun SimAndFakeOsSettingsScreen(
     onOpenDebugSandbox: () -> Unit,
     onBackToHome: () -> Unit,
 ) {
-    BackHandler(onBack = onBackToHome)
+    BackHandler(enabled = enableBackHandler, onBack = onBackToHome)
 
-    val simKeyTextFieldState = rememberTextFieldState()
     var revealInput by rememberSaveable { mutableStateOf(false) }
     val activeTab = osWorldState.transientUi.activeSettingsTab
     val vsync by rememberUncappedVsyncClock(active = true)
     val hasEffectiveSim = uiState.hasActiveCloudSignal || osWorldState.hasCustomApiKeyOverride
     val hasStoredKey = uiState.hasStoredSimKey || osWorldState.hasCustomApiKeyOverride
+    val sharedBoundsModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        Modifier.expressiveSharedBounds(
+            sharedTransitionScope = sharedTransitionScope,
+            animatedVisibilityScope = animatedVisibilityScope,
+            key = "sim_settings_bounds",
+            clipShape = RoundedCornerShape(style.containerRadius.coerceAtMost(16.dp)),
+        )
+    } else {
+        Modifier
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .expressiveSharedBounds(
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
-                key = "sim_settings_bounds",
-                clipShape = RoundedCornerShape(style.containerRadius.coerceAtMost(16.dp)),
-            )
+            .then(sharedBoundsModifier)
             .verticalScroll(rememberScrollState())
             .padding(18.dp)
             .testTag("sim_settings_screen"),
@@ -1421,21 +1805,27 @@ private fun OsDisplaySettingsSection(
  */
 @Composable
 private fun MicroApp01StagePlaceholder(
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
+    enableBackHandler: Boolean = true,
     onBackToHome: () -> Unit,
 ) {
-    BackHandler(onBack = onBackToHome)
+    BackHandler(enabled = enableBackHandler, onBack = onBackToHome)
+    val sharedModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        Modifier.expressiveSharedBounds(
+            sharedTransitionScope = sharedTransitionScope,
+            animatedVisibilityScope = animatedVisibilityScope,
+            key = "slot_01_bounds",
+            clipShape = RoundedCornerShape(0.dp),
+        )
+    } else {
+        Modifier
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .expressiveSharedBounds(
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
-                key = "slot_01_bounds",
-                clipShape = RoundedCornerShape(0.dp),
-            )
+            .then(sharedModifier)
             .background(Color.Black)
             .padding(24.dp)
             .testTag("stage_ready_app_01"),
@@ -1482,21 +1872,27 @@ private fun MicroApp01StagePlaceholder(
  */
 @Composable
 private fun SysMirrorFullscreenHostPlaceholder(
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
+    enableBackHandler: Boolean = true,
     onBackToHome: () -> Unit,
 ) {
-    BackHandler(onBack = onBackToHome)
+    BackHandler(enabled = enableBackHandler, onBack = onBackToHome)
+    val sharedModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        Modifier.expressiveSharedBounds(
+            sharedTransitionScope = sharedTransitionScope,
+            animatedVisibilityScope = animatedVisibilityScope,
+            key = "slot_02_bounds",
+            clipShape = RoundedCornerShape(0.dp),
+        )
+    } else {
+        Modifier
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .expressiveSharedBounds(
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
-                key = "slot_02_bounds",
-                clipShape = RoundedCornerShape(0.dp),
-            )
+            .then(sharedModifier)
             .background(Color.Black)
             .padding(24.dp)
             .testTag("stage_ready_app_02"),
@@ -1634,21 +2030,27 @@ private fun SysMirrorStagePlaceholder(
 private fun StackStagePlaceholder(
     stackCounterText: String,
     unopenedPackCount: Int = 0,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
+    enableBackHandler: Boolean = true,
     onBackToHome: () -> Unit,
 ) {
-    BackHandler(onBack = onBackToHome)
+    BackHandler(enabled = enableBackHandler, onBack = onBackToHome)
+    val sharedModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        Modifier.expressiveSharedBounds(
+            sharedTransitionScope = sharedTransitionScope,
+            animatedVisibilityScope = animatedVisibilityScope,
+            key = "slot_03_bounds",
+            clipShape = RoundedCornerShape(0.dp),
+        )
+    } else {
+        Modifier
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .expressiveSharedBounds(
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
-                key = "slot_03_bounds",
-                clipShape = RoundedCornerShape(0.dp),
-            )
+            .then(sharedModifier)
             .background(Color(0xFF0A0A0C))
             .padding(24.dp)
             .testTag("stage_ready_app_03"),

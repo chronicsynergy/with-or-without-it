@@ -66,12 +66,266 @@ class FakeOsViewModel(
     val worldState: StateFlow<FakeOsWorldState> = _worldState.asStateFlow()
     val telemetrySnapshot: StateFlow<OsTelemetrySnapshot> = _telemetrySnapshot.asStateFlow()
 
-    fun updatePosture(posture: DevicePosture, hingeAngleDegrees: Float = 180f) {
+    fun updatePosture(
+        posture: DevicePosture,
+        hingeAngleDegrees: Float = if (posture == DevicePosture.MediumTabletopHinge) {
+            105f
+        } else {
+            FakeOsPostureResolver.DEFAULT_FLAT_HINGE_DEGREES
+        },
+        hingeBoundsPx: HingeBoundsPx = if (posture == DevicePosture.CompactPhone) {
+            HingeBoundsPx.Empty
+        } else {
+            _worldState.value.hingeBoundsPx
+        },
+        isHingeSeparating: Boolean = if (posture == DevicePosture.CompactPhone) {
+            false
+        } else {
+            _worldState.value.isHingeSeparating
+        },
+        hingeOrientation: HingeOrientation = HingeOrientation.None,
+    ) {
         updateWorldState { current ->
+            val effectiveOrientation = when {
+                hingeBoundsPx.isEmpty -> HingeOrientation.None
+                hingeOrientation != HingeOrientation.None -> hingeOrientation
+                else -> hingeBoundsPx.inferredOrientation()
+            }
+            val effectiveSeparating = !hingeBoundsPx.isEmpty &&
+                (isHingeSeparating || posture == DevicePosture.MediumTabletopHinge)
+
+            var nextWindows = current.openWindows
+            var nextCartridges = current.cartridgeSlots
+            var nextSuspendedSplit = current.suspendedSplitPair
+
+            when (posture) {
+                DevicePosture.CompactPhone -> {
+                    val leftWin = current.openWindows.lastOrNull { it.slotMode == WindowSlotMode.SplitLeft }
+                    val rightWin = current.openWindows.lastOrNull { it.slotMode == WindowSlotMode.SplitRight }
+                    if (leftWin != null && rightWin != null) {
+                        val primaryAppId = when {
+                            rightWin.isFocused -> rightWin.appId
+                            leftWin.isFocused -> leftWin.appId
+                            else -> leftWin.appId
+                        }
+                        val wasForeground = leftWin.isFocused || rightWin.isFocused
+                        nextSuspendedSplit = SuspendedSplitPair(
+                            leftAppId = leftWin.appId,
+                            rightAppId = rightWin.appId,
+                            primaryAppId = primaryAppId,
+                        )
+                        nextWindows = current.openWindows.map { win ->
+                            if (win.slotMode == WindowSlotMode.SplitLeft ||
+                                win.slotMode == WindowSlotMode.SplitRight
+                            ) {
+                                win.copy(
+                                    slotMode = WindowSlotMode.Fullscreen,
+                                    isFocused = wasForeground && win.appId == primaryAppId,
+                                )
+                            } else {
+                                win
+                            }
+                        }
+                        nextCartridges = updateCartridgeSlotModes(
+                            cartridges = nextCartridges,
+                            updates = mapOf(
+                                leftWin.appId to WindowSlotMode.Fullscreen,
+                                rightWin.appId to WindowSlotMode.Fullscreen,
+                            ),
+                        )
+                    } else if (leftWin != null || rightWin != null) {
+                        val singleSplit = leftWin ?: rightWin!!
+                        nextWindows = current.openWindows.map { win ->
+                            if (win.appId == singleSplit.appId) {
+                                win.copy(slotMode = WindowSlotMode.Fullscreen)
+                            } else {
+                                win
+                            }
+                        }
+                        nextCartridges = updateCartridgeSlotModes(
+                            cartridges = nextCartridges,
+                            updates = mapOf(singleSplit.appId to WindowSlotMode.Fullscreen),
+                        )
+                    }
+                }
+
+                DevicePosture.MediumFoldFlat,
+                DevicePosture.MediumTabletopHinge,
+                -> {
+                    val hasExistingSplit = current.openWindows.any {
+                        it.slotMode == WindowSlotMode.SplitLeft || it.slotMode == WindowSlotMode.SplitRight
+                    }
+                    val suspended = current.suspendedSplitPair
+                    if (!hasExistingSplit && suspended != null) {
+                        val hasLeft = current.openWindows.any { it.appId == suspended.leftAppId }
+                        val hasRight = current.openWindows.any { it.appId == suspended.rightAppId }
+                        val focusedAppId = current.openWindows.lastOrNull { it.isFocused }?.appId
+                        val canRestorePair = hasLeft && hasRight && (
+                            focusedAppId == null ||
+                                focusedAppId == suspended.leftAppId ||
+                                focusedAppId == suspended.rightAppId
+                            )
+                        if (canRestorePair) {
+                            val targetFocusId = focusedAppId ?: suspended.primaryAppId
+                            val shouldFocus = focusedAppId != null
+                            nextWindows = current.openWindows.map { win ->
+                                when (win.appId) {
+                                    suspended.leftAppId -> win.copy(
+                                        slotMode = WindowSlotMode.SplitLeft,
+                                        isFocused = shouldFocus && targetFocusId == suspended.leftAppId,
+                                    )
+                                    suspended.rightAppId -> win.copy(
+                                        slotMode = WindowSlotMode.SplitRight,
+                                        isFocused = shouldFocus && targetFocusId == suspended.rightAppId,
+                                    )
+                                    else -> win.copy(isFocused = false)
+                                }
+                            }
+                            nextCartridges = updateCartridgeSlotModes(
+                                cartridges = nextCartridges,
+                                updates = mapOf(
+                                    suspended.leftAppId to WindowSlotMode.SplitLeft,
+                                    suspended.rightAppId to WindowSlotMode.SplitRight,
+                                ),
+                            )
+                        }
+                        nextSuspendedSplit = null
+                    }
+                }
+
+                DevicePosture.ExpandedDesktop -> Unit
+            }
+
             current.copy(
                 posture = posture,
                 hingeAngleDegrees = hingeAngleDegrees.coerceIn(0f, 180f),
+                hingeBoundsPx = hingeBoundsPx,
+                isHingeSeparating = effectiveSeparating,
+                hingeOrientation = effectiveOrientation,
+                openWindows = nextWindows,
+                cartridgeSlots = nextCartridges,
+                suspendedSplitPair = nextSuspendedSplit,
             )
+        }
+    }
+
+    fun setSplitRatio(ratio: Float) {
+        val clamped = FakeOsSplitDefaults.clampSplitRatio(ratio)
+        updateWorldState { current ->
+            current.copy(splitRatio = clamped)
+        }
+    }
+
+    fun swapSplitPanes() {
+        updateWorldState { current ->
+            val hasSplit = current.openWindows.any {
+                it.slotMode == WindowSlotMode.SplitLeft || it.slotMode == WindowSlotMode.SplitRight
+            }
+            if (!hasSplit) return@updateWorldState current
+
+            val updates = mutableMapOf<String, WindowSlotMode>()
+            val swappedWindows = current.openWindows.map { win ->
+                when (win.slotMode) {
+                    WindowSlotMode.SplitLeft -> {
+                        updates[win.appId] = WindowSlotMode.SplitRight
+                        win.copy(slotMode = WindowSlotMode.SplitRight)
+                    }
+                    WindowSlotMode.SplitRight -> {
+                        updates[win.appId] = WindowSlotMode.SplitLeft
+                        win.copy(slotMode = WindowSlotMode.SplitLeft)
+                    }
+                    else -> win
+                }
+            }
+            current.copy(
+                openWindows = swappedWindows,
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, updates),
+                suspendedSplitPair = null,
+            )
+        }
+    }
+
+    fun promoteSplitPaneToFullscreen(appId: String) {
+        val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
+        updateWorldState { current ->
+            if (current.openWindows.none { it.appId == normalizedId }) {
+                return@updateWorldState current
+            }
+            val updates = mutableMapOf<String, WindowSlotMode>()
+            val nextWindows = current.openWindows.map { win ->
+                when {
+                    win.appId == normalizedId -> {
+                        updates[win.appId] = WindowSlotMode.Fullscreen
+                        win.copy(slotMode = WindowSlotMode.Fullscreen, isFocused = true)
+                    }
+                    win.slotMode == WindowSlotMode.SplitLeft || win.slotMode == WindowSlotMode.SplitRight -> {
+                        updates[win.appId] = WindowSlotMode.Fullscreen
+                        win.copy(slotMode = WindowSlotMode.Fullscreen, isFocused = false)
+                    }
+                    else -> win.copy(isFocused = false)
+                }
+            }
+            current.copy(
+                openWindows = nextWindows,
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, updates),
+                suspendedSplitPair = null,
+            )
+        }
+    }
+
+    fun closeSplitPane(appId: String) {
+        val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
+        updateWorldState { current ->
+            val nextLock = if (current.inputFocusLock.ownerAppId == normalizedId) {
+                WindowInputFocusLock()
+            } else {
+                current.inputFocusLock
+            }
+            val filtered = current.openWindows.filterNot { it.appId == normalizedId }
+            val remainingSplit = filtered.lastOrNull {
+                it.slotMode == WindowSlotMode.SplitLeft || it.slotMode == WindowSlotMode.SplitRight
+            }
+            val updates = mutableMapOf<String, WindowSlotMode>()
+            val nextWindows = if (remainingSplit != null) {
+                filtered.map { win ->
+                    if (win.appId == remainingSplit.appId) {
+                        updates[win.appId] = WindowSlotMode.Fullscreen
+                        win.copy(slotMode = WindowSlotMode.Fullscreen, isFocused = true)
+                    } else {
+                        win.copy(isFocused = false)
+                    }
+                }
+            } else {
+                filtered
+            }
+            current.copy(
+                openWindows = nextWindows,
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, updates),
+                inputFocusLock = nextLock,
+                suspendedSplitPair = null,
+            )
+        }
+    }
+
+    fun focusWindow(appId: String) {
+        val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
+        updateWorldState { current ->
+            if (current.openWindows.none { it.appId == normalizedId }) {
+                return@updateWorldState current
+            }
+            val nextWindows = current.openWindows.map { win ->
+                if (win.appId == normalizedId) {
+                    val unminimizedMode = if (win.slotMode is WindowSlotMode.DesktopWindow && win.slotMode.isMinimized) {
+                        win.slotMode.copy(isMinimized = false)
+                    } else {
+                        win.slotMode
+                    }
+                    win.copy(slotMode = unminimizedMode, isFocused = true)
+                } else {
+                    win.copy(isFocused = false)
+                }
+            }
+            current.copy(openWindows = nextWindows)
         }
     }
 
@@ -84,15 +338,37 @@ class FakeOsViewModel(
 
         updateWorldState { current ->
             val sanitizedMode = sanitizeSlotMode(slotMode, current.openWindows)
+            val cartridgeUpdates = mutableMapOf<String, WindowSlotMode>()
             val remaining = current.openWindows
                 .filterNot { it.appId == normalizedId }
-                .map { it.copy(isFocused = false) }
+                .map { existing ->
+                    val demotedMode = when {
+                        (sanitizedMode == WindowSlotMode.SplitLeft || sanitizedMode == WindowSlotMode.SplitRight) &&
+                            existing.slotMode == sanitizedMode -> {
+                            cartridgeUpdates[existing.appId] = WindowSlotMode.Fullscreen
+                            WindowSlotMode.Fullscreen
+                        }
+                        sanitizedMode == WindowSlotMode.Fullscreen &&
+                            (existing.slotMode == WindowSlotMode.SplitLeft ||
+                                existing.slotMode == WindowSlotMode.SplitRight) -> {
+                            cartridgeUpdates[existing.appId] = WindowSlotMode.Fullscreen
+                            WindowSlotMode.Fullscreen
+                        }
+                        else -> existing.slotMode
+                    }
+                    existing.copy(slotMode = demotedMode, isFocused = false)
+                }
+            if (normalizedId in current.cartridgeSlots) {
+                cartridgeUpdates[normalizedId] = sanitizedMode
+            }
             current.copy(
                 openWindows = remaining + OsOpenWindow(
                     appId = normalizedId,
                     slotMode = sanitizedMode,
                     isFocused = true,
-                )
+                ),
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, cartridgeUpdates),
+                suspendedSplitPair = null,
             )
         }
     }
@@ -101,20 +377,38 @@ class FakeOsViewModel(
         val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
         updateWorldState { current ->
             val sanitizedMode = sanitizeSlotMode(slotMode, current.openWindows)
+            val cartridgeUpdates = mutableMapOf<String, WindowSlotMode>()
             val nextWindows = current.openWindows.map { win ->
                 if (win.appId == normalizedId) {
-                    win.copy(slotMode = sanitizedMode)
+                    cartridgeUpdates[win.appId] = sanitizedMode
+                    val focusTarget = sanitizedMode == WindowSlotMode.SplitLeft ||
+                        sanitizedMode == WindowSlotMode.SplitRight ||
+                        sanitizedMode == WindowSlotMode.Fullscreen
+                    win.copy(
+                        slotMode = sanitizedMode,
+                        isFocused = if (focusTarget) true else win.isFocused,
+                    )
+                } else if (
+                    (sanitizedMode == WindowSlotMode.SplitLeft || sanitizedMode == WindowSlotMode.SplitRight) &&
+                    win.slotMode == sanitizedMode
+                ) {
+                    cartridgeUpdates[win.appId] = WindowSlotMode.Fullscreen
+                    win.copy(slotMode = WindowSlotMode.Fullscreen, isFocused = false)
+                } else if (
+                    sanitizedMode == WindowSlotMode.SplitLeft ||
+                    sanitizedMode == WindowSlotMode.SplitRight ||
+                    sanitizedMode == WindowSlotMode.Fullscreen
+                ) {
+                    win.copy(isFocused = false)
                 } else {
                     win
                 }
             }
-            val nextCartridges = if (normalizedId in current.cartridgeSlots) {
-                val existing = current.cartridgeSlots.getValue(normalizedId)
-                current.cartridgeSlots + (normalizedId to existing.copy(slotMode = sanitizedMode))
-            } else {
-                current.cartridgeSlots
-            }
-            current.copy(openWindows = nextWindows, cartridgeSlots = nextCartridges)
+            current.copy(
+                openWindows = nextWindows,
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, cartridgeUpdates),
+                suspendedSplitPair = null,
+            )
         }
     }
 
@@ -192,9 +486,13 @@ class FakeOsViewModel(
             } else {
                 current.inputFocusLock
             }
+            val nextSuspended = current.suspendedSplitPair?.takeUnless {
+                it.leftAppId == normalizedId || it.rightAppId == normalizedId
+            }
             current.copy(
                 openWindows = current.openWindows.filterNot { it.appId == normalizedId },
                 inputFocusLock = nextLock,
+                suspendedSplitPair = nextSuspended,
             )
         }
     }
@@ -773,6 +1071,19 @@ class FakeOsViewModel(
         DevicePosture.MediumFoldFlat,
         DevicePosture.MediumTabletopHinge,
         -> WindowSlotMode.Fullscreen
+    }
+
+    private fun updateCartridgeSlotModes(
+        cartridges: Map<String, CartridgeRuntimeSlot>,
+        updates: Map<String, WindowSlotMode>,
+    ): Map<String, CartridgeRuntimeSlot> {
+        if (updates.isEmpty() || cartridges.isEmpty()) return cartridges
+        val mutable = cartridges.toMutableMap()
+        for ((appId, mode) in updates) {
+            val existing = mutable[appId] ?: continue
+            mutable[appId] = existing.copy(slotMode = mode)
+        }
+        return mutable
     }
 
     private fun sanitizeSlotMode(

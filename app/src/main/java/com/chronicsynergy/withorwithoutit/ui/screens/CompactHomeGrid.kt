@@ -430,14 +430,14 @@ internal fun slotTagForIcon(icon: HomeGridIcon): String = when (icon.id) {
 }
 
 @Composable
-private fun DraggableHomeAppSlotTile(
+internal fun DraggableHomeAppSlotTile(
     icon: HomeGridIcon,
     style: CompactOsUmbrellaStyle,
     isDragging: Boolean,
     rejectedPulse: RejectedSlotPulse?,
     ghostFlickerCount: Int,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     onTap: () -> Unit,
     onBoltedDragRejected: () -> Unit,
     onMovableDragStart: (Offset) -> Unit,
@@ -525,7 +525,11 @@ private fun DraggableHomeAppSlotTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        val baseTileModifier = if (sharedBoundsKey != null) {
+        val baseTileModifier = if (
+            sharedBoundsKey != null &&
+            sharedTransitionScope != null &&
+            animatedVisibilityScope != null
+        ) {
             Modifier
                 .size(48.dp)
                 .expressiveSharedBounds(
@@ -665,7 +669,7 @@ private fun DraggableHomeAppSlotTile(
 }
 
 @Composable
-private fun HomeFolderCellTile(
+internal fun HomeFolderCellTile(
     folder: HomeFolder,
     allIcons: Map<String, HomeGridIcon>,
     style: CompactOsUmbrellaStyle,
@@ -738,7 +742,7 @@ private fun HomeFolderCellTile(
 }
 
 @Composable
-private fun ExpandedHomeFolderModal(
+internal fun ExpandedHomeFolderModal(
     folder: HomeFolder,
     allIcons: Map<String, HomeGridIcon>,
     style: CompactOsUmbrellaStyle,

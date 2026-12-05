@@ -27,6 +27,59 @@ enum class DevicePosture {
     ExpandedDesktop,
 }
 
+@Serializable
+enum class HingeOrientation {
+    None,
+    Vertical,
+    Horizontal,
+}
+
+@Immutable
+@Serializable
+data class HingeBoundsPx(
+    val left: Int = 0,
+    val top: Int = 0,
+    val right: Int = 0,
+    val bottom: Int = 0,
+) {
+    val width: Int
+        get() = (right - left).coerceAtLeast(0)
+
+    val height: Int
+        get() = (bottom - top).coerceAtLeast(0)
+
+    val isEmpty: Boolean
+        get() = width <= 0 && height <= 0
+
+    fun inferredOrientation(): HingeOrientation = when {
+        isEmpty -> HingeOrientation.None
+        width >= height -> HingeOrientation.Horizontal
+        else -> HingeOrientation.Vertical
+    }
+
+    companion object {
+        val Empty: HingeBoundsPx = HingeBoundsPx()
+    }
+}
+
+@Immutable
+@Serializable
+data class SuspendedSplitPair(
+    val leftAppId: String,
+    val rightAppId: String,
+    val primaryAppId: String,
+)
+
+object FakeOsSplitDefaults {
+    const val MIN_SPLIT_RATIO: Float = 0.30f
+    const val MAX_SPLIT_RATIO: Float = 0.70f
+    const val DEFAULT_SPLIT_RATIO: Float = 0.50f
+    const val MEDIUM_UNFOLDED_COLUMNS: Int = 6
+    const val MEDIUM_UNFOLDED_ROWS: Int = 4
+
+    fun clampSplitRatio(ratio: Float): Float = ratio.coerceIn(MIN_SPLIT_RATIO, MAX_SPLIT_RATIO)
+}
+
 @Immutable
 @Serializable
 data class NormalizedWindowBounds(
@@ -228,6 +281,11 @@ data class TransientOsUiFlags(
 data class FakeOsWorldState(
     val posture: DevicePosture = DevicePosture.CompactPhone,
     val hingeAngleDegrees: Float = 180f,
+    val hingeBoundsPx: HingeBoundsPx = HingeBoundsPx.Empty,
+    val isHingeSeparating: Boolean = false,
+    val hingeOrientation: HingeOrientation = HingeOrientation.None,
+    val splitRatio: Float = FakeOsSplitDefaults.DEFAULT_SPLIT_RATIO,
+    val suspendedSplitPair: SuspendedSplitPair? = null,
     val openWindows: List<OsOpenWindow> = emptyList(),
     val skinMode: OsSkinMode = OsSkinMode.WhiteLightExpressive,
     val themePolarity: OsThemePolarity = OsThemePolarity.SystemDynamic,

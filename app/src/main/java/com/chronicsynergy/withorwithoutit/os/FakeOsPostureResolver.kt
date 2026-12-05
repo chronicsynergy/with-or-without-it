@@ -34,11 +34,14 @@ data class PostureObservation(
     val hingeAngleDegrees: Float,
     val widthDp: Float,
     val heightDp: Float,
+    val hingeBoundsPx: HingeBoundsPx = HingeBoundsPx.Empty,
+    val isHingeSeparating: Boolean = false,
+    val hingeOrientation: HingeOrientation = HingeOrientation.None,
 )
 
 object FakeOsPostureResolver {
-    const val TABLETOP_MIN_HINGE_DEGREES: Float = 25f
-    const val TABLETOP_MAX_HINGE_DEGREES: Float = 155f
+    const val TABLETOP_MIN_HINGE_DEGREES: Float = 75f
+    const val TABLETOP_MAX_HINGE_DEGREES: Float = 150f
     const val DEFAULT_FLAT_HINGE_DEGREES: Float = 180f
 
     fun resolve(
@@ -81,11 +84,25 @@ object FakeOsPostureResolver {
         val metrics = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(activity)
         val widthDp = metrics.widthDp
         val heightDp = metrics.heightDp
-        val halfOpened = layoutInfo?.displayFeatures
+        val foldingFeature = layoutInfo?.displayFeatures
             ?.filterIsInstance<FoldingFeature>()
-            ?.any { it.state == FoldingFeature.State.HALF_OPENED } == true
+            ?.firstOrNull()
+        val halfOpened = foldingFeature?.state == FoldingFeature.State.HALF_OPENED
         val resolvedAngle = hingeAngleDegrees
-            ?: if (halfOpened) 90f else DEFAULT_FLAT_HINGE_DEGREES
+            ?: if (halfOpened) 105f else DEFAULT_FLAT_HINGE_DEGREES
+        val resolvedBounds = foldingFeature?.bounds?.let { rect ->
+            HingeBoundsPx(
+                left = rect.left,
+                top = rect.top,
+                right = rect.right,
+                bottom = rect.bottom,
+            )
+        } ?: HingeBoundsPx.Empty
+        val resolvedOrientation = when (foldingFeature?.orientation) {
+            FoldingFeature.Orientation.VERTICAL -> HingeOrientation.Vertical
+            FoldingFeature.Orientation.HORIZONTAL -> HingeOrientation.Horizontal
+            else -> resolvedBounds.inferredOrientation()
+        }
 
         return PostureObservation(
             posture = resolve(
@@ -97,6 +114,9 @@ object FakeOsPostureResolver {
             hingeAngleDegrees = resolvedAngle.coerceIn(0f, 180f),
             widthDp = widthDp,
             heightDp = heightDp,
+            hingeBoundsPx = resolvedBounds,
+            isHingeSeparating = foldingFeature?.isSeparating == true,
+            hingeOrientation = resolvedOrientation,
         )
     }
 

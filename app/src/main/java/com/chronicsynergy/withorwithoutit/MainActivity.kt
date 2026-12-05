@@ -101,6 +101,9 @@ class MainActivity : ComponentActivity() {
                     fakeOsViewModel.updatePosture(
                         posture = obs.posture,
                         hingeAngleDegrees = obs.hingeAngleDegrees,
+                        hingeBoundsPx = obs.hingeBoundsPx,
+                        isHingeSeparating = obs.isHingeSeparating,
+                        hingeOrientation = obs.hingeOrientation,
                     )
                 }
             }

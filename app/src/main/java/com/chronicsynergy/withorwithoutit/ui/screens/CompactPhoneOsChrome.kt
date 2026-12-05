@@ -57,6 +57,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -628,10 +629,17 @@ private fun NotificationShadePanel(
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .testTag("compact_notification_shade"),
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(shape)
+                .padding(horizontal = 12.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .clip(shape)
                 .background(style.surfaceBg.copy(alpha = 0.96f))
                 .border(1.dp, style.borderColor, shape)
                 .verticalScroll(rememberScrollState())
@@ -842,12 +850,13 @@ private fun NotificationShadePanel(
                     }
                 }
             }
+            }
         }
     }
 }
 
 @Composable
-private fun QuickSettingChip(
+internal fun QuickSettingChip(
     label: String,
     selected: Boolean,
     style: CompactOsUmbrellaStyle,
