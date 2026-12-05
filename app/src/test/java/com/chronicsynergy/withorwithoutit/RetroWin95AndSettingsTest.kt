@@ -26,6 +26,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -156,12 +158,18 @@ class RetroWin95AndSettingsTest {
         return ShellHarness(shellVm, fakeOsVm, repo)
     }
 
-    private fun assertZeroHazeBlurActive() {
+    private fun assertZeroHazeBlurActive(excludeIsolatedStackMicroApp: Boolean = false) {
+        val baseMatcher = SemanticsMatcher.expectValue(HazeGlassActiveSemanticsKey, true)
+        val matcher = if (excludeIsolatedStackMicroApp) {
+            baseMatcher.and(!hasAnyAncestor(hasTestTag("stage_ready_app_03")))
+        } else {
+            baseMatcher
+        }
         val activeHazeNodes = composeRule.onAllNodes(
-            SemanticsMatcher.expectValue(HazeGlassActiveSemanticsKey, true),
+            matcher,
             useUnmergedTree = true,
         ).fetchSemanticsNodes()
-        assertEquals("RetroWin95 must disable 100% of Haze blur surfaces", 0, activeHazeNodes.size)
+        assertEquals("RetroWin95 must disable 100% of Fake OS Umbrella Haze blur surfaces", 0, activeHazeNodes.size)
     }
 
     private fun assertWin95BevelsPresent() {
@@ -230,7 +238,15 @@ class RetroWin95AndSettingsTest {
         composeRule.onNodeWithTag("desktop_floating_dock").assertIsDisplayed()
         composeRule.onNodeWithText("START").assertIsDisplayed()
         assertWin95BevelsPresent()
-        assertZeroHazeBlurActive()
+        assertZeroHazeBlurActive(excludeIsolatedStackMicroApp = true)
+
+        // INV-02: STACK (`app_03`) retains its isolated 0%-saturation greyscale Haze 2.1.0 glass
+        val stackIsolatedHazeNodes = composeRule.onAllNodes(
+            SemanticsMatcher.expectValue(HazeGlassActiveSemanticsKey, true)
+                .and(hasAnyAncestor(hasTestTag("stage_ready_app_03"))),
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes()
+        assertTrue("STACK must retain isolated greyscale Haze glass under RetroWin95", stackIsolatedHazeNodes.isNotEmpty())
 
         // INV-02: Micro-apps ignore RetroWin95 skin bleed inside their client interiors
         val app01Argb = composeRule.onNodeWithTag("desktop_window_client_app_01")

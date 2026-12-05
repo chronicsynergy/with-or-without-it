@@ -1515,6 +1515,7 @@ class FakeOsViewModel(
             folders = uiFolders,
             unlockedCards = persisted.unlockedCards,
             unopenedPackQueue = persisted.unopenedPackQueue,
+            openedPendingCards = persisted.openedPendingCards,
             sysMirrorDisclaimerAccepted = persisted.sysMirrorDisclaimerAccepted,
             cartridgeFlags = persisted.cartridgeFlags,
         )

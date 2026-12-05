@@ -446,9 +446,19 @@ fun FakePhoneShellApp(
             }
 
             FakeOsGridDefaults.ID_APP_03 -> {
-                StackStagePlaceholder(
+                StackBinderApp(
+                    unlockedCards = osWorldState.unlockedCards,
+                    unopenedPackQueue = osWorldState.unopenedPackQueue,
+                    openedPendingCards = osWorldState.openedPendingCards,
                     stackCounterText = osWorldState.stackCounterText,
-                    unopenedPackCount = osWorldState.unopenedPackQueue.size,
+                    haptics = effectiveHaptics,
+                    onOpenNextPack = { fakeOsViewModel?.openNextPack() },
+                    onSlotCardIntoBinder = { cardId ->
+                        fakeOsViewModel?.slotCardIntoBinder(cardId) ?: false
+                    },
+                    onPlayPackSound = {
+                        fakeOsViewModel?.playCartridgeSound(sampleId = 2, volume = 0.8f)
+                    },
                     enableBackHandler = false,
                     onBackToHome = onClose,
                 )
@@ -869,6 +879,14 @@ fun FakePhoneShellApp(
                             simKeyTextFieldState = sharedSimKeyTextFieldState,
                             endReaderController = endReaderController,
                             sysMirrorController = sysMirrorController,
+                            haptics = effectiveHaptics,
+                            onOpenNextPack = { fakeOsViewModel?.openNextPack() },
+                            onSlotCardIntoBinder = { cardId ->
+                                fakeOsViewModel?.slotCardIntoBinder(cardId) ?: false
+                            },
+                            onPlayPackSound = {
+                                fakeOsViewModel?.playCartridgeSound(sampleId = 2, volume = 0.8f)
+                            },
                             sharedTransitionScope = this@SharedTransitionLayout,
                             onCloseWindow = {
                                 fakeOsViewModel?.closeAppWindow(focusedFullscreenWindow.appId)
@@ -1168,9 +1186,19 @@ fun FakePhoneShellApp(
                                 }
 
                                 PhoneRoute.StageReadyApp03 -> {
-                                    StackStagePlaceholder(
+                                    StackBinderApp(
+                                        unlockedCards = osWorldState.unlockedCards,
+                                        unopenedPackQueue = osWorldState.unopenedPackQueue,
+                                        openedPendingCards = osWorldState.openedPendingCards,
                                         stackCounterText = osWorldState.stackCounterText,
-                                        unopenedPackCount = osWorldState.unopenedPackQueue.size,
+                                        haptics = effectiveHaptics,
+                                        onOpenNextPack = { fakeOsViewModel?.openNextPack() },
+                                        onSlotCardIntoBinder = { cardId ->
+                                            fakeOsViewModel?.slotCardIntoBinder(cardId) ?: false
+                                        },
+                                        onPlayPackSound = {
+                                            fakeOsViewModel?.playCartridgeSound(sampleId = 2, volume = 0.8f)
+                                        },
                                         sharedTransitionScope = this@SharedTransitionLayout,
                                         animatedVisibilityScope = this@AnimatedContent,
                                         onBackToHome = onNavigateBackToHome,
@@ -1437,6 +1465,10 @@ private fun FullscreenCartridgeWindowHost(
     simKeyTextFieldState: TextFieldState,
     endReaderController: EndReaderController,
     sysMirrorController: SysMirrorController,
+    haptics: OsHapticsController,
+    onOpenNextPack: suspend () -> String?,
+    onSlotCardIntoBinder: suspend (String) -> Boolean,
+    onPlayPackSound: () -> Unit,
     sharedTransitionScope: SharedTransitionScope,
     onCloseWindow: () -> Unit,
     onValidateSimKey: (String) -> Unit,
@@ -1483,9 +1515,15 @@ private fun FullscreenCartridgeWindowHost(
                 }
 
                 FakeOsGridDefaults.ID_APP_03 -> {
-                    StackStagePlaceholder(
+                    StackBinderApp(
+                        unlockedCards = osWorldState.unlockedCards,
+                        unopenedPackQueue = osWorldState.unopenedPackQueue,
+                        openedPendingCards = osWorldState.openedPendingCards,
                         stackCounterText = osWorldState.stackCounterText,
-                        unopenedPackCount = osWorldState.unopenedPackQueue.size,
+                        haptics = haptics,
+                        onOpenNextPack = onOpenNextPack,
+                        onSlotCardIntoBinder = onSlotCardIntoBinder,
+                        onPlayPackSound = onPlayPackSound,
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = this@AnimatedContent,
                         onBackToHome = onCloseWindow,
@@ -2880,83 +2918,6 @@ private fun ExpressiveTuningControlRow(
             valueRange = valueRange,
             modifier = Modifier.fillMaxWidth(),
         )
-    }
-}
-
-/**
- * `INV-02`: `Slot 03` (`STACK`) preserves a `0%`-saturation `#0A0A0C`–`#FFFFFF` achromatic canvas
- * prior to full `54`-card procedural binder and `3D` pack opener assembly in `ENG-M5`.
- */
-@Composable
-private fun StackStagePlaceholder(
-    stackCounterText: String,
-    unopenedPackCount: Int = 0,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
-    enableBackHandler: Boolean = true,
-    onBackToHome: () -> Unit,
-) {
-    BackHandler(enabled = enableBackHandler, onBack = onBackToHome)
-    val sharedModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-        Modifier.expressiveSharedBounds(
-            sharedTransitionScope = sharedTransitionScope,
-            animatedVisibilityScope = animatedVisibilityScope,
-            key = "slot_03_bounds",
-            clipShape = RoundedCornerShape(0.dp),
-        )
-    } else {
-        Modifier
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(sharedModifier)
-            .background(Color(0xFF0A0A0C))
-            .padding(24.dp)
-            .testTag("stage_ready_app_03"),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(
-            imageVector = StackBinderIcons.BinderGrid2x2,
-            contentDescription = "STACK",
-            tint = Color.White,
-            modifier = Modifier.size(24.dp),
-        )
-        Spacer(modifier = Modifier.height(14.dp))
-        Text(
-            text = "[ENG-M5 STAGE READY: STACK $stackCounterText]",
-            color = Color.White,
-            fontFamily = AppFontFamilies.Mono,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-        if (unopenedPackCount > 0) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "UNOPENED PACKS: $unopenedPackCount",
-                color = Color(0xFFD0D0D6),
-                fontFamily = AppFontFamilies.Mono,
-                fontSize = 11.sp,
-                modifier = Modifier.testTag("stack_unopened_pack_count"),
-            )
-        }
-        Spacer(modifier = Modifier.height(22.dp))
-        OutlinedButton(
-            onClick = onBackToHome,
-            modifier = Modifier.testTag("stage_back_button"),
-            shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(1.dp, Color(0xFF3A3A40)),
-        ) {
-            Text(
-                text = "BACK TO HOME",
-                color = Color.White,
-                fontFamily = AppFontFamilies.Mono,
-                fontSize = 12.sp,
-            )
-        }
     }
 }
 

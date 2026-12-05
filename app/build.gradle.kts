@@ -18,6 +18,7 @@
  *   `firebase-config`): Copyright (C) Google LLC, Apache License 2.0
  *   (`https://github.com/firebase/firebase-android-sdk`).
  */
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -29,6 +30,23 @@ plugins {
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
+
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.isFile) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+val configuredStorePath = keystoreProps.getProperty("storeFile")?.trim()
+val resolvedReleaseStoreFile = configuredStorePath
+    ?.takeIf { it.isNotEmpty() }
+    ?.let { project.file(it) }
+val hasValidReleaseSigning = keystorePropsFile.isFile &&
+    resolvedReleaseStoreFile != null &&
+    resolvedReleaseStoreFile.isFile &&
+    !keystoreProps.getProperty("storePassword").isNullOrBlank() &&
+    !keystoreProps.getProperty("keyAlias").isNullOrBlank() &&
+    !keystoreProps.getProperty("keyPassword").isNullOrBlank()
 
 val appName = "WithOrWithoutIt"
 
@@ -59,9 +77,21 @@ android {
         }
     }
 
+    val releaseSigningConfig = signingConfigs.create("release") {
+        if (hasValidReleaseSigning && resolvedReleaseStoreFile != null) {
+            storeFile = resolvedReleaseStoreFile
+            storePassword = keystoreProps.getProperty("storePassword")
+            keyAlias = keystoreProps.getProperty("keyAlias")
+            keyPassword = keystoreProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            if (hasValidReleaseSigning) {
+                signingConfig = releaseSigningConfig
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

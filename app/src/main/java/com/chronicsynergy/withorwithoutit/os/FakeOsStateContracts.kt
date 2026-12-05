@@ -475,6 +475,7 @@ data class FakeOsWorldState(
     val notifications: List<OsNotification> = emptyList(),
     val unlockedCards: Set<String> = emptySet(),
     val unopenedPackQueue: List<String> = emptyList(),
+    val openedPendingCards: Set<String> = emptySet(),
     val sysMirrorDisclaimerAccepted: Boolean = false,
     val hasCustomApiKeyOverride: Boolean = false,
     val transientUi: TransientOsUiFlags = TransientOsUiFlags(),

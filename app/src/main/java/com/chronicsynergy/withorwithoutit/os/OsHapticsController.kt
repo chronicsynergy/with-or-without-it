@@ -50,6 +50,7 @@ interface OsHapticsController {
     fun performLowTick(): Boolean
     fun performThud(): Boolean
     fun performBootFreezeLatch(): Boolean
+    fun performPackRipComplete(): Boolean = performBootFreezeLatch()
     fun performLatchComposition(step: Int): Boolean
     fun performScriptHaptic(pattern: String?): Boolean
 }
@@ -234,6 +235,15 @@ class DefaultOsHapticsController(
         fallbackAmplitude = 215,
     )
 
+    override fun performPackRipComplete(): Boolean = playPattern(
+        steps = listOf(
+            HapticPrimitiveStep(HapticPrimitiveType.THUD, scale = 1.0f, delayMs = 0),
+            HapticPrimitiveStep(HapticPrimitiveType.CLICK, scale = 0.94f, delayMs = 34),
+        ),
+        fallbackDurationMs = 36L,
+        fallbackAmplitude = 220,
+    )
+
     override fun performLatchComposition(step: Int): Boolean = when (step) {
         1 -> playPattern(
             steps = listOf(
@@ -306,6 +316,7 @@ object NoOpOsHapticsController : OsHapticsController {
     override fun performLowTick(): Boolean = false
     override fun performThud(): Boolean = false
     override fun performBootFreezeLatch(): Boolean = false
+    override fun performPackRipComplete(): Boolean = false
     override fun performLatchComposition(step: Int): Boolean = false
     override fun performScriptHaptic(pattern: String?): Boolean = false
 }
