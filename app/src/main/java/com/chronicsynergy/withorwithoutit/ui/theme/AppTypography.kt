@@ -1,17 +1,21 @@
 /**
- * Offline bundled font families (`INV-05`, `0` cloud font downloads) and Material 3 Expressive
- * `1.5.0` `*Emphasized` typography hierarchy across `sans.ttf`, `serif.ttf`, `mono.ttf`, and
- * `pixel.ttf` (`ENG-EXP-REBUILD`).
+ * Offline bundled font families (`INV-05`, `0` cloud font downloads; `7` offline `.ttf` binaries)
+ * and Material 3 Expressive `1.5.0` `*Emphasized` typography hierarchy (`ENG-EXP-REBUILD`,
+ * `ENG-FONT-M0`).
  *
  * Attribution:
- * - Jetpack Compose Material 3 `Typography` (`*Emphasized` scale):
+ * - Jetpack Compose Material 3 `Typography` (`*Emphasized` scale) & `LineHeightStyle`:
  *   Copyright (C) The Android Open Source Project, Apache License 2.0
  *   (`https://developer.android.com/jetpack/compose`).
  * - Bundled offline fonts (`THIRD_PARTY_NOTICES.md` Section 2):
  *   - `sans.ttf` (DejaVu Sans), `serif.ttf` (DejaVu Serif), `mono.ttf` (DejaVu Sans Mono):
  *     Bitstream Vera / Arev / DejaVu Public Domain Dedication;
  *   - `pixel.ttf` (DotGothic16): Fontworks Inc., SIL Open Font License 1.1 (`OFL-1.1`);
- *   - `handwritten.ttf` (Kristi): Birgit Pulk, SIL Open Font License 1.1 (`OFL-1.1`).
+ *   - `handwritten.ttf` (Kristi): Birgit Pulk, SIL Open Font License 1.1 (`OFL-1.1`);
+ *   - `sinscript.ttf` (Sinscript Regular): First-party CAD typeface (`U+E000`–`U+E07F` PUA);
+ *   - `galactic.ttf` (Monocraft `v4.2.1` Standard Galactic subset `U+EB40`–`U+EB5F`):
+ *     Copyright (c) 2022, Idrees Hassan (`https://github.com/IdreesInc/Monocraft`),
+ *     SIL Open Font License 1.1 (`OFL-1.1`).
  */
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 
@@ -22,8 +26,23 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.chronicsynergy.withorwithoutit.R
+
+val SinscriptFontFamily: FontFamily = FontFamily(Font(R.font.sinscript, FontWeight.Normal))
+
+val GalacticFontFamily: FontFamily = FontFamily(Font(R.font.galactic, FontWeight.Normal))
+
+/**
+ * Shared line-height style for mixed `mono.ttf`, `sinscript.ttf`, and `galactic.ttf` terminal
+ * spans (`Compose 1.13.0` `LineHeightStyle`), paired with `sinscript.ttf`'s `928/-236` vertical
+ * metrics matched proportionally to `DejaVu Sans Mono`.
+ */
+val MixedTerminalLineHeightStyle: LineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Proportional,
+    trim = LineHeightStyle.Trim.None,
+)
 
 object AppFontFamilies {
     val Serif: FontFamily = runCatching {
@@ -46,12 +65,18 @@ object AppFontFamilies {
         FontFamily(Font(R.font.handwritten, FontWeight.Normal))
     }.getOrDefault(FontFamily.Cursive)
 
+    val Sinscript: FontFamily = SinscriptFontFamily
+
+    val Galactic: FontFamily = GalacticFontFamily
+
     fun forScriptFontKey(fontKey: String?): FontFamily = when (fontKey?.lowercase()) {
         "serif" -> Serif
         "sans" -> Sans
         "mono" -> Mono
         "pixel" -> Pixel
         "handwritten" -> Handwritten
+        "sinscript" -> Sinscript
+        "galactic" -> Galactic
         else -> Sans
     }
 }

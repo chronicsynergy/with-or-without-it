@@ -11,13 +11,19 @@ Uses ONLY the Python 3 standard library (`json`, `re`, `pathlib`, `sys`).
 """
 
 import json
+import math
 import re
 from pathlib import Path
 import sys
 
 SCHEMA_VERSION = 1
 
-VALID_FONTS = {"serif", "sans", "mono", "pixel", "handwritten"}
+VALID_FONTS = {"serif", "sans", "mono", "pixel", "handwritten", "sinscript", "galactic"}
+SINSCRIPT_PUA_OFFSET = 0xE000
+BOOT_ASCII_MAX_COLS = 34
+BOOT_ASCII_MIN_ROWS = 6
+BOOT_ASCII_MAX_ROWS = 14
+BOOT_SINSCRIPT_WEIGHT_TOLERANCE = 0.001
 VALID_SIZES = {"whisper", "small", "normal", "large", "shout", "screen"}
 VALID_ALIGNS = {"left", "center", "right"}
 VALID_SPEEDS = {"instant", "slow", "measured", "fast", "frantic"}
@@ -167,6 +173,71 @@ def _parse_seconds_value(
         )
     duration_ms = int(round(seconds * 1000))
     return seconds, duration_ms
+
+
+def transcode_sinscript_to_pua(ascii_text: str, filename: str, line_num: int) -> str:
+    """Transcode printable ASCII text into exclusive `U+E000`–`U+E07F` PUA codepoints.
+
+    Normalizes ASCII `a`–`z` to `A`–`Z` and offsets every character (`0x20`–`0x7E`,
+    including space -> `U+E020`) by `+0xE000` so `0` plaintext ASCII characters remain
+    inside transcoded output spans.
+    """
+    if not ascii_text:
+        raise ScriptCompileError(
+            filename,
+            line_num,
+            "'{{sinscript: ...}}' requires non-empty printable ASCII text.",
+        )
+    out_chars: list[str] = []
+    for ch in ascii_text:
+        code = ord(ch)
+        if code < 0x20 or code > 0x7E:
+            raise ScriptCompileError(
+                filename,
+                line_num,
+                f"Unsupported non-ASCII character U+{code:04X} inside '{{{{sinscript: ...}}}}' — expected printable ASCII 0x20..0x7E.",
+            )
+        norm_code = ord(ch.upper())
+        out_chars.append(chr(SINSCRIPT_PUA_OFFSET + norm_code))
+    pua = "".join(out_chars)
+    if any(not (0xE000 <= ord(c) <= 0xE07F) for c in pua):
+        raise ScriptCompileError(
+            filename, line_num, "Internal SINSCRIPT PUA transcoding invariant failed."
+        )
+    return pua
+
+
+def _split_pipes_outside_tags(text: str) -> list[str]:
+    """Split `text` on `|` characters occurring outside `{{...}}` inline tags."""
+    segments: list[str] = []
+    buf: list[str] = []
+    i = 0
+    n = len(text)
+    in_tag = False
+    while i < n:
+        if not in_tag and text[i : i + 2] == "{{":
+            in_tag = True
+            buf.append("{{")
+            i += 2
+        elif in_tag and text[i : i + 2] == "}}":
+            in_tag = False
+            buf.append("}}")
+            i += 2
+        elif not in_tag and text[i] == "|":
+            segments.append("".join(buf).strip())
+            buf = []
+            i += 1
+        else:
+            buf.append(text[i])
+            i += 1
+    segments.append("".join(buf).strip())
+    return segments
+
+
+def _render_spans_text(spans: list[dict]) -> str | None:
+    if all(s["type"] in {"text", "sinscript"} for s in spans):
+        return "".join(s["text"] for s in spans)
+    return None
 
 
 def _check_no_inline_tags(text: str, filename: str, line_num: int, context: str) -> None:
@@ -413,10 +484,18 @@ def parse_single_tag(tag_body: str, filename: str, line_num: int) -> dict:
             "Unknown '{{omit: ...}}' mode — expected 'scramble N', 'redact N', 'strike | ...', 'backspace | ... -> ...', or 'system \"...\"'.",
         )
 
+    if kind == "sinscript":
+        pua_text = transcode_sinscript_to_pua(payload, filename, line_num)
+        return {
+            "type": "sinscript",
+            "text": pua_text,
+            "length": len(pua_text),
+        }
+
     raise ScriptCompileError(
         filename,
         line_num,
-        f"Unknown inline tag '{{{{{kind}: ...}}}}' — expected 'bend', 'pronoun', 'pry', 'anim', 'size', or 'omit'.",
+        f"Unknown inline tag '{{{{{kind}: ...}}}}' — expected 'bend', 'pronoun', 'pry', 'anim', 'size', 'omit', or 'sinscript'.",
     )
 
 
@@ -1056,6 +1135,238 @@ def _parse_stage_directive(
     )
 
 
+def _parse_boot_jargon_node(text: str, filename: str, line_num: int) -> dict:
+    if not text:
+        raise ScriptCompileError(
+            filename, line_num, "'@boot_jargon' requires non-empty jargon text."
+        )
+    spans = parse_inline_spans(text, filename, line_num)
+    node: dict = {"type": "boot_jargon", "spans": spans, "line": line_num}
+    rendered = _render_spans_text(spans)
+    if rendered is not None:
+        node["text"] = rendered
+    return node
+
+
+def _parse_boot_sinscript_node(arg: str, filename: str, line_num: int) -> dict:
+    if "|" not in arg:
+        raise ScriptCompileError(
+            filename,
+            line_num,
+            "'@boot_sinscript' requires '<weight> | <ASCII phrase>' (for example '@boot_sinscript 0.22 | WELCOME TO SCAARD').",
+        )
+    raw_weight, raw_phrase = arg.split("|", 1)
+    weight_str = raw_weight.strip()
+    phrase = raw_phrase.strip()
+    try:
+        weight = float(weight_str)
+    except ValueError as exc:
+        raise ScriptCompileError(
+            filename,
+            line_num,
+            f"Invalid '@boot_sinscript' weight '{weight_str}' — expected a float in (0.0, 1.0].",
+        ) from exc
+    if not math.isfinite(weight) or weight <= 0.0 or weight > 1.0:
+        raise ScriptCompileError(
+            filename,
+            line_num,
+            f"'@boot_sinscript' weight {weight} is out of bounds — expected 0.0 < weight <= 1.0.",
+        )
+    if phrase.startswith("{{") and phrase.endswith("}}"):
+        inner = phrase[2:-2].strip()
+        if ":" in inner:
+            kind, payload = inner.split(":", 1)
+            if kind.strip() == "sinscript":
+                phrase = payload.strip()
+    pua_text = transcode_sinscript_to_pua(phrase, filename, line_num)
+    return {
+        "type": "boot_sinscript",
+        "weight": weight,
+        "text": pua_text,
+        "length": len(pua_text),
+        "line": line_num,
+    }
+
+
+def _parse_boot_callout_node(arg: str, filename: str, line_num: int) -> dict:
+    if not arg:
+        raise ScriptCompileError(
+            filename, line_num, "'@boot_callout' requires non-empty callout text."
+        )
+    spans = parse_inline_spans(arg, filename, line_num)
+    node: dict = {"type": "boot_callout", "spans": spans, "line": line_num}
+    rendered = _render_spans_text(spans)
+    if rendered is not None:
+        node["text"] = rendered
+    return node
+
+
+def _parse_terminal_cmd_fields(
+    fields: dict[str, str], filename: str, start_line: int
+) -> dict:
+    allowed_keys = {"match", "output", "haptic", "latch_step", "requires_root"}
+    for key in fields:
+        if key not in allowed_keys:
+            raise ScriptCompileError(
+                filename,
+                start_line,
+                f"Unknown '@terminal_cmd' field '{key}' — expected match, output, haptic, latch_step, or requires_root.",
+            )
+
+    raw_match = fields.get("match", "").strip()
+    if not raw_match:
+        raise ScriptCompileError(
+            filename,
+            start_line,
+            "'@terminal_cmd' requires a non-empty 'match' field.",
+        )
+    _check_no_inline_tags(raw_match, filename, start_line, "'@terminal_cmd' match")
+    matches = [m.strip() for m in raw_match.split(",") if m.strip()]
+    if not matches:
+        raise ScriptCompileError(
+            filename,
+            start_line,
+            "'@terminal_cmd' 'match' field must list at least one command token.",
+        )
+
+    raw_output = fields.get("output", "").strip()
+    if not raw_output:
+        raise ScriptCompileError(
+            filename,
+            start_line,
+            "'@terminal_cmd' requires a non-empty 'output' field.",
+        )
+    output_spans = parse_inline_spans(raw_output, filename, start_line)
+    rendered_output = _render_spans_text(output_spans)
+
+    haptic: str | None = None
+    if "haptic" in fields:
+        h_val = fields["haptic"].strip().lower()
+        if h_val not in {"", "none"}:
+            if h_val not in VALID_HAPTICS:
+                allowed = ", ".join(sorted(VALID_HAPTICS))
+                raise ScriptCompileError(
+                    filename,
+                    start_line,
+                    f"Invalid '@terminal_cmd' haptic '{fields['haptic']}' — expected 'none' or one of: {allowed}.",
+                )
+            haptic = h_val
+
+    latch_step: int | None = None
+    if "latch_step" in fields:
+        ls_val = fields["latch_step"].strip().lower()
+        if ls_val not in {"", "none"}:
+            if not POSITIVE_INT_RE.fullmatch(ls_val):
+                raise ScriptCompileError(
+                    filename,
+                    start_line,
+                    f"Invalid '@terminal_cmd' latch_step '{fields['latch_step']}' — expected a positive integer or 'none'.",
+                )
+            latch_step = int(ls_val)
+
+    requires_root = False
+    if "requires_root" in fields:
+        rr_val = fields["requires_root"].strip().lower()
+        if rr_val not in {"true", "false"}:
+            raise ScriptCompileError(
+                filename,
+                start_line,
+                f"Invalid '@terminal_cmd' requires_root '{fields['requires_root']}' — expected 'true' or 'false'.",
+            )
+        requires_root = rr_val == "true"
+
+    return {
+        "type": "terminal_cmd",
+        "match": matches,
+        "output": rendered_output if rendered_output is not None else "",
+        "output_spans": output_spans,
+        "haptic": haptic,
+        "latch_step": latch_step,
+        "requires_root": requires_root,
+        "line": start_line,
+    }
+
+
+def _parse_terminal_cmd_inline(arg: str, filename: str, line_num: int) -> dict:
+    segments = _split_pipes_outside_tags(arg)
+    fields: dict[str, str] = {}
+    positional_keys = ("match", "output")
+    pos_idx = 0
+    for seg in segments:
+        if not seg:
+            continue
+        # Distinguish key: value (where key is a known field name) from positional output containing colons
+        matched_key = None
+        if ":" in seg:
+            candidate, val = seg.split(":", 1)
+            c_lower = candidate.strip().lower()
+            if c_lower in {"match", "output", "haptic", "latch_step", "requires_root"}:
+                matched_key = c_lower
+                if matched_key in fields:
+                    raise ScriptCompileError(
+                        filename,
+                        line_num,
+                        f"Duplicate field '{matched_key}' in '@terminal_cmd'.",
+                    )
+                fields[matched_key] = val.strip()
+        if matched_key is None:
+            if pos_idx < len(positional_keys):
+                pkey = positional_keys[pos_idx]
+                if pkey in fields:
+                    raise ScriptCompileError(
+                        filename,
+                        line_num,
+                        f"Duplicate field '{pkey}' in '@terminal_cmd'.",
+                    )
+                fields[pkey] = seg
+                pos_idx += 1
+            else:
+                raise ScriptCompileError(
+                    filename,
+                    line_num,
+                    f"Unexpected segment '{seg}' in '@terminal_cmd' — expected key: value fields.",
+                )
+    return _parse_terminal_cmd_fields(fields, filename, line_num)
+
+
+def _parse_persona_template_line(
+    raw_line: str, filename: str, line_num: int
+) -> tuple[str, dict]:
+    _check_no_inline_tags(raw_line, filename, line_num, "@persona_templates")
+    item = raw_line[1:].strip() if raw_line.startswith("-") else raw_line.strip()
+    segments = [s.strip() for s in item.split("|")]
+    head = segments[0]
+    if ":" not in head:
+        raise ScriptCompileError(
+            filename,
+            line_num,
+            f"Malformed '@persona_templates' entry '{raw_line}' — expected '- <persona>: <template_id> [| triggers: cmd1, cmd2]'.",
+        )
+    persona_key, template_id = [p.strip() for p in head.split(":", 1)]
+    if not persona_key or not template_id:
+        raise ScriptCompileError(
+            filename,
+            line_num,
+            "'@persona_templates' entry requires both a non-empty persona key and template ID.",
+        )
+    triggers: list[str] = []
+    for seg in segments[1:]:
+        if not seg:
+            continue
+        if ":" in seg:
+            k, v = seg.split(":", 1)
+            if k.strip().lower() != "triggers":
+                raise ScriptCompileError(
+                    filename,
+                    line_num,
+                    f"Unknown '@persona_templates' option '{k.strip()}' — expected 'triggers'.",
+                )
+            triggers = [t.strip() for t in v.split(",") if t.strip()]
+        else:
+            triggers = [t.strip() for t in seg.split(",") if t.strip()]
+    return persona_key.lower(), {"template_id": template_id, "triggers": triggers}
+
+
 def parse_app_file(path: Path, speakers: dict[str, dict]) -> dict:
     """Parse an `APP_*.txt` script into its compiled JSON bundle dictionary."""
     lines = preprocess_file(path)
@@ -1071,7 +1382,13 @@ def parse_app_file(path: Path, speakers: dict[str, dict]) -> dict:
 
     # Active `@live_model` state
     live_model_state: dict | None = None
-    in_context_rules = False
+    live_model_section: str | None = None
+
+    # Active `APP_02_LIVE_TERMINAL` block states
+    boot_ascii_state: dict | None = None
+    boot_jargon_block_line: int | None = None
+    terminal_cmd_state: dict | None = None
+    boot_sinscript_nodes: list[dict] = []
 
     def flush_clash(trigger_line: int) -> None:
         nonlocal clash_state, current_speaker
@@ -1117,29 +1434,132 @@ def parse_app_file(path: Path, speakers: dict[str, dict]) -> dict:
         if comment_only:
             continue
         stripped = raw_cleaned.strip()
+
+        # Handle `@boot_ascii ... @end_boot_ascii` block (preserving leading spaces!)
+        if boot_ascii_state is not None:
+            if stripped == "@end_boot_ascii":
+                rows = boot_ascii_state["rows"]
+                start_line = boot_ascii_state["line"]
+                if not (BOOT_ASCII_MIN_ROWS <= len(rows) <= BOOT_ASCII_MAX_ROWS):
+                    raise ScriptCompileError(
+                        filename,
+                        start_line,
+                        f"'@boot_ascii' block must contain between {BOOT_ASCII_MIN_ROWS} and {BOOT_ASCII_MAX_ROWS} rows (found {len(rows)}).",
+                    )
+                nodes.append(
+                    {
+                        "type": "boot_ascii",
+                        "rows": rows,
+                        "row_count": len(rows),
+                        "max_columns": max(len(r) for r in rows),
+                        "line": start_line,
+                    }
+                )
+                boot_ascii_state = None
+                continue
+            if not stripped:
+                continue
+            if stripped.startswith("@"):
+                cmd = stripped.split()[0]
+                raise ScriptCompileError(
+                    filename,
+                    line_num,
+                    f"Unexpected directive '{cmd}' inside '@boot_ascii' block (missing '@end_boot_ascii').",
+                )
+            _check_no_inline_tags(raw_cleaned, filename, line_num, "@boot_ascii")
+            if len(raw_cleaned) > BOOT_ASCII_MAX_COLS:
+                raise ScriptCompileError(
+                    filename,
+                    line_num,
+                    f"'@boot_ascii' row exceeds maximum width of {BOOT_ASCII_MAX_COLS} columns ({len(raw_cleaned)} columns).",
+                )
+            boot_ascii_state["rows"].append(raw_cleaned)
+            continue
+
         if not stripped:
+            continue
+
+        # Handle `@boot_jargon ... @end_boot_jargon` block
+        if boot_jargon_block_line is not None:
+            if stripped == "@end_boot_jargon":
+                boot_jargon_block_line = None
+                continue
+            if stripped.startswith("@"):
+                cmd = stripped.split()[0]
+                raise ScriptCompileError(
+                    filename,
+                    line_num,
+                    f"Unexpected directive '{cmd}' inside '@boot_jargon' block (missing '@end_boot_jargon').",
+                )
+            nodes.append(_parse_boot_jargon_node(stripped, filename, line_num))
+            continue
+
+        # Handle `@terminal_cmd ... @end_terminal_cmd` block
+        if terminal_cmd_state is not None:
+            if stripped == "@end_terminal_cmd":
+                nodes.append(
+                    _parse_terminal_cmd_fields(
+                        terminal_cmd_state["fields"],
+                        filename,
+                        terminal_cmd_state["line"],
+                    )
+                )
+                terminal_cmd_state = None
+                continue
+            if stripped.startswith("@"):
+                cmd = stripped.split()[0]
+                raise ScriptCompileError(
+                    filename,
+                    line_num,
+                    f"Unexpected directive '{cmd}' inside '@terminal_cmd' block (missing '@end_terminal_cmd').",
+                )
+            if ":" not in stripped:
+                raise ScriptCompileError(
+                    filename,
+                    line_num,
+                    f"Malformed line '{stripped}' inside '@terminal_cmd' block — expected 'field: value'.",
+                )
+            raw_k, raw_v = stripped.split(":", 1)
+            k = raw_k.strip().lower()
+            if k in terminal_cmd_state["fields"]:
+                raise ScriptCompileError(
+                    filename, line_num, f"Duplicate field '{k}' in '@terminal_cmd' block."
+                )
+            terminal_cmd_state["fields"][k] = raw_v.strip()
             continue
 
         # Handle `@live_model ... @end_live_model` block
         if live_model_state is not None:
             if stripped == "@end_live_model":
-                if not live_model_state["context_rules"]:
+                has_any = (
+                    bool(live_model_state["context_rules"])
+                    or bool(live_model_state["persona_templates"])
+                    or bool(live_model_state["root_system_prompt_lines"])
+                )
+                if not has_any:
                     raise ScriptCompileError(
                         filename,
                         live_model_state["line"],
-                        "'@live_model' block must define at least one rule under '@context_rules:'.",
+                        "'@live_model' block must define at least one rule under '@context_rules:', '@persona_templates:', or '@root_system_prompt:'.",
                     )
-                nodes.append(
-                    {
-                        "type": "live_model",
-                        "speaker_id": live_model_state["speaker_id"],
-                        "context_rules": live_model_state["context_rules"],
-                        "await_user_input": live_model_state["await_user_input"],
-                        "line": live_model_state["line"],
-                    }
-                )
+                live_node: dict = {
+                    "type": "live_model",
+                    "speaker_id": live_model_state["speaker_id"],
+                    "context_rules": live_model_state["context_rules"],
+                    "await_user_input": live_model_state["await_user_input"],
+                    "line": live_model_state["line"],
+                }
+                if live_model_state["has_persona_templates"]:
+                    live_node["persona_templates"] = live_model_state[
+                        "persona_templates"
+                    ]
+                if live_model_state["has_root_system_prompt"]:
+                    live_node["root_system_prompt"] = "\n".join(
+                        live_model_state["root_system_prompt_lines"]
+                    )
+                nodes.append(live_node)
                 live_model_state = None
-                in_context_rules = False
+                live_model_section = None
                 continue
 
             if stripped.startswith("@context_rules"):
@@ -1151,12 +1571,48 @@ def parse_app_file(path: Path, speakers: dict[str, dict]) -> dict:
                         "Expected ':' after '@context_rules' (write '@context_rules:').",
                     )
                 inline_rule = rest[1:].strip() if rest.startswith(":") else ""
-                in_context_rules = True
+                live_model_section = "context_rules"
                 if inline_rule:
                     _check_no_inline_tags(
                         inline_rule, filename, line_num, "@context_rules"
                     )
                     live_model_state["context_rules"].append(inline_rule)
+                continue
+
+            if stripped.startswith("@persona_templates"):
+                rest = stripped[len("@persona_templates") :].strip()
+                if rest and not rest.startswith(":"):
+                    raise ScriptCompileError(
+                        filename,
+                        line_num,
+                        "Expected ':' after '@persona_templates' (write '@persona_templates:').",
+                    )
+                inline_entry = rest[1:].strip() if rest.startswith(":") else ""
+                live_model_section = "persona_templates"
+                live_model_state["has_persona_templates"] = True
+                if inline_entry:
+                    pkey, pdata = _parse_persona_template_line(
+                        inline_entry, filename, line_num
+                    )
+                    live_model_state["persona_templates"][pkey] = pdata
+                continue
+
+            if stripped.startswith("@root_system_prompt"):
+                rest = stripped[len("@root_system_prompt") :].strip()
+                if rest and not rest.startswith(":"):
+                    raise ScriptCompileError(
+                        filename,
+                        line_num,
+                        "Expected ':' after '@root_system_prompt' (write '@root_system_prompt:').",
+                    )
+                inline_prompt = rest[1:].strip() if rest.startswith(":") else ""
+                live_model_section = "root_system_prompt"
+                live_model_state["has_root_system_prompt"] = True
+                if inline_prompt:
+                    _check_no_inline_tags(
+                        inline_prompt, filename, line_num, "@root_system_prompt"
+                    )
+                    live_model_state["root_system_prompt_lines"].append(inline_prompt)
                 continue
 
             if stripped.startswith("@await_user_input"):
@@ -1171,7 +1627,7 @@ def parse_app_file(path: Path, speakers: dict[str, dict]) -> dict:
                         f"Invalid '@await_user_input' value '{rest}' — expected 'true' or 'false'.",
                     )
                 live_model_state["await_user_input"] = val_lower == "true"
-                in_context_rules = False
+                live_model_section = None
                 continue
 
             if stripped.startswith("@"):
@@ -1182,7 +1638,7 @@ def parse_app_file(path: Path, speakers: dict[str, dict]) -> dict:
                     f"Unknown or misplaced command '{cmd}' inside '@live_model' block (did you forget '@end_live_model'?).",
                 )
 
-            if in_context_rules:
+            if live_model_section == "context_rules":
                 _check_no_inline_tags(stripped, filename, line_num, "@context_rules")
                 rule_text = (
                     stripped[1:].strip() if stripped.startswith("-") else stripped
@@ -1191,19 +1647,90 @@ def parse_app_file(path: Path, speakers: dict[str, dict]) -> dict:
                     live_model_state["context_rules"].append(rule_text)
                 continue
 
+            if live_model_section == "persona_templates":
+                pkey, pdata = _parse_persona_template_line(stripped, filename, line_num)
+                if pkey in live_model_state["persona_templates"]:
+                    raise ScriptCompileError(
+                        filename,
+                        line_num,
+                        f"Duplicate persona template '{pkey}' inside '@persona_templates:'.",
+                    )
+                live_model_state["persona_templates"][pkey] = pdata
+                continue
+
+            if live_model_section == "root_system_prompt":
+                _check_no_inline_tags(
+                    stripped, filename, line_num, "@root_system_prompt"
+                )
+                prompt_line = (
+                    stripped[1:].strip() if stripped.startswith("-") else stripped
+                )
+                if prompt_line:
+                    live_model_state["root_system_prompt_lines"].append(prompt_line)
+                continue
+
             raise ScriptCompileError(
                 filename,
                 line_num,
-                f"Unexpected line '{stripped}' inside '@live_model' block — place model rules under '@context_rules:'.",
+                f"Unexpected line '{stripped}' inside '@live_model' block — place entries under '@context_rules:', '@persona_templates:', or '@root_system_prompt:'.",
             )
 
-        # Outside `@live_model`:
-        if stripped == "@end_live_model":
+        # Outside active blocks:
+        if stripped in {
+            "@end_live_model",
+            "@end_boot_ascii",
+            "@end_boot_jargon",
+            "@end_terminal_cmd",
+        }:
             raise ScriptCompileError(
                 filename,
                 line_num,
-                "Found '@end_live_model' without a matching opening '@live_model [Speaker_ID]'.",
+                f"Found '{stripped}' without a matching opening block directive.",
             )
+
+        if stripped == "@boot_ascii" or stripped.startswith("@boot_ascii "):
+            flush_clash(line_num)
+            arg = stripped[len("@boot_ascii") :].strip()
+            if arg:
+                raise ScriptCompileError(
+                    filename,
+                    line_num,
+                    "'@boot_ascii' opens a multi-line block terminated by '@end_boot_ascii' — place ASCII rows on subsequent lines.",
+                )
+            boot_ascii_state = {"rows": [], "line": line_num}
+            continue
+
+        if stripped == "@boot_jargon" or stripped.startswith("@boot_jargon "):
+            flush_clash(line_num)
+            arg = stripped[len("@boot_jargon") :].strip()
+            if arg:
+                nodes.append(_parse_boot_jargon_node(arg, filename, line_num))
+            else:
+                boot_jargon_block_line = line_num
+            continue
+
+        if stripped == "@boot_sinscript" or stripped.startswith("@boot_sinscript "):
+            flush_clash(line_num)
+            arg = stripped[len("@boot_sinscript") :].strip()
+            bs_node = _parse_boot_sinscript_node(arg, filename, line_num)
+            nodes.append(bs_node)
+            boot_sinscript_nodes.append(bs_node)
+            continue
+
+        if stripped == "@boot_callout" or stripped.startswith("@boot_callout "):
+            flush_clash(line_num)
+            arg = stripped[len("@boot_callout") :].strip()
+            nodes.append(_parse_boot_callout_node(arg, filename, line_num))
+            continue
+
+        if stripped == "@terminal_cmd" or stripped.startswith("@terminal_cmd "):
+            flush_clash(line_num)
+            arg = stripped[len("@terminal_cmd") :].strip()
+            if arg:
+                nodes.append(_parse_terminal_cmd_inline(arg, filename, line_num))
+            else:
+                terminal_cmd_state = {"fields": {}, "line": line_num}
+            continue
 
         if stripped.startswith("@live_model"):
             flush_clash(line_num)
@@ -1225,10 +1752,14 @@ def parse_app_file(path: Path, speakers: dict[str, dict]) -> dict:
             live_model_state = {
                 "speaker_id": speaker_id,
                 "context_rules": [],
+                "persona_templates": {},
+                "has_persona_templates": False,
+                "root_system_prompt_lines": [],
+                "has_root_system_prompt": False,
                 "await_user_input": True,
                 "line": line_num,
             }
-            in_context_rules = False
+            live_model_section = None
             continue
 
         if stripped == "---":
@@ -1305,12 +1836,39 @@ def parse_app_file(path: Path, speakers: dict[str, dict]) -> dict:
             utterance["layout"] = current_layout
         append_item(utterance)
 
+    if boot_ascii_state is not None:
+        raise ScriptCompileError(
+            filename,
+            boot_ascii_state["line"],
+            "Unclosed '@boot_ascii' block — missing '@end_boot_ascii' before end of file.",
+        )
+    if boot_jargon_block_line is not None:
+        raise ScriptCompileError(
+            filename,
+            boot_jargon_block_line,
+            "Unclosed '@boot_jargon' block — missing '@end_boot_jargon' before end of file.",
+        )
+    if terminal_cmd_state is not None:
+        raise ScriptCompileError(
+            filename,
+            terminal_cmd_state["line"],
+            "Unclosed '@terminal_cmd' block — missing '@end_terminal_cmd' before end of file.",
+        )
     if live_model_state is not None:
         raise ScriptCompileError(
             filename,
             live_model_state["line"],
             "Unclosed '@live_model' block — missing '@end_live_model' before end of file.",
         )
+
+    if boot_sinscript_nodes:
+        total_weight = sum(node["weight"] for node in boot_sinscript_nodes)
+        if abs(total_weight - 1.0) > BOOT_SINSCRIPT_WEIGHT_TOLERANCE:
+            raise ScriptCompileError(
+                filename,
+                boot_sinscript_nodes[0]["line"],
+                f"'@boot_sinscript' weights must sum to 1.0 ± {BOOT_SINSCRIPT_WEIGHT_TOLERANCE} (got {total_weight:.6f}).",
+            )
 
     last_line = lines[-1][0] if lines else 1
     flush_clash(last_line)

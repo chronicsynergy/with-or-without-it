@@ -22,7 +22,7 @@
 
 ## 2. Bundled Offline Font Binaries (`app/src/main/res/font/`)
 
-All `5` typeface binaries bundled inside `app/src/main/res/font/` were inspected directly via OpenType `name`-table binary extraction (`[2026-12-04]` audit; `0` runtime cloud font downloads):
+All `7` typeface binaries bundled inside `app/src/main/res/font/` were inspected directly via OpenType `name`-table binary extraction (`[2026-12-04]` audit; `0` runtime cloud font downloads):
 
 ### 2.1 `handwritten.ttf` — Kristi (`Medium`, `Version 1.003`)
 - **Repository Path & Digest:** `app/src/main/res/font/handwritten.ttf` (`47,476` bytes; `SHA-256: 6c14164cd50b52d03d88728971285fe1dbf0d6ee8af6d29274b5d5026a0fb622`)
@@ -34,7 +34,7 @@ All `5` typeface binaries bundled inside `app/src/main/res/font/` were inspected
 - **Repository Path & Digest:** `app/src/main/res/font/mono.ttf` (`343,140` bytes; `SHA-256: 54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8`)
 - **OpenType `name` Table Identity:** Family `DejaVu Sans Mono`, Subfamily `Book`, PostScript Name `DejaVuSansMono`, Manufacturer `DejaVu fonts team` (`http://dejavu.sourceforge.net`)
 - **Author & Copyright:** `Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. DejaVu changes are in public domain.`
-- **License:** Bitstream Vera Fonts License + DejaVu Public Domain Dedication (`http://dejavu.sourceforge.net/wiki/index.php/License`; verbatim notice reproduced in Section 2.6)
+- **License:** Bitstream Vera Fonts License + DejaVu Public Domain Dedication (`http://dejavu.sourceforge.net/wiki/index.php/License`; verbatim notice reproduced in Section 2.8)
 
 ### 2.3 `pixel.ttf` — DotGothic16 (`Regular`, `Version 1.101`)
 - **Repository Path & Digest:** `app/src/main/res/font/pixel.ttf` (`2,068,764` bytes; `SHA-256: e2f30737db7f377e53dd1074820b1bea993de3e9b4eead06c059194aba211043`)
@@ -46,17 +46,126 @@ All `5` typeface binaries bundled inside `app/src/main/res/font/` were inspected
 - **Repository Path & Digest:** `app/src/main/res/font/sans.ttf` (`759,720` bytes; `SHA-256: 57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e`)
 - **OpenType `name` Table Identity:** Family `DejaVu Sans`, Subfamily `Book`, PostScript Name `DejaVuSans`, Manufacturer `DejaVu fonts team` (`http://dejavu.sourceforge.net`)
 - **Author & Copyright:** `Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Copyright (c) 2006 by Tavmjong Bah. All Rights Reserved. DejaVu changes are in public domain.`
-- **License:** Bitstream Vera Fonts License + Arev Fonts License (Tavmjong Bah) + DejaVu Public Domain Dedication (`http://dejavu.sourceforge.net/wiki/index.php/License`; verbatim notices reproduced in Section 2.6)
+- **License:** Bitstream Vera Fonts License + Arev Fonts License (Tavmjong Bah) + DejaVu Public Domain Dedication (`http://dejavu.sourceforge.net/wiki/index.php/License`; verbatim notices reproduced in Section 2.8)
 
 ### 2.5 `serif.ttf` — DejaVu Serif (`Book`, `Version 2.37`)
 - **Repository Path & Digest:** `app/src/main/res/font/serif.ttf` (`380,660` bytes; `SHA-256: 8cb29f7db250ebb2551a6ce2c1e0bfd5a0eb520e9e233370db0493e82e1f36f7`)
 - **OpenType `name` Table Identity:** Family `DejaVu Serif`, Subfamily `Book`, PostScript Name `DejaVuSerif`, Manufacturer `DejaVu fonts team` (`http://dejavu.sourceforge.net`)
 - **Author & Copyright:** `Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. DejaVu changes are in public domain.`
-- **License:** Bitstream Vera Fonts License + DejaVu Public Domain Dedication (`http://dejavu.sourceforge.net/wiki/index.php/License`; verbatim notice reproduced in Section 2.6)
+- **License:** Bitstream Vera Fonts License + DejaVu Public Domain Dedication (`http://dejavu.sourceforge.net/wiki/index.php/License`; verbatim notice reproduced in Section 2.8)
 
-### 2.6 Verbatim Font License Notices Required for Redistribution (`DejaVu` / `Bitstream Vera` / `Arev` & `SIL OFL 1.1`)
+### 2.6 `sinscript.ttf` — Sinscript (`Regular`, `Version 1.000`, First-Party CAD Typeface)
+- **Repository Path & Digest:** `app/src/main/res/font/sinscript.ttf` (`10,744` bytes; `SHA-256: d9cce7425aab0fbb6588578294f5862fccc14f672fd12a25a1f4018afd1dcf6e`)
+- **OpenType `name` Table Identity:** Family `Sinscript`, Subfamily `Regular`, Full Name `Sinscript Regular`, PostScript Name `Sinscript-Regular`, Unique ID `1.000;CSYN;Sinscript-Regular`, Version `Version 1.000`
+- **Author & Copyright:** `Copyright (c) 2026 ChronicSynergy. First-party original CAD typeface.`
+- **Metrics & `cmap` Scope:** `1000` UPM, `600`-unit fixed advance width (`928/-236` vertical metrics matching `DejaVu Sans Mono`), exclusive Unicode Private Use Area `U+E000`–`U+E07F` + `U+0020` space (`0` ASCII `U+0021`–`U+007E` glyph mappings).
 
-- **SIL Open Font License 1.1 (`Kristi` & `DotGothic16`):** Licensed under the SIL Open Font License, Version 1.1 (`https://scripts.sil.org/OFL`). Neither `Kristi` (`handwritten.ttf`) nor `DotGothic16` (`pixel.ttf`) is sold by itself, and neither font binary's glyphs have been modified; resource filenames are mapped to Android `R.font.*` identifiers (`handwritten.ttf`, `pixel.ttf`) solely to satisfy Android resource-naming rules (`[a-z0-9_.]`).
+### 2.7 `galactic.ttf` — Monocraft (`Regular`, `v4.2.1` Standard Galactic Subset)
+- **Repository Path & Digest:** `app/src/main/res/font/galactic.ttf` (`3,932` bytes; `SHA-256: d69ba95eb0c3bdb141ac8bf2a4acefa3444f7e89e4357feb948c3862059e51fd`)
+- **OpenType `name` Table Identity:** Family `Monocraft`, Subfamily `Regular`, Full Name `Monocraft`, PostScript Name `Monocraft`, Unique ID `FontForge 2.0 : Monocraft : 6-12-2025`, Version `Version 4.2` (upstream release `v4.2.1`)
+- **Author, Upstream & Copyright:** `Copyright (c) 2022, Idrees Hassan (https://github.com/IdreesInc/Monocraft)`
+- **License:** SIL Open Font License, Version 1.1 (`OFL-1.1` — `https://scripts.sil.org/OFL`; verbatim notice reproduced in Section 2.8)
+- **`cmap` Scope:** Subsetted via `fontTools.subset` to preserve Standard Galactic Alphabet Private Use glyphs `U+EB40`–`U+EB59` (within `U+EB40`–`U+EB5F`) + `U+0020` space (`0` codepoint overlap with `U+E000`–`U+E07F`), retaining all `SIL OFL-1.1` OpenType `name`-table copyright and license records (`0` Reserved Font Names declared in upstream `LICENSE`).
+
+### 2.8 Verbatim Font License Notices Required for Redistribution (`SIL OFL 1.1`, `DejaVu` / `Bitstream Vera` / `Arev`)
+
+- **SIL Open Font License 1.1 (`Kristi`, `DotGothic16`, and `Monocraft`):** Licensed under the SIL Open Font License, Version 1.1 (`https://scripts.sil.org/OFL`). Resource filenames (`handwritten.ttf`, `pixel.ttf`, `galactic.ttf`) satisfy Android `R.font.*` naming rules (`[a-z0-9_.]`). Full verbatim `Monocraft` copyright and `SIL OFL-1.1` license text:
+
+```text
+Copyright (c) 2022, Idrees Hassan (https://github.com/IdreesInc/Monocraft)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the fonts or their derivatives.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL
+THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR
+CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT
+SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+```
 - **Bitstream Vera & Arev Font Copyright Notices (`DejaVu Sans`, `DejaVu Sans Mono`, `DejaVu Serif`):**
 
 ```text
@@ -196,15 +305,12 @@ For further information, contact: tavmjong @ free . fr.
 - **Gradle Build Tool (`9.6.1` Wrapper):** Copyright (C) Gradle Inc. (`https://gradle.org/`), licensed under the Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`).
 - **Python 3 Standard Library (`tools/compile_scripts.py`, `tools/gate_check.py`):** Copyright (C) Python Software Foundation (`https://www.python.org/`), Python Software Foundation License Version 2 (`0` third-party `pip` packages).
 
-### 3.5 Planned Cloud AI, Attestation & `ENG-FONT-M0` Dependencies (`ENG-M3` & `ENG-FONT-M0`)
+### 3.5 Planned Cloud AI & Attestation Dependencies (`ENG-M3`)
 - **Google Firebase Android SDK (`com.google.firebase:firebase-bom:35.2.0` — `firebase-ai`, `firebase-appcheck-playintegrity`, `firebase-firestore`):**
   - **Copyright Holder:** Copyright (C) Google LLC
   - **Upstream URLs:** `https://github.com/firebase/firebase-android-sdk`, `https://firebase.google.com/docs/ai-logic`, `https://firebase.google.com/docs/app-check`
   - **License:** Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`) for open-source `firebase-android-sdk` client modules; Google Play Services / Play Integrity provider artifacts governed by applicable Google APIs client distribution terms.
   - **Architectural Binding (`INV-04`, `ENG-M3`):** Default zero-key cloud inference for `Micro App 02` (`SYS.MIRROR`) using `Play Integrity` attestation + replay protection, server-side `template-only` prompts, per-user rate limits, spend caps, and write-only Firestore `ai_reports` (`0` hardcoded or embedded API keys in `.apk`/`.aab`/repository).
-- **`Monocraft` (`galactic.ttf` — Planned `ENG-FONT-M0`):**
-  - **Copyright Holder:** Copyright (C) Idrees Hassan (`https://github.com/IdreesInc/Monocraft`)
-  - **License:** SIL Open Font License, Version 1.1 (`OFL-1.1` — `https://scripts.sil.org/OFL`), mapped to `U+EB40`–`U+EB5F` in `ENG-FONT-M0`.
 
 ---
 
