@@ -94,14 +94,59 @@ class FakeOsViewModel(
             val effectiveSeparating = !hingeBoundsPx.isEmpty &&
                 (isHingeSeparating || posture == DevicePosture.MediumTabletopHinge)
 
-            var nextWindows = current.openWindows
+            var workingWindows = current.openWindows
             var nextCartridges = current.cartridgeSlots
             var nextSuspendedSplit = current.suspendedSplitPair
+            var nextSuspendedDesktop = current.suspendedDesktopWindows
+
+            if (posture != DevicePosture.ExpandedDesktop &&
+                workingWindows.any { it.slotMode is WindowSlotMode.DesktopWindow }
+            ) {
+                val desktopEntries = workingWindows.mapNotNull { win ->
+                    (win.slotMode as? WindowSlotMode.DesktopWindow)?.let { win.appId to it }
+                }.toMap()
+                nextSuspendedDesktop = nextSuspendedDesktop + desktopEntries
+
+                val unminimizedDesktop = workingWindows.filter { win ->
+                    val mode = win.slotMode
+                    mode is WindowSlotMode.DesktopWindow && !mode.isMinimized
+                }
+                val primaryDesktopAppId = unminimizedDesktop.lastOrNull { it.isFocused }?.appId
+                    ?: if (workingWindows.any { it.isFocused }) {
+                        unminimizedDesktop
+                            .maxByOrNull { (it.slotMode as WindowSlotMode.DesktopWindow).zIndex }
+                            ?.appId
+                    } else {
+                        null
+                    }
+
+                val desktopModeUpdates = desktopEntries.keys.associateWith { WindowSlotMode.Fullscreen }
+                val converted = workingWindows.map { win ->
+                    if (win.slotMode is WindowSlotMode.DesktopWindow) {
+                        win.copy(
+                            slotMode = WindowSlotMode.Fullscreen,
+                            isFocused = primaryDesktopAppId != null && win.appId == primaryDesktopAppId,
+                        )
+                    } else {
+                        win
+                    }
+                }
+                workingWindows = if (primaryDesktopAppId != null) {
+                    val nonPrimary = converted.filterNot { it.appId == primaryDesktopAppId }
+                    val primary = converted.filter { it.appId == primaryDesktopAppId }
+                    nonPrimary + primary
+                } else {
+                    converted
+                }
+                nextCartridges = updateCartridgeSlotModes(nextCartridges, desktopModeUpdates)
+            }
+
+            var nextWindows = workingWindows
 
             when (posture) {
                 DevicePosture.CompactPhone -> {
-                    val leftWin = current.openWindows.lastOrNull { it.slotMode == WindowSlotMode.SplitLeft }
-                    val rightWin = current.openWindows.lastOrNull { it.slotMode == WindowSlotMode.SplitRight }
+                    val leftWin = workingWindows.lastOrNull { it.slotMode == WindowSlotMode.SplitLeft }
+                    val rightWin = workingWindows.lastOrNull { it.slotMode == WindowSlotMode.SplitRight }
                     if (leftWin != null && rightWin != null) {
                         val primaryAppId = when {
                             rightWin.isFocused -> rightWin.appId
@@ -114,7 +159,7 @@ class FakeOsViewModel(
                             rightAppId = rightWin.appId,
                             primaryAppId = primaryAppId,
                         )
-                        nextWindows = current.openWindows.map { win ->
+                        nextWindows = workingWindows.map { win ->
                             if (win.slotMode == WindowSlotMode.SplitLeft ||
                                 win.slotMode == WindowSlotMode.SplitRight
                             ) {
@@ -135,7 +180,7 @@ class FakeOsViewModel(
                         )
                     } else if (leftWin != null || rightWin != null) {
                         val singleSplit = leftWin ?: rightWin!!
-                        nextWindows = current.openWindows.map { win ->
+                        nextWindows = workingWindows.map { win ->
                             if (win.appId == singleSplit.appId) {
                                 win.copy(slotMode = WindowSlotMode.Fullscreen)
                             } else {
@@ -152,14 +197,14 @@ class FakeOsViewModel(
                 DevicePosture.MediumFoldFlat,
                 DevicePosture.MediumTabletopHinge,
                 -> {
-                    val hasExistingSplit = current.openWindows.any {
+                    val hasExistingSplit = workingWindows.any {
                         it.slotMode == WindowSlotMode.SplitLeft || it.slotMode == WindowSlotMode.SplitRight
                     }
-                    val suspended = current.suspendedSplitPair
+                    val suspended = nextSuspendedSplit
                     if (!hasExistingSplit && suspended != null) {
-                        val hasLeft = current.openWindows.any { it.appId == suspended.leftAppId }
-                        val hasRight = current.openWindows.any { it.appId == suspended.rightAppId }
-                        val focusedAppId = current.openWindows.lastOrNull { it.isFocused }?.appId
+                        val hasLeft = workingWindows.any { it.appId == suspended.leftAppId }
+                        val hasRight = workingWindows.any { it.appId == suspended.rightAppId }
+                        val focusedAppId = workingWindows.lastOrNull { it.isFocused }?.appId
                         val canRestorePair = hasLeft && hasRight && (
                             focusedAppId == null ||
                                 focusedAppId == suspended.leftAppId ||
@@ -168,7 +213,7 @@ class FakeOsViewModel(
                         if (canRestorePair) {
                             val targetFocusId = focusedAppId ?: suspended.primaryAppId
                             val shouldFocus = focusedAppId != null
-                            nextWindows = current.openWindows.map { win ->
+                            nextWindows = workingWindows.map { win ->
                                 when (win.appId) {
                                     suspended.leftAppId -> win.copy(
                                         slotMode = WindowSlotMode.SplitLeft,
@@ -193,7 +238,69 @@ class FakeOsViewModel(
                     }
                 }
 
-                DevicePosture.ExpandedDesktop -> Unit
+                DevicePosture.ExpandedDesktop -> {
+                    val leftWin = workingWindows.lastOrNull { it.slotMode == WindowSlotMode.SplitLeft }
+                    val rightWin = workingWindows.lastOrNull { it.slotMode == WindowSlotMode.SplitRight }
+                    if (leftWin != null && rightWin != null) {
+                        val primaryAppId = when {
+                            rightWin.isFocused -> rightWin.appId
+                            leftWin.isFocused -> leftWin.appId
+                            else -> leftWin.appId
+                        }
+                        nextSuspendedSplit = SuspendedSplitPair(
+                            leftAppId = leftWin.appId,
+                            rightAppId = rightWin.appId,
+                            primaryAppId = primaryAppId,
+                        )
+                    }
+
+                    if (workingWindows.any { it.slotMode !is WindowSlotMode.DesktopWindow }) {
+                        val capped = if (workingWindows.size > FakeOsDesktopDefaults.MAX_CONCURRENT_DESKTOP_WINDOWS) {
+                            workingWindows.takeLast(FakeOsDesktopDefaults.MAX_CONCURRENT_DESKTOP_WINDOWS)
+                        } else {
+                            workingWindows
+                        }
+                        val orderedForZ = capped.sortedWith(
+                            compareBy<OsOpenWindow> { it.isFocused }
+                                .thenBy { (it.slotMode as? WindowSlotMode.DesktopWindow)?.zIndex ?: 0 },
+                        )
+                        val cartridgeUpdates = mutableMapOf<String, WindowSlotMode>()
+                        val restoredIds = mutableSetOf<String>()
+                        val desktopConverted = orderedForZ.mapIndexed { idx, win ->
+                            val nextZ = idx + 1
+                            val mode = when (val existingMode = win.slotMode) {
+                                is WindowSlotMode.DesktopWindow -> existingMode.copy(zIndex = nextZ)
+                                else -> {
+                                    val savedDesktop = nextSuspendedDesktop[win.appId]
+                                    restoredIds.add(win.appId)
+                                    if (savedDesktop != null) {
+                                        savedDesktop.copy(
+                                            zIndex = nextZ,
+                                            isMinimized = if (win.isFocused) false else savedDesktop.isMinimized,
+                                        )
+                                    } else {
+                                        WindowSlotMode.DesktopWindow(
+                                            bounds = FakeOsDesktopDefaults.cascadedDefaultBounds(idx),
+                                            zIndex = nextZ,
+                                            isMinimized = false,
+                                        )
+                                    }
+                                }
+                            }
+                            cartridgeUpdates[win.appId] = mode
+                            win.copy(slotMode = mode)
+                        }
+                        val topFocusedAppId = desktopConverted
+                            .filterNot { (it.slotMode as WindowSlotMode.DesktopWindow).isMinimized }
+                            .lastOrNull { it.isFocused }
+                            ?.appId
+                        nextWindows = desktopConverted.map { win ->
+                            win.copy(isFocused = topFocusedAppId != null && win.appId == topFocusedAppId)
+                        }
+                        nextCartridges = updateCartridgeSlotModes(nextCartridges, cartridgeUpdates)
+                        nextSuspendedDesktop = nextSuspendedDesktop - restoredIds
+                    }
+                }
             }
 
             current.copy(
@@ -205,6 +312,7 @@ class FakeOsViewModel(
                 openWindows = nextWindows,
                 cartridgeSlots = nextCartridges,
                 suspendedSplitPair = nextSuspendedSplit,
+                suspendedDesktopWindows = nextSuspendedDesktop,
             )
         }
     }
@@ -310,54 +418,123 @@ class FakeOsViewModel(
     fun focusWindow(appId: String) {
         val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
         updateWorldState { current ->
-            if (current.openWindows.none { it.appId == normalizedId }) {
-                return@updateWorldState current
-            }
+            val targetWin = current.openWindows.firstOrNull { it.appId == normalizedId }
+                ?: return@updateWorldState current
+            val maxZ = current.openWindows
+                .mapNotNull { (it.slotMode as? WindowSlotMode.DesktopWindow)?.zIndex }
+                .maxOrNull() ?: 0
+            val cartridgeUpdates = mutableMapOf<String, WindowSlotMode>()
+
             val nextWindows = current.openWindows.map { win ->
                 if (win.appId == normalizedId) {
-                    val unminimizedMode = if (win.slotMode is WindowSlotMode.DesktopWindow && win.slotMode.isMinimized) {
-                        win.slotMode.copy(isMinimized = false)
+                    val updatedMode = if (win.slotMode is WindowSlotMode.DesktopWindow) {
+                        val hasHigherOrEqualPeer = current.openWindows.any { other ->
+                            other.appId != normalizedId &&
+                                ((other.slotMode as? WindowSlotMode.DesktopWindow)?.zIndex ?: 0) >= win.slotMode.zIndex
+                        }
+                        val nextZ = if (win.slotMode.zIndex <= 0 || win.slotMode.isMinimized || hasHigherOrEqualPeer) {
+                            maxZ + 1
+                        } else {
+                            win.slotMode.zIndex
+                        }
+                        val promoted = win.slotMode.copy(
+                            zIndex = nextZ,
+                            isMinimized = false,
+                        )
+                        cartridgeUpdates[normalizedId] = promoted
+                        promoted
                     } else {
                         win.slotMode
                     }
-                    win.copy(slotMode = unminimizedMode, isFocused = true)
+                    win.copy(slotMode = updatedMode, isFocused = true)
                 } else {
                     win.copy(isFocused = false)
                 }
             }
-            current.copy(openWindows = nextWindows)
+            current.copy(
+                openWindows = nextWindows,
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, cartridgeUpdates),
+            )
+        }
+    }
+
+    fun openAppWindow(appId: String) {
+        val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
+        if (normalizedId in FakeOsGridDefaults.BOLTED_SLOT_IDS) return
+        val snapshot = _worldState.value
+        if (snapshot.posture == DevicePosture.ExpandedDesktop) {
+            val existingDesktop = snapshot.openWindows.firstOrNull {
+                it.appId == normalizedId && it.slotMode is WindowSlotMode.DesktopWindow
+            }
+            if (existingDesktop != null) {
+                focusWindow(normalizedId)
+                return
+            }
+            val currentDesktopCount = snapshot.openWindows.count { it.slotMode is WindowSlotMode.DesktopWindow }
+            openAppWindow(
+                appId = normalizedId,
+                slotMode = WindowSlotMode.DesktopWindow(
+                    bounds = FakeOsDesktopDefaults.cascadedDefaultBounds(currentDesktopCount),
+                ),
+            )
+        } else {
+            openAppWindow(
+                appId = normalizedId,
+                slotMode = defaultSlotModeForPosture(snapshot.posture),
+            )
         }
     }
 
     fun openAppWindow(
         appId: String,
-        slotMode: WindowSlotMode = defaultSlotModeForPosture(_worldState.value.posture),
+        slotMode: WindowSlotMode,
     ) {
         val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
         if (normalizedId in FakeOsGridDefaults.BOLTED_SLOT_IDS) return
 
         updateWorldState { current ->
-            val sanitizedMode = sanitizeSlotMode(slotMode, current.openWindows)
-            val cartridgeUpdates = mutableMapOf<String, WindowSlotMode>()
-            val remaining = current.openWindows
-                .filterNot { it.appId == normalizedId }
-                .map { existing ->
-                    val demotedMode = when {
-                        (sanitizedMode == WindowSlotMode.SplitLeft || sanitizedMode == WindowSlotMode.SplitRight) &&
-                            existing.slotMode == sanitizedMode -> {
-                            cartridgeUpdates[existing.appId] = WindowSlotMode.Fullscreen
-                            WindowSlotMode.Fullscreen
+            var filteredExisting = current.openWindows.filterNot { it.appId == normalizedId }
+            var nextLock = current.inputFocusLock
+
+            if (slotMode is WindowSlotMode.DesktopWindow) {
+                val desktopPeers = filteredExisting.filter { it.slotMode is WindowSlotMode.DesktopWindow }
+                if (desktopPeers.size >= FakeOsDesktopDefaults.MAX_CONCURRENT_DESKTOP_WINDOWS) {
+                    val evictCandidate = desktopPeers.minWithOrNull(
+                        compareBy<OsOpenWindow> { !((it.slotMode as WindowSlotMode.DesktopWindow).isMinimized) }
+                            .thenBy { (it.slotMode as WindowSlotMode.DesktopWindow).zIndex },
+                    )
+                    if (evictCandidate != null) {
+                        filteredExisting = filteredExisting.filterNot { it.appId == evictCandidate.appId }
+                        if (nextLock.ownerAppId == evictCandidate.appId) {
+                            nextLock = WindowInputFocusLock()
                         }
-                        sanitizedMode == WindowSlotMode.Fullscreen &&
-                            (existing.slotMode == WindowSlotMode.SplitLeft ||
-                                existing.slotMode == WindowSlotMode.SplitRight) -> {
-                            cartridgeUpdates[existing.appId] = WindowSlotMode.Fullscreen
-                            WindowSlotMode.Fullscreen
-                        }
-                        else -> existing.slotMode
                     }
-                    existing.copy(slotMode = demotedMode, isFocused = false)
                 }
+            }
+
+            val sanitizedMode = sanitizeSlotMode(slotMode, filteredExisting)
+            val isMinimizedLaunch = (sanitizedMode as? WindowSlotMode.DesktopWindow)?.isMinimized == true
+            val cartridgeUpdates = mutableMapOf<String, WindowSlotMode>()
+            val remaining = filteredExisting.map { existing ->
+                val demotedMode = when {
+                    (sanitizedMode == WindowSlotMode.SplitLeft || sanitizedMode == WindowSlotMode.SplitRight) &&
+                        existing.slotMode == sanitizedMode -> {
+                        cartridgeUpdates[existing.appId] = WindowSlotMode.Fullscreen
+                        WindowSlotMode.Fullscreen
+                    }
+                    sanitizedMode == WindowSlotMode.Fullscreen &&
+                        (existing.slotMode == WindowSlotMode.SplitLeft ||
+                            existing.slotMode == WindowSlotMode.SplitRight) -> {
+                        cartridgeUpdates[existing.appId] = WindowSlotMode.Fullscreen
+                        WindowSlotMode.Fullscreen
+                    }
+                    else -> existing.slotMode
+                }
+                existing.copy(
+                    slotMode = demotedMode,
+                    isFocused = if (isMinimizedLaunch) existing.isFocused else false,
+                )
+            }
             if (normalizedId in current.cartridgeSlots) {
                 cartridgeUpdates[normalizedId] = sanitizedMode
             }
@@ -365,9 +542,10 @@ class FakeOsViewModel(
                 openWindows = remaining + OsOpenWindow(
                     appId = normalizedId,
                     slotMode = sanitizedMode,
-                    isFocused = true,
+                    isFocused = !isMinimizedLaunch,
                 ),
                 cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, cartridgeUpdates),
+                inputFocusLock = nextLock,
                 suspendedSplitPair = null,
             )
         }
@@ -414,18 +592,271 @@ class FakeOsViewModel(
 
     fun minimizeDesktopWindow(appId: String, isMinimized: Boolean = true) {
         val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
+        if (!isMinimized) {
+            focusWindow(normalizedId)
+            return
+        }
         updateWorldState { current ->
-            val nextWindows = current.openWindows.map { win ->
+            val nextLock = if (current.inputFocusLock.ownerAppId == normalizedId) {
+                WindowInputFocusLock()
+            } else {
+                current.inputFocusLock
+            }
+            val cartridgeUpdates = mutableMapOf<String, WindowSlotMode>()
+            val updated = current.openWindows.map { win ->
                 if (win.appId == normalizedId && win.slotMode is WindowSlotMode.DesktopWindow) {
+                    val minMode = win.slotMode.copy(isMinimized = true)
+                    cartridgeUpdates[normalizedId] = minMode
                     win.copy(
-                        slotMode = win.slotMode.copy(isMinimized = isMinimized),
-                        isFocused = if (isMinimized) false else win.isFocused,
+                        slotMode = minMode,
+                        isFocused = false,
                     )
                 } else {
                     win
                 }
             }
-            current.copy(openWindows = nextWindows)
+            val fallbackFocusId = if (updated.none { it.isFocused }) {
+                updated
+                    .filter { val m = it.slotMode; m is WindowSlotMode.DesktopWindow && !m.isMinimized }
+                    .maxByOrNull { (it.slotMode as WindowSlotMode.DesktopWindow).zIndex }
+                    ?.appId
+            } else {
+                null
+            }
+            val finalWindows = if (fallbackFocusId != null) {
+                updated.map { win -> win.copy(isFocused = win.appId == fallbackFocusId) }
+            } else {
+                updated
+            }
+            current.copy(
+                openWindows = finalWindows,
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, cartridgeUpdates),
+                inputFocusLock = nextLock,
+            )
+        }
+    }
+
+    fun minimizeAllDesktopWindows() {
+        updateWorldState { current ->
+            val cartridgeUpdates = mutableMapOf<String, WindowSlotMode>()
+            val nextWindows = current.openWindows.map { win ->
+                if (win.slotMode is WindowSlotMode.DesktopWindow && !win.slotMode.isMinimized) {
+                    val minMode = win.slotMode.copy(isMinimized = true)
+                    cartridgeUpdates[win.appId] = minMode
+                    win.copy(slotMode = minMode, isFocused = false)
+                } else if (win.slotMode is WindowSlotMode.DesktopWindow) {
+                    win.copy(isFocused = false)
+                } else {
+                    win
+                }
+            }
+            current.copy(
+                openWindows = nextWindows,
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, cartridgeUpdates),
+                inputFocusLock = WindowInputFocusLock(),
+            )
+        }
+    }
+
+    fun toggleMaximizeDesktopWindow(appId: String) {
+        val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
+        updateWorldState { current ->
+            val target = current.openWindows.firstOrNull {
+                it.appId == normalizedId && it.slotMode is WindowSlotMode.DesktopWindow
+            } ?: return@updateWorldState current
+            val currentDesktop = target.slotMode as WindowSlotMode.DesktopWindow
+            val maxZ = current.openWindows
+                .mapNotNull { (it.slotMode as? WindowSlotMode.DesktopWindow)?.zIndex }
+                .maxOrNull() ?: 0
+            val hasHigherOrEqualPeer = current.openWindows.any { other ->
+                other.appId != normalizedId &&
+                    ((other.slotMode as? WindowSlotMode.DesktopWindow)?.zIndex ?: 0) >= currentDesktop.zIndex
+            }
+            val nextZ = if (currentDesktop.zIndex <= 0 || hasHigherOrEqualPeer) maxZ + 1 else currentDesktop.zIndex
+
+            val nextDesktopMode = if (currentDesktop.isMaximized) {
+                val restored = (currentDesktop.restoreBounds ?: FakeOsDesktopDefaults.cascadedDefaultBounds(0)).clamped()
+                currentDesktop.copy(
+                    bounds = restored,
+                    zIndex = nextZ,
+                    isMinimized = false,
+                    isMaximized = false,
+                    restoreBounds = null,
+                )
+            } else {
+                currentDesktop.copy(
+                    bounds = NormalizedWindowBounds(x = 0f, y = 0f, width = 1f, height = 1f),
+                    zIndex = nextZ,
+                    isMinimized = false,
+                    isMaximized = true,
+                    restoreBounds = currentDesktop.bounds,
+                )
+            }
+
+            val cartridgeUpdates = mapOf(normalizedId to nextDesktopMode)
+            val nextWindows = current.openWindows.map { win ->
+                if (win.appId == normalizedId) {
+                    win.copy(slotMode = nextDesktopMode, isFocused = true)
+                } else {
+                    win.copy(isFocused = false)
+                }
+            }
+            current.copy(
+                openWindows = nextWindows,
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, cartridgeUpdates),
+            )
+        }
+    }
+
+    fun moveDesktopWindow(
+        appId: String,
+        targetX: Float,
+        targetY: Float,
+        usableWidthDp: Float = FakeOsDesktopDefaults.DEFAULT_USABLE_DESKTOP_WIDTH_DP,
+        usableHeightDp: Float = FakeOsDesktopDefaults.DEFAULT_USABLE_DESKTOP_HEIGHT_DP,
+    ) {
+        val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
+        updateWorldState { current ->
+            val target = current.openWindows.firstOrNull {
+                it.appId == normalizedId && it.slotMode is WindowSlotMode.DesktopWindow
+            } ?: return@updateWorldState current
+            val currentDesktop = target.slotMode as WindowSlotMode.DesktopWindow
+            val baseBounds = if (currentDesktop.isMaximized) {
+                currentDesktop.restoreBounds ?: FakeOsDesktopDefaults.cascadedDefaultBounds(0, usableWidthDp, usableHeightDp)
+            } else {
+                currentDesktop.bounds
+            }
+            val movedBounds = FakeOsDesktopDefaults.computeClampedDesktopMove(
+                currentBounds = baseBounds,
+                targetX = targetX,
+                targetY = targetY,
+                usableWidthDp = usableWidthDp,
+                usableHeightDp = usableHeightDp,
+            )
+            val maxZ = current.openWindows
+                .mapNotNull { (it.slotMode as? WindowSlotMode.DesktopWindow)?.zIndex }
+                .maxOrNull() ?: 0
+            val hasHigherOrEqualPeer = current.openWindows.any { other ->
+                other.appId != normalizedId &&
+                    ((other.slotMode as? WindowSlotMode.DesktopWindow)?.zIndex ?: 0) >= currentDesktop.zIndex
+            }
+            val nextZ = if (currentDesktop.zIndex <= 0 || hasHigherOrEqualPeer) maxZ + 1 else currentDesktop.zIndex
+            val nextDesktop = currentDesktop.copy(
+                bounds = movedBounds,
+                zIndex = nextZ,
+                isMinimized = false,
+                isMaximized = false,
+                restoreBounds = null,
+            )
+            val cartridgeUpdates = mapOf(normalizedId to nextDesktop)
+            val nextWindows = current.openWindows.map { win ->
+                if (win.appId == normalizedId) {
+                    win.copy(slotMode = nextDesktop, isFocused = true)
+                } else {
+                    win.copy(isFocused = false)
+                }
+            }
+            current.copy(
+                openWindows = nextWindows,
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, cartridgeUpdates),
+            )
+        }
+    }
+
+    fun resizeDesktopWindow(
+        appId: String,
+        startBounds: NormalizedWindowBounds,
+        edge: DesktopResizeEdge,
+        deltaNormalizedX: Float,
+        deltaNormalizedY: Float,
+        usableWidthDp: Float = FakeOsDesktopDefaults.DEFAULT_USABLE_DESKTOP_WIDTH_DP,
+        usableHeightDp: Float = FakeOsDesktopDefaults.DEFAULT_USABLE_DESKTOP_HEIGHT_DP,
+    ) {
+        val resized = FakeOsDesktopDefaults.computeClampedDesktopResize(
+            startBounds = startBounds,
+            edge = edge,
+            deltaNormalizedX = deltaNormalizedX,
+            deltaNormalizedY = deltaNormalizedY,
+            usableWidthDp = usableWidthDp,
+            usableHeightDp = usableHeightDp,
+        )
+        updateDesktopWindowBounds(
+            appId = appId,
+            bounds = resized,
+            usableWidthDp = usableWidthDp,
+            usableHeightDp = usableHeightDp,
+        )
+    }
+
+    fun updateDesktopWindowBounds(
+        appId: String,
+        bounds: NormalizedWindowBounds,
+        usableWidthDp: Float = FakeOsDesktopDefaults.DEFAULT_USABLE_DESKTOP_WIDTH_DP,
+        usableHeightDp: Float = FakeOsDesktopDefaults.DEFAULT_USABLE_DESKTOP_HEIGHT_DP,
+    ) {
+        val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
+        updateWorldState { current ->
+            val target = current.openWindows.firstOrNull {
+                it.appId == normalizedId && it.slotMode is WindowSlotMode.DesktopWindow
+            } ?: return@updateWorldState current
+            val currentDesktop = target.slotMode as WindowSlotMode.DesktopWindow
+            val clampedBounds = FakeOsDesktopDefaults.clampDesktopBoundsForViewport(
+                bounds = bounds,
+                usableWidthDp = usableWidthDp,
+                usableHeightDp = usableHeightDp,
+            )
+            val maxZ = current.openWindows
+                .mapNotNull { (it.slotMode as? WindowSlotMode.DesktopWindow)?.zIndex }
+                .maxOrNull() ?: 0
+            val hasHigherOrEqualPeer = current.openWindows.any { other ->
+                other.appId != normalizedId &&
+                    ((other.slotMode as? WindowSlotMode.DesktopWindow)?.zIndex ?: 0) >= currentDesktop.zIndex
+            }
+            val nextZ = if (currentDesktop.zIndex <= 0 || hasHigherOrEqualPeer) maxZ + 1 else currentDesktop.zIndex
+            val nextDesktop = currentDesktop.copy(
+                bounds = clampedBounds,
+                zIndex = nextZ,
+                isMinimized = false,
+                isMaximized = false,
+                restoreBounds = null,
+            )
+            val cartridgeUpdates = mapOf(normalizedId to nextDesktop)
+            val nextWindows = current.openWindows.map { win ->
+                if (win.appId == normalizedId) {
+                    win.copy(slotMode = nextDesktop, isFocused = true)
+                } else {
+                    win.copy(isFocused = false)
+                }
+            }
+            current.copy(
+                openWindows = nextWindows,
+                cartridgeSlots = updateCartridgeSlotModes(current.cartridgeSlots, cartridgeUpdates),
+            )
+        }
+    }
+
+    fun onDesktopDockAppClicked(appId: String) {
+        val normalizedId = FakeOsGridDefaults.normalizeIconId(appId)
+        if (normalizedId in FakeOsGridDefaults.BOLTED_SLOT_IDS) return
+        setShadeExpanded(false)
+        setAppDrawerOpen(false)
+
+        val snapshot = _worldState.value
+        val existing = snapshot.openWindows.firstOrNull { it.appId == normalizedId }
+        val desktopMode = existing?.slotMode as? WindowSlotMode.DesktopWindow
+        if (existing == null || desktopMode == null) {
+            openAppWindow(normalizedId)
+            return
+        }
+        val maxUnminimizedZ = snapshot.openWindows.mapNotNull { win ->
+            val mode = win.slotMode as? WindowSlotMode.DesktopWindow
+            if (mode != null && !mode.isMinimized) mode.zIndex else null
+        }.maxOrNull() ?: 0
+
+        if (desktopMode.isMinimized || !existing.isFocused || desktopMode.zIndex < maxUnminimizedZ) {
+            focusWindow(normalizedId)
+        } else {
+            minimizeDesktopWindow(normalizedId, isMinimized = true)
         }
     }
 
@@ -489,10 +920,25 @@ class FakeOsViewModel(
             val nextSuspended = current.suspendedSplitPair?.takeUnless {
                 it.leftAppId == normalizedId || it.rightAppId == normalizedId
             }
+            val filtered = current.openWindows.filterNot { it.appId == normalizedId }
+            val fallbackDesktopFocusId = if (filtered.none { it.isFocused }) {
+                filtered
+                    .filter { val m = it.slotMode; m is WindowSlotMode.DesktopWindow && !m.isMinimized }
+                    .maxByOrNull { (it.slotMode as WindowSlotMode.DesktopWindow).zIndex }
+                    ?.appId
+            } else {
+                null
+            }
+            val nextWindows = if (fallbackDesktopFocusId != null) {
+                filtered.map { win -> win.copy(isFocused = win.appId == fallbackDesktopFocusId) }
+            } else {
+                filtered
+            }
             current.copy(
-                openWindows = current.openWindows.filterNot { it.appId == normalizedId },
+                openWindows = nextWindows,
                 inputFocusLock = nextLock,
                 suspendedSplitPair = nextSuspended,
+                suspendedDesktopWindows = current.suspendedDesktopWindows - normalizedId,
             )
         }
     }
@@ -819,10 +1265,7 @@ class FakeOsViewModel(
             else -> null
         }
         if (destinationAppId != null) {
-            openAppWindow(
-                appId = destinationAppId,
-                slotMode = WindowSlotMode.Fullscreen,
-            )
+            openAppWindow(appId = destinationAppId)
         }
     }
 

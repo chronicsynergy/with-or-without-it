@@ -80,6 +80,182 @@ object FakeOsSplitDefaults {
     fun clampSplitRatio(ratio: Float): Float = ratio.coerceIn(MIN_SPLIT_RATIO, MAX_SPLIT_RATIO)
 }
 
+@Serializable
+enum class DesktopResizeEdge {
+    Left,
+    Right,
+    Top,
+    Bottom,
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight,
+}
+
+object FakeOsDesktopDefaults {
+    const val MAX_CONCURRENT_DESKTOP_WINDOWS: Int = 4
+    const val MIN_DESKTOP_WINDOW_WIDTH_DP: Float = 320f
+    const val MIN_DESKTOP_WINDOW_HEIGHT_DP: Float = 260f
+    const val DEFAULT_USABLE_DESKTOP_WIDTH_DP: Float = 1280f
+    const val DEFAULT_USABLE_DESKTOP_HEIGHT_DP: Float = 690f
+    const val DESKTOP_GRID_COLUMNS: Int = 6
+    const val DESKTOP_GRID_ROWS: Int = 4
+
+    private const val DEFAULT_CASCADE_WIDTH: Float = 0.54f
+    private const val DEFAULT_CASCADE_HEIGHT: Float = 0.66f
+    private const val DEFAULT_CASCADE_ORIGIN_X: Float = 0.05f
+    private const val DEFAULT_CASCADE_ORIGIN_Y: Float = 0.05f
+    private const val DEFAULT_CASCADE_STEP: Float = 0.06f
+
+    fun minNormalizedWidth(
+        usableWidthDp: Float,
+        minWidthDp: Float = MIN_DESKTOP_WINDOW_WIDTH_DP,
+    ): Float = (minWidthDp / usableWidthDp.coerceAtLeast(1f))
+        .coerceIn(NormalizedWindowBounds.MIN_NORMALIZED_DIMENSION, 1f)
+
+    fun minNormalizedHeight(
+        usableHeightDp: Float,
+        minHeightDp: Float = MIN_DESKTOP_WINDOW_HEIGHT_DP,
+    ): Float = (minHeightDp / usableHeightDp.coerceAtLeast(1f))
+        .coerceIn(NormalizedWindowBounds.MIN_NORMALIZED_DIMENSION, 1f)
+
+    fun cascadedDefaultBounds(
+        slotIndex: Int,
+        usableWidthDp: Float = DEFAULT_USABLE_DESKTOP_WIDTH_DP,
+        usableHeightDp: Float = DEFAULT_USABLE_DESKTOP_HEIGHT_DP,
+    ): NormalizedWindowBounds {
+        val wrappedIndex = (slotIndex.coerceAtLeast(0)) % MAX_CONCURRENT_DESKTOP_WINDOWS
+        val raw = NormalizedWindowBounds(
+            x = DEFAULT_CASCADE_ORIGIN_X + wrappedIndex * DEFAULT_CASCADE_STEP,
+            y = DEFAULT_CASCADE_ORIGIN_Y + wrappedIndex * DEFAULT_CASCADE_STEP,
+            width = DEFAULT_CASCADE_WIDTH,
+            height = DEFAULT_CASCADE_HEIGHT,
+        )
+        return clampDesktopBoundsForViewport(
+            bounds = raw,
+            usableWidthDp = usableWidthDp,
+            usableHeightDp = usableHeightDp,
+        )
+    }
+
+    fun clampDesktopBoundsForViewport(
+        bounds: NormalizedWindowBounds,
+        usableWidthDp: Float = DEFAULT_USABLE_DESKTOP_WIDTH_DP,
+        usableHeightDp: Float = DEFAULT_USABLE_DESKTOP_HEIGHT_DP,
+        minWidthDp: Float = MIN_DESKTOP_WINDOW_WIDTH_DP,
+        minHeightDp: Float = MIN_DESKTOP_WINDOW_HEIGHT_DP,
+    ): NormalizedWindowBounds {
+        val minW = minNormalizedWidth(usableWidthDp, minWidthDp)
+        val minH = minNormalizedHeight(usableHeightDp, minHeightDp)
+        val safeW = bounds.width.coerceIn(minW, 1f)
+        val safeH = bounds.height.coerceIn(minH, 1f)
+        val safeX = bounds.x.coerceIn(0f, (1f - safeW).coerceAtLeast(0f))
+        val safeY = bounds.y.coerceIn(0f, (1f - safeH).coerceAtLeast(0f))
+        return NormalizedWindowBounds(
+            x = safeX,
+            y = safeY,
+            width = safeW,
+            height = safeH,
+        )
+    }
+
+    fun computeClampedDesktopMove(
+        currentBounds: NormalizedWindowBounds,
+        targetX: Float,
+        targetY: Float,
+        usableWidthDp: Float = DEFAULT_USABLE_DESKTOP_WIDTH_DP,
+        usableHeightDp: Float = DEFAULT_USABLE_DESKTOP_HEIGHT_DP,
+    ): NormalizedWindowBounds = clampDesktopBoundsForViewport(
+        bounds = currentBounds.copy(x = targetX, y = targetY),
+        usableWidthDp = usableWidthDp,
+        usableHeightDp = usableHeightDp,
+    )
+
+    fun computeClampedDesktopResize(
+        startBounds: NormalizedWindowBounds,
+        edge: DesktopResizeEdge,
+        deltaNormalizedX: Float,
+        deltaNormalizedY: Float,
+        usableWidthDp: Float = DEFAULT_USABLE_DESKTOP_WIDTH_DP,
+        usableHeightDp: Float = DEFAULT_USABLE_DESKTOP_HEIGHT_DP,
+        minWidthDp: Float = MIN_DESKTOP_WINDOW_WIDTH_DP,
+        minHeightDp: Float = MIN_DESKTOP_WINDOW_HEIGHT_DP,
+    ): NormalizedWindowBounds {
+        val minW = minNormalizedWidth(usableWidthDp, minWidthDp)
+        val minH = minNormalizedHeight(usableHeightDp, minHeightDp)
+        val sanitizedStart = clampDesktopBoundsForViewport(
+            bounds = startBounds,
+            usableWidthDp = usableWidthDp,
+            usableHeightDp = usableHeightDp,
+            minWidthDp = minWidthDp,
+            minHeightDp = minHeightDp,
+        )
+
+        val startLeft = sanitizedStart.x
+        val startTop = sanitizedStart.y
+        val startRight = (startLeft + sanitizedStart.width).coerceAtMost(1f)
+        val startBottom = (startTop + sanitizedStart.height).coerceAtMost(1f)
+
+        val movesLeft = edge == DesktopResizeEdge.Left ||
+            edge == DesktopResizeEdge.TopLeft ||
+            edge == DesktopResizeEdge.BottomLeft
+        val movesRight = edge == DesktopResizeEdge.Right ||
+            edge == DesktopResizeEdge.TopRight ||
+            edge == DesktopResizeEdge.BottomRight
+        val movesTop = edge == DesktopResizeEdge.Top ||
+            edge == DesktopResizeEdge.TopLeft ||
+            edge == DesktopResizeEdge.TopRight
+        val movesBottom = edge == DesktopResizeEdge.Bottom ||
+            edge == DesktopResizeEdge.BottomLeft ||
+            edge == DesktopResizeEdge.BottomRight
+
+        val (nextLeft, nextWidth) = when {
+            movesLeft -> {
+                val maxLeft = (startRight - minW).coerceAtLeast(0f)
+                val clampedLeft = (startLeft + deltaNormalizedX).coerceIn(0f, maxLeft)
+                val clampedWidth = (startRight - clampedLeft).coerceIn(minW, (1f - clampedLeft).coerceAtLeast(minW))
+                clampedLeft to clampedWidth
+            }
+            movesRight -> {
+                val minRight = (startLeft + minW).coerceAtMost(1f)
+                val clampedRight = (startRight + deltaNormalizedX).coerceIn(minRight, 1f)
+                val clampedWidth = (clampedRight - startLeft).coerceIn(minW, (1f - startLeft).coerceAtLeast(minW))
+                startLeft to clampedWidth
+            }
+            else -> startLeft to sanitizedStart.width
+        }
+
+        val (nextTop, nextHeight) = when {
+            movesTop -> {
+                val maxTop = (startBottom - minH).coerceAtLeast(0f)
+                val clampedTop = (startTop + deltaNormalizedY).coerceIn(0f, maxTop)
+                val clampedHeight = (startBottom - clampedTop).coerceIn(minH, (1f - clampedTop).coerceAtLeast(minH))
+                clampedTop to clampedHeight
+            }
+            movesBottom -> {
+                val minBottom = (startTop + minH).coerceAtMost(1f)
+                val clampedBottom = (startBottom + deltaNormalizedY).coerceIn(minBottom, 1f)
+                val clampedHeight = (clampedBottom - startTop).coerceIn(minH, (1f - startTop).coerceAtLeast(minH))
+                startTop to clampedHeight
+            }
+            else -> startTop to sanitizedStart.height
+        }
+
+        return clampDesktopBoundsForViewport(
+            bounds = NormalizedWindowBounds(
+                x = nextLeft,
+                y = nextTop,
+                width = nextWidth,
+                height = nextHeight,
+            ),
+            usableWidthDp = usableWidthDp,
+            usableHeightDp = usableHeightDp,
+            minWidthDp = minWidthDp,
+            minHeightDp = minHeightDp,
+        )
+    }
+}
+
 @Immutable
 @Serializable
 data class NormalizedWindowBounds(
@@ -124,6 +300,8 @@ sealed interface WindowSlotMode {
         val bounds: NormalizedWindowBounds = NormalizedWindowBounds(),
         val zIndex: Int = 0,
         val isMinimized: Boolean = false,
+        val isMaximized: Boolean = false,
+        val restoreBounds: NormalizedWindowBounds? = null,
     ) : WindowSlotMode
 }
 
@@ -286,6 +464,7 @@ data class FakeOsWorldState(
     val hingeOrientation: HingeOrientation = HingeOrientation.None,
     val splitRatio: Float = FakeOsSplitDefaults.DEFAULT_SPLIT_RATIO,
     val suspendedSplitPair: SuspendedSplitPair? = null,
+    val suspendedDesktopWindows: Map<String, WindowSlotMode.DesktopWindow> = emptyMap(),
     val openWindows: List<OsOpenWindow> = emptyList(),
     val skinMode: OsSkinMode = OsSkinMode.WhiteLightExpressive,
     val themePolarity: OsThemePolarity = OsThemePolarity.SystemDynamic,

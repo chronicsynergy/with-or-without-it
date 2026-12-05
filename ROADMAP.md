@@ -21,10 +21,10 @@
 
 1. **`Pass 1: GOV-REDUCE` (`DONE`):** Retired dual-map/MILA/sync files; renamed `ROADMAP.md`; reformed `END_USER_TOS.md`, `MODEL_ALIGNMENT.md`, `AGENTS.md`, `ARCHITECTURE_BLUEPRINT.md` (`M3E 1.5.0`, `Compose 1.13.0`), `PROMPT_STANDARD.md`, `PRIVACY_POLICY.md`, `tools/gate_check.py`.
 2. **`Pass 2: ENG-OS-M1` (`DONE`):** Deleted `ResponsivePhoneFrame` `420dp` bezel; shipped `FakeOsWorldState` (`SavedStateHandle <= 16,384` bytes + `AtomicFile` `ArgPersistenceRepository`), `BREAKPOINTS_V2` + `FoldingFeature` + `TYPE_HINGE_ANGLE`, `5` cartridge hooks, `Slot 03` (`STACK`).
-3. **`Pass 3: ENG-OS-M2` (`DONE`):** `Compact` Phone Fake OS (`WindowInsetsControllerCompat`, `displayCutout`, `BackHandler`, `32dp` status/gesture bars + `Recents` static cards, `DeferredAnimatedContent` Shade & Drawer, draggable `Slots 01–04` + `HomeFolder` vs. bolted `18`/`21`/`22`, `TextFieldState` `"SIM & Network"` + OS Settings, `imePadding()` `DEF-06`).
-4. **`Pass 4: ENG-OS-M3` (`DONE`):** `Medium` Foldable / Tablet Fake OS (`6`-column grid + `56dp`–`64dp` `HorizontalFloatingToolbar` dock, `0.30f..0.70f` crease-aware `SplitLeft`/`SplitRight` host, `MediumTabletopHinge` `75f..150f` stage + deck, fold/unfold continuity, debug hinge readout).
-5. **`Pass 5: ENG-OS-M4` (`NEXT`):** `Expanded` Desktop / Googlebook Fake OS (`0` phone bezel, movable icons, Taskbar + Start Menu, notification stub `DEF-07`, hover states, movable/resizable `DesktopWindow` with `Minimize`/`Maximize`/`Close` + focus lock).
-6. **`Pass 6: ENG-EXP-REBUILD` (`PENDING`):** `Material 3 Expressive 1.5.0` (`MaterialExpressiveTheme`, `MotionScheme.expressive()`, `MaterialShapes`, `FloatingToolbar`/`ButtonGroup`/`WavyProgressIndicator`/`LoadingIndicator`, `TextFieldState`, `DeferredAnimatedContent`) + `Haze 2.1.0` glass + `120Hz` VSYNC + Magic-Pointer field + `SDF` 4-point star + 2D Slot `22` shader + `RetroWin95` (`BuildConfig.DEBUG`) + debug tuner (`--forbid-legacy-expressive --forbid-bezel`).
+3. **`Pass 3: ENG-OS-M2` (`DONE`):** `Compact` Phone Fake OS (`WindowInsetsControllerCompat`, `displayCutout`, `BackHandler`, `32dp` bars + `Recents` static cards, `DeferredAnimatedContent` Shade & Drawer, draggable `Slots 01–04` + `HomeFolder` vs. bolted `18`/`21`/`22`, `TextFieldState` `"SIM & Network"`, `imePadding()` `DEF-06`).
+4. **`Pass 4: ENG-OS-M3` (`DONE`):** `Medium` Foldable / Tablet Fake OS (`6`-col grid + `56dp`–`64dp` `HorizontalFloatingToolbar` dock, `0.30f..0.70f` crease-aware `SplitLeft`/`SplitRight` host, `MediumTabletopHinge` `75f..150f` stage + deck, fold/unfold continuity).
+5. **`Pass 5: ENG-OS-M4` (`DONE`):** `Expanded` Desktop / Googlebook Fake OS (`0` bezel, `36dp` status rail, `6`-col icon canvas, `62dp` `HorizontalFloatingToolbar` dock with `4dp`–`6dp` dots, click-outside Notification & Launcher popovers `DEF-07`, `PointerIcon` hover states, `1..4` freeform `DesktopWindow`s with `zIndex`/drag/resize/`Minimize`/`Maximize`/`Close`).
+6. **`Pass 6: ENG-EXP-REBUILD` (`NEXT`):** `Material 3 Expressive 1.5.0` (`MaterialExpressiveTheme`, `MotionScheme.expressive()`, `MaterialShapes`, `FloatingToolbar`/`ButtonGroup`/`WavyProgressIndicator`/`LoadingIndicator`, `TextFieldState`, `DeferredAnimatedContent`) + `Haze 2.1.0` glass + `120Hz` VSYNC + Magic-Pointer field + `SDF` 4-point star + 2D Slot `22` shader + `RetroWin95` (`BuildConfig.DEBUG`) + debug tuner (`--forbid-legacy-expressive --forbid-bezel`).
 7. **`Pass 7: ENG-FONT-M0` (`PENDING`):** Bundle `sinscript.ttf` (`U+E000`–`U+E07F` CAD font) + `Monocraft` (`SIL OFL-1.1`) `galactic.ttf` (`U+EB40`–`U+EB5F`); update `tools/compile_scripts.py` (`{{sinscript: ...}}` PUA); bind `LineHeightStyle.Mode.PerLine` on mixed `sinscript.ttf` + `mono.ttf` lines.
 8. **`Pass 8: ENG-M3` (`PENDING`):** `Micro App 02` (`SYS.MIRROR`) `#000000` stdout terminal (`mono.ttf`, flat ANSI prefixes, hard-step motion, jargon boot, `sys@m1rro8:~$ █`, `#FFFFFF` `5s` modal & `36dp`–`44dp` `[ REPORT AI ]` / `[ ? ]` bar) + Firebase BoM `35.2.0` (`firebase-ai`, `firebase-appcheck-playintegrity`, `firebase-firestore` `ai_reports`) + optional `"SIM & Network"` `AndroidKeyStore` override.
 9. **`Pass 9: ENG-M4` (`PENDING`):** `Micro App 01` nameless `#000000` kinetic reader (`Name: NONE` -> `0` headers/avatars/chrome, `@layout`, `@pause`, `@space`, `@sound`/`@haptic`, `120Hz` `scramble N`, `redact N`, `bend`, `pronoun`, `pry`) across all `3` window modes.
@@ -41,24 +41,17 @@
 
 ## 4. Open Deferred & Pending Register (`DEF-01`–`DEF-11`)
 
-- **`DEF-01` (`CRT-01`):** `01_SPEAKERS.txt` identities, styles & `6, 12, 13, 18, 21, 22` links.
-- **`DEF-02` (`CRT-01`):** Veiled recipient slots & `{{pronoun}}` choreography (`0` real names).
-- **`DEF-03` (`CRT-01`):** `{{bend}}` lexical pairs & `{{pry}}` hidden inner thoughts.
-- **`DEF-04` (`CRT-01`):** Placement rules for `scramble`, `redact`, `strike`, `backspace`, `system`.
-- **`DEF-05` (`CRT-01`):** Literary scale, movement divisions & `6, 12, 13, 18, 21, 22` placements.
-- **`DEF-06` (`RESOLVED` in `ENG-OS-M2`):** Compact Phone `IME` vs. `Back | Home | Recents` bar (`WindowInsets.safeDrawing` + `imePadding()`).
-- **`DEF-07` (`ENG-OS-M4`):** `Expanded` Desktop notification flyout layout (ships stub first).
-- **`DEF-08` (`ENG-EXP-REBUILD`):** Slot `22` 2D procedural corruption motif (`0` 1D stripes).
-- **`DEF-09` (`ENG-EXP-REBUILD`):** `"SIM & Network"` per-element accent token assignment.
-- **`DEF-10` (`ENG-EXP-REBUILD`):** Exact 4-pointed `SDF` star visibility & ignition keyframes.
-- **`DEF-11` (`ENG-EXP-REBUILD`):** Release-build `RetroWin95` unlock (`BuildConfig.DEBUG` toggle first).
+- **`DEF-01`–`DEF-05` (`CRT-01`):** `01_SPEAKERS.txt` identities/styles (`DEF-01`); veiled recipients & `{{pronoun}}` (`0` real names, `DEF-02`); `{{bend}}` & `{{pry}}` (`DEF-03`); `scramble`/`redact`/`strike`/`backspace`/`system` placement (`DEF-04`); movement divisions & `6, 12, 13, 18, 21, 22` placements (`DEF-05`).
+- **`DEF-06` (`RESOLVED` in `ENG-OS-M2`):** Compact Phone `IME` vs. gesture bar (`WindowInsets.safeDrawing` + `imePadding()`).
+- **`DEF-07` (`RESOLVED` in `ENG-OS-M4`):** `Expanded` Desktop notification flyout (click-outside Notification Center popover).
+- **`DEF-08`–`DEF-11` (`ENG-EXP-REBUILD`):** Slot `22` 2D corruption motif (`0` 1D stripes, `DEF-08`); `"SIM & Network"` accent tokens (`DEF-09`); 4-point `SDF` star ignition keyframes (`DEF-10`); release-build `RetroWin95` unlock (`BuildConfig.DEBUG` toggle first, `DEF-11`).
 
 ---
 
-## 5. Revision Log (`REV-01`–`REV-10`)
+## 5. Revision Log (`REV-01`–`REV-11`)
 
-- **`REV-01`–`REV-06` (`v0.1`–`v0.6`, `[2026-12-02]`–`[2026-12-04]`):** Dual-map governance, `M1` compiler, `M2` shell (`c35baba`), `ENG-EXP` (`f447080`), `ENG-GOV-V05` + `ENG-OS-M0` (`82be3bc`), `v0.6` (`b7a2ba5`).
-- **`REV-07` (`GOV-REDUCE`, `[2026-12-04]`, `CMDUSREXE GOVREDUCE01`):** Retired dual-map/MILA/sync; reformed `END_USER_TOS.md` & `ARCHITECTURE_BLUEPRINT.md`; added `PROMPT_STANDARD.md`, `PRIVACY_POLICY.md`, `tools/gate_check.py`.
+- **`REV-01`–`REV-07` (`v0.1`–`GOV-REDUCE`, `[2026-12-02]`–`[2026-12-04]`):** Baseline `M1`/`M2`/`ENG-EXP`/`ENG-OS-M0`/`v0.6` (`b7a2ba5`); `GOVREDUCE01` single-roadmap reform, `END_USER_TOS.md`, `ARCHITECTURE_BLUEPRINT.md`, `PROMPT_STANDARD.md`, `PRIVACY_POLICY.md`, `gate_check.py`.
 - **`REV-08` (`ENG-OS-M1`, `[2026-12-04]`, `CMDUSREXE ENGOSM102`):** Deleted `420dp` bezel; shipped `FakeOsWorldState`, `5` cartridge hooks, `Slot 03` (`STACK`), `AtomicFileArgPersistenceRepository`.
-- **`REV-09` (`ENG-OS-M2`, `[2026-12-04]`, `CMDUSREXE ENGOSM201`):** Shipped `CompactPhone` `32dp` bars, `DeferredAnimatedContent` Shade/Drawer, draggable `4`-col Home Grid + `HomeFolder`, `Fullscreen` host, `TextFieldState` Settings (`50/50` tests).
+- **`REV-09` (`ENG-OS-M2`, `[2026-12-04]`, `CMDUSREXE ENGOSM201`):** Shipped `CompactPhone` `32dp` bars, `DeferredAnimatedContent` Shade/Drawer, `4`-col Home Grid + `HomeFolder`, `Fullscreen` host, `TextFieldState` Settings (`50/50` tests).
 - **`REV-10` (`ENG-OS-M3`, `[2026-12-04]`, `CMDUSREXE ENGOSM301`):** Shipped `MediumFoldFlat` `6`-col grid + `HorizontalFloatingToolbar` dock, `SplitLeft`/`SplitRight` host (`0.30f..0.70f` divider + `>= 8dp` hinge gutter), `MediumTabletopHinge` (`75f..150f`), continuity (`60/60` tests).
+- **`REV-11` (`ENG-OS-M4`, `[2026-12-04]`, `CMDUSREXE ENGOSM401`):** Shipped `ExpandedDesktop` `36dp` status rail, `6`-col desktop canvas, `62dp` `HorizontalFloatingToolbar` dock (`4dp`–`6dp` dots), `1..4` freeform `DesktopWindow` manager (`zIndex`, drag, `>= 320dp` x `>= 260dp` resize, `Minimize`/`Maximize`/`Close`), `PointerIcon` states, popovers (`69/69` tests).
