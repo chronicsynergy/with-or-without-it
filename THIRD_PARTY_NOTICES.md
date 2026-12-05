@@ -1,11 +1,11 @@
 # THIRD_PARTY_NOTICES.md — WITH_OR_WITHOUT_IT Open-Source Software, Typography & Design Attribution
 
 - **Document Classification:** `REPOSITORY THIRD-PARTY SOFTWARE, FONT BINARY & DESIGN ATTRIBUTION LEDGER`
-- **Temporal State Tag:** `CLOSED — BOUNDED TO [2026-12-04] EMPIRICAL STATE; RE-OPENABLE UPON NEW EVIDENCE`
-- **Authorizing Command:** `CMDUSREXE GOVV06 TANDEM_V06_ROADMAP_ARCHITECTURE_ATTRIBUTION_AND_GOVERNANCE_SYNC`
+- **Temporal State Tag:** `SEALED — CONTINUOUSLY RE-OPENABLE UPON NEW UPSTREAM STANDARDS OR EMPIRICAL EVIDENCE`
+- **Authorizing Command:** `CMDUSREXE GOVREDUCE01 REPO_REDUCTION_PEER_INVERSION_M3E150_AND_GATE_LOCK`
 - **Target Repository Path:** `/THIRD_PARTY_NOTICES.md`
-- **Synchronized Governance & Roadmap Bindings:** `/READABLE_MAP.md` (`v0.6+`), `/TECHNICAL_MAP.md` (`v0.6+`), `/AGENTS.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/governance/END_USER_TOS.md` (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT`), `/docs/governance/MILA.md`, `/docs/governance/MILA_POST_TURN_1.md`
-- **Canonical Lexicon Binding (`LEX-00`–`LEX-54`):** Incorporates `LEX-00`–`LEX-54` verbatim by cross-reference to `/docs/governance/END_USER_TOS.md` (`ARTICLE II`) and `/TECHNICAL_MAP.md` (`SEC-00A`).
+- **Synchronized Governance & Roadmap Bindings:** `/ROADMAP.md`, `/AGENTS.md`, `/docs/ARCHITECTURE_BLUEPRINT.md`, `/docs/AUTHORING_STANDARD.md`, `/docs/PROMPT_STANDARD.md`, `/docs/governance/END_USER_TOS.md` (`QUOTED "TERMS OF SERVICE" NON-LEGAL COVENANT`), `/docs/governance/MODEL_ALIGNMENT.md`, `tools/gate_check.py`
+- **Canonical Lexicon Binding (`LEX-00`–`LEX-54`):** Incorporates `LEX-00`–`LEX-54` verbatim by cross-reference to `/docs/governance/END_USER_TOS.md` (`ARTICLE II`).
 - **Normative Keyword Convention (`BCP 14`):** The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `SHOULD NOT`, `RECOMMENDED`, `NOT RECOMMENDED`, `MAY`, and `OPTIONAL` in this document are to be interpreted as described in `BCP 14` (`RFC 2119`, `RFC 8174`) when, and only when, words appear in all capitals outside backticks. Backticked `ALL-CAPS` terms are governed by `LEX-00`–`LEX-54`.
 
 ---
@@ -191,15 +191,17 @@ For further information, contact: tavmjong @ free . fr.
 - **JUnit 4 (`junit:junit:4.13.2`):** Copyright (C) JUnit Contributors (`https://junit.org/junit4/`), licensed under the Eclipse Public License 1.0 (`https://www.eclipse.org/legal/epl-v10.html`).
 - **Robolectric (`org.robolectric:robolectric:4.17`):** Copyright (C) Robolectric Contributors (`https://github.com/robolectric/robolectric`), licensed under the MIT License (`https://opensource.org/licenses/MIT`).
 - **Gradle Build Tool (`9.6.1` Wrapper):** Copyright (C) Gradle Inc. (`https://gradle.org/`), licensed under the Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`).
-- **Python 3 Standard Library (`tools/compile_scripts.py`, `tools/sync_governance.py`):** Copyright (C) Python Software Foundation (`https://www.python.org/`), Python Software Foundation License Version 2 (`0` third-party `pip` packages).
+- **Python 3 Standard Library (`tools/compile_scripts.py`, `tools/gate_check.py`):** Copyright (C) Python Software Foundation (`https://www.python.org/`), Python Software Foundation License Version 2 (`0` third-party `pip` packages).
 
-### 3.5 Planned Cloud AI & Attestation Dependencies (`ENG-M3` — Pre-Gradle Coordinate Verification Gate)
-- **Google Firebase Android SDK (`Firebase AI Logic` + `Firebase App Check`) & Play Integrity Provider:**
+### 3.5 Planned Cloud AI, Attestation & `ENG-FONT-M0` Dependencies (`ENG-M3` & `ENG-FONT-M0`)
+- **Google Firebase Android SDK (`com.google.firebase:firebase-bom:35.2.0` — `firebase-ai`, `firebase-appcheck-playintegrity`, `firebase-firestore`):**
   - **Copyright Holder:** Copyright (C) Google LLC
   - **Upstream URLs:** `https://github.com/firebase/firebase-android-sdk`, `https://firebase.google.com/docs/ai-logic`, `https://firebase.google.com/docs/app-check`
   - **License:** Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`) for open-source `firebase-android-sdk` client modules; Google Play Services / Play Integrity provider artifacts governed by applicable Google APIs client distribution terms.
-  - **Planned Architectural Binding (`INV-04`, `ENG-M3`):** Default zero-key cloud inference for `Micro App 02` (`SYS.MIRROR`) using server-side `template-only` prompts, `Play Integrity` attestation + replay protection, per-user rate limits, and spend caps (`0` hardcoded or embedded API keys in `.apk`/`.aab`/repository).
-  - **Unverified Version Gate (`0` Invented Coordinates in `ENG-GOV-V06`):** Exact Maven BOM and artifact version strings (`com.google.firebase:firebase-bom`, Firebase AI Logic, and Firebase App Check Play Integrity artifacts) are `UNVERIFIED — NOT ESTABLISHED AS TRUTH` prior to `ENG-M3` Maven lookup and are intentionally omitted here (`0` guessed versions). In `ENG-M3`, `Antigravity` MUST verify exact coordinates on Google Maven (`https://maven.google.com`)—halting immediately under `/AGENTS.md` Section 2.1 if any coordinate, Gradle plugin requirement, or Firebase configuration file rule needs confirmation from `THE COMMANDING END USER`—and record exact resolved versions in `/THIRD_PARTY_NOTICES.md` and implementing `.kt` KDoc headers inside the same milestone pass.
+  - **Architectural Binding (`INV-04`, `ENG-M3`):** Default zero-key cloud inference for `Micro App 02` (`SYS.MIRROR`) using `Play Integrity` attestation + replay protection, server-side `template-only` prompts, per-user rate limits, spend caps, and write-only Firestore `ai_reports` (`0` hardcoded or embedded API keys in `.apk`/`.aab`/repository).
+- **`Monocraft` (`galactic.ttf` — Planned `ENG-FONT-M0`):**
+  - **Copyright Holder:** Copyright (C) Idrees Hassan (`https://github.com/IdreesInc/Monocraft`)
+  - **License:** SIL Open Font License, Version 1.1 (`OFL-1.1` — `https://scripts.sil.org/OFL`), mapped to `U+EB40`–`U+EB5F` in `ENG-FONT-M0`.
 
 ---
 

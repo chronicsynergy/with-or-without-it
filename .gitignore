@@ -19,10 +19,12 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 
-# Secrets, API keys & signing keystores (NEVER commit)
+# Secrets, API keys, Firebase config & signing keystores (NEVER commit)
 .env
 .env.*
 secrets.properties
+keystore.properties
+app/google-services.json
 *.jks
 *.keystore
 
