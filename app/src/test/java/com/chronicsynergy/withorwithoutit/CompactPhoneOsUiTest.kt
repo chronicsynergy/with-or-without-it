@@ -492,7 +492,8 @@ class CompactPhoneOsUiTest {
         composeRule.onNodeWithTag("app_slot_02").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("fullscreen_window_app_02").assertIsDisplayed()
-        composeRule.onNodeWithText("[M4 STAGE READY: SYS.MIRROR]").assertIsDisplayed()
+        composeRule.onNodeWithTag("sys_mirror_top_compliance_bar").assertIsDisplayed()
+        composeRule.onNodeWithTag("sys_mirror_disclaimer_modal").assertIsDisplayed()
         composeRule.onNodeWithTag("stage_back_button").performClick()
         composeRule.waitForIdle()
 

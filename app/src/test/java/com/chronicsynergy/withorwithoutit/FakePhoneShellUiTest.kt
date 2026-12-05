@@ -153,10 +153,11 @@ class FakePhoneShellUiTest {
         composeRule.onNodeWithTag("stage_back_button").performClick()
         composeRule.onNodeWithTag("home_grid_screen").assertIsDisplayed()
 
-        // 8. Slot 02 now opens [M4 STAGE READY: SYS.MIRROR] and navigates back cleanly
+        // 8. Slot 02 now opens SYS.MIRROR (ENG-M3) and navigates back cleanly
         composeRule.onNodeWithTag("app_slot_02").performClick()
         composeRule.onNodeWithTag("stage_ready_app_02").assertIsDisplayed()
-        composeRule.onNodeWithText("[M4 STAGE READY: SYS.MIRROR]").assertIsDisplayed()
+        composeRule.onNodeWithTag("sys_mirror_top_compliance_bar").assertIsDisplayed()
+        composeRule.onNodeWithTag("sys_mirror_disclaimer_modal").assertIsDisplayed()
         composeRule.onNodeWithTag("stage_back_button").performClick()
         composeRule.onNodeWithTag("home_grid_screen").assertIsDisplayed()
     }

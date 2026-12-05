@@ -638,7 +638,7 @@ class ExpressiveUiTest {
         composeRule.onNodeWithTag("stage_ready_app_02").assertIsDisplayed()
         composeRule.onNodeWithTag("shell_aurora_backdrop").assertDoesNotExist()
         composeRule.onNodeWithTag("sys_mirror_expressive_chrome").assertDoesNotExist()
-        composeRule.onNodeWithText("[M4 STAGE READY: SYS.MIRROR]").assertIsDisplayed()
+        composeRule.onNodeWithTag("sys_mirror_top_compliance_bar").assertIsDisplayed()
         composeRule.onNodeWithTag("stage_back_button").performClick()
 
         // INV-02: STACK renders isolated achromatic #0A0A0C interior with 0 aurora backdrop

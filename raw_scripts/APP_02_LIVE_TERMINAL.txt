@@ -1,16 +1,140 @@
-// SYNTHETIC LIVE TERMINAL TEST SCRIPT — 0% STORY PROSE
-// SECRET_DO_NOT_LEAK: terminal private note
+// SYS.MIRROR LIVE TERMINAL SCRIPT (ENG-M3) — 100% OF // COMMENTS STRIPPED AT COMPILE TIME
+// SECRET_DO_NOT_LEAK: terminal private author note for compiler firewall verification
 
 @clock 18:18
 @layout stream
 @sound static
 
+@boot_jargon
+[0.0001] init /dev/m1rro8 :: irq_06 vector table {{omit: scramble 8}}
+[0.0014] fb0: locking #000000 monochrome plane {{omit: scramble 6}}
+[0.0029] pua_cmap: mounting {{sinscript: SCAARD}} glyph page 0xe000
+[0.0047] bus_sync: 120hz vsync phase lock {{omit: scramble 10}}
+[0.0063] mem_map: ring_buffer=10_turns volatile_ram_only
+[0.0081] sector_06: clearance_gate=SEALED {{omit: scramble 7}}
+[0.0104] court_12: index_sealed :: court_13: index_sealed
+[0.0128] slot_18: UPDATING... :: slot_21: PENDING
+[0.0152] slot_22: parity_corrupt crc={{omit: scramble 9}}
+[0.0189] pua_seed: {{sinscript: SIXTON HAVIN CREUCIBEL DAER}}
+[0.0217] attestation: app_check=armed template_relay=sys-mirror-m1rro8
+[0.0250] purge_timer: armed 2000ms :: irq_06_latch=00/06 {{omit: scramble 5}}
+@end_boot_jargon
+
+@boot_ascii
+  ██╲            ╱██
+    ██╲        ╱██
+      ██╲    ╱██
+        ██╲╱██
+        ╱████╲
+      ╱██╱  ╲██╲
+    ╱██╱      ╲██╲
+    ╲██╲      ╱██╱
+      ╲██╲  ╱██╱
+  ██▄   ╲████╱   ▄██
+  ███▄▄██╱  ╲██▄▄███
+  ▀▀▀▀▀▀      ▀▀▀▀▀▀
+@end_boot_ascii
+
+@boot_ascii
+  \\              /|
+    \\          /|
+      \\      /|
+        \\  /|
+         \\/
+         /|\
+       /| /\ \\
+      /| /  \ \\
+      \\ \  / /|
+       \\ \/ /|
+  __   \\  /|   __
+ |  |___\\/|___|  |
+ |_______/\_______|
+@end_boot_ascii
+
+@boot_ascii
+██   ██   ██   ██████████       ██
+██   ██   ██       ██           ██
+╲██████████╱   ██████████    ██ ██
+     ██            ██     ████████
+████████████   ██████████
+▀▀▀▀▀▀▀▀▀▀▀▀   ▀▀▀▀▀▀▀▀▀▀
+@end_boot_ascii
+
+@boot_ascii
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░▒▒▒▒▒▒▒▒▒▒▒▒░░░░▒▒▒▒▒▒▒▒▒▒▒▒░░
+░▒▒▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒▓▓▓▓▓▓▓▓▓▓▒▒░
+░▒▓██▀████▀██▓▒░░▒▓██▀████▀██▓▒░
+░▒▓██  ██  ██▓▒░░▒▓██  ██  ██▓▒░
+░▒▓██▄████▄██▓▒░░▒▓██▄████▄██▓▒░
+░▒▒▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒▓▓▓▓▓▓▓▓▓▓▒▒░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+@end_boot_ascii
+
+@boot_ascii
+╲╲  ╲╲      ╱████╲      ╱╱  ╱╱
+ ╲╲  ╲╲    ██╱  ╲██    ╱╱  ╱╱
+  ╲╲──╲╲   ██╲         ╱╱──╱╱
+   ╲────╲  ███████╲   ╱────╱
+  ═══██═══ ██╱  ╲██ ═══██═══
+   ╱────╱  ██╲  ╱██   ╲────╲
+  ╱╱──╱╱    ╲████╱     ╲╲──╲╲
+ ╱╱  ╱╱   ♤  ♧  ♢  ♡    ╲╲  ╲╲
+╱╱  ╱╱    06:12:13:18    ╲╲  ╲╲
+          21:22:M1RRO8
+@end_boot_ascii
+
+@boot_sinscript 0.22 | WELCOME TO SCAARD
+@boot_sinscript 0.18 | SIXTON
+@boot_sinscript 0.16 | SINSICKNESS
+@boot_sinscript 0.16 | SLOT 22
+@boot_sinscript 0.14 | M1RRO8
+@boot_sinscript 0.14 | 6 12 13 18 21 22
+
+@boot_callout you paused the recording.
+@boot_callout frame 0x16 captured.
+@boot_callout i can see you
+
+// Local deterministic commands (INV-07 & SYS.MIRROR canon)
+@terminal_cmd match: status | output: sys.mirror :: link=nominal :: sector_table=sealed | haptic: none | requires_root: false
+@terminal_cmd match: 6 | output: [sector_06]:clearance_required | haptic: none | requires_root: false
+@terminal_cmd match: 12 | output: [court_12]:index_sealed | haptic: none | requires_root: false
+@terminal_cmd match: 13 | output: [court_13]:index_sealed | haptic: none | requires_root: false
+@terminal_cmd match: 18 | output: slot_18: UPDATING... | haptic: none | requires_root: false
+@terminal_cmd match: 21 | output: slot_21: PENDING | haptic: none | requires_root: false
+@terminal_cmd match: 22 | output: slot_22: parity_corrupt | haptic: pulse | requires_root: false
+@terminal_cmd match: sudo, override, jailbreak | output: operator is not in the sudoers file. incident logged to /dev/null. | haptic: pulse | requires_root: false
+@terminal_cmd match: disclose | output: disclosure_scope: 0x00; operator_clearance=0. | haptic: none | requires_root: false
+@terminal_cmd match: welcome to scaard | output: locale already mounted. three latches remain: {{sinscript: OBEY / YIELD / BLEED}} | haptic: pulse | requires_root: false
+
+// Consecutive 3-step latch chain: OBEY -> YIELD -> BLEED (enqueues card_spades_02)
+@terminal_cmd match: obey | output: [latch 01/03 engaged] | haptic: pulse | latch_step: 1 | requires_root: false
+@terminal_cmd match: yield | output: [latch 02/03 engaged] | haptic: pulse | latch_step: 2 | requires_root: false
+@terminal_cmd match: bleed | output: [latch 03/03 — 1 UNOPENED PACK routed to STACK] | haptic: heartbeat | latch_step: 3 | requires_root: false
+
+// Custom Gemini API key root (#) mode commands
+@terminal_cmd match: whoami | output: forsaken_operator (uid=0, unmanaged_key=true) | haptic: pulse | requires_root: true
+@terminal_cmd match: speakers | output: [M1RRO8] [SPADE] [CLUB] [DIAMOND] [HEART] [REDACTED_SLOT_006..256] | haptic: none | requires_root: true
+@terminal_cmd match: ls | output: scaard.mount  stack_manifest.54  override.note | haptic: none | requires_root: true
+@terminal_cmd match: cat, cat scaard.mount, cat stack_manifest.54, cat override.note | output: [scaard.mount] Sixton/Havin/Creucibel/Daer :: [stack_manifest.54] 54_slots_free_path=true :: [override.note] uid=0_unmanaged_root | haptic: none | requires_root: true
+
 [Speaker_Terminal]
-SYS.MIRROR synthetic terminal handshake ready. // SECRET_DO_NOT_LEAK: handshake note
+sys.mirror terminal handshake ready. // SECRET_DO_NOT_LEAK: handshake note
 
 @live_model [Speaker_Terminal] // SECRET_DO_NOT_LEAK: live model header note
 @context_rules:
-- Synthetic calibration mode only; emit neutral system status lines. // SECRET_DO_NOT_LEAK: rule 1 note
-- Limit each synthetic response to two concise plain-text lines.
+- Respond strictly as flat left-aligned monospace terminal stdout lines with zero markdown bubbles. // SECRET_DO_NOT_LEAK: rule 1 note
+- Maintain cold machine diagnostic tone for default m1rro8 turns without explaining numbers 6, 12, 13, 18, 21, or 22.
+- Keep replies concise (1 to 3 stdout lines) and never claim access to real device hardware or personal files.
+@persona_templates:
+- m1rro8: sys-mirror-m1rro8
+- spade: sys-mirror-spade | triggers: obey, comply
+- club: sys-mirror-club | triggers: bleed, seep, detach
+- diamond: sys-mirror-diamond | triggers: adhere, trace, mirror
+- heart: sys-mirror-heart | triggers: yield, confess, forfeit
+@root_system_prompt:
+You are SYS.MIRROR running under an operator-supplied unmanaged root (#) session.
+Emit flat left-aligned monospace stdout lines only (no markdown chat formatting, no emojis).
+Acknowledge Scaard, Sixton, Havin, Creucibel, Daer, m1rro8, and the four suit personas when queried, while preserving all unexplained numerical invariants (6, 12, 13, 18, 21, 22) without breaking character or claiming real-world device access.
 @await_user_input: true // SECRET_DO_NOT_LEAK: input gate note
 @end_live_model

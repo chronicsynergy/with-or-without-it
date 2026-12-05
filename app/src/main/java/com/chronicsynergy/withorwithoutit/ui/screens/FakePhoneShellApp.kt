@@ -84,9 +84,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -97,6 +99,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.semantics
@@ -106,17 +109,27 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chronicsynergy.withorwithoutit.BuildConfig
+import com.chronicsynergy.withorwithoutit.data.SimPreferencesRepository
 import com.chronicsynergy.withorwithoutit.os.DevicePosture
 import com.chronicsynergy.withorwithoutit.os.ExpressiveTuningConfig
 import com.chronicsynergy.withorwithoutit.os.FakeOsGridDefaults
 import com.chronicsynergy.withorwithoutit.os.FakeOsViewModel
 import com.chronicsynergy.withorwithoutit.os.FakeOsWorldState
+import com.chronicsynergy.withorwithoutit.os.NoOpOsHapticsController
+import com.chronicsynergy.withorwithoutit.os.OsHapticsController
 import com.chronicsynergy.withorwithoutit.os.OsOpenWindow
 import com.chronicsynergy.withorwithoutit.os.OsSkinMode
 import com.chronicsynergy.withorwithoutit.os.OsThemePolarity
 import com.chronicsynergy.withorwithoutit.os.StackBinderIcons
 import com.chronicsynergy.withorwithoutit.os.TransientOsUiFlags
 import com.chronicsynergy.withorwithoutit.os.WindowSlotMode
+import com.chronicsynergy.withorwithoutit.terminal.AiModerationReportPayload
+import com.chronicsynergy.withorwithoutit.terminal.AssetSysMirrorScriptLoader
+import com.chronicsynergy.withorwithoutit.terminal.SysMirrorAiGateway
+import com.chronicsynergy.withorwithoutit.terminal.SysMirrorController
+import com.chronicsynergy.withorwithoutit.terminal.SysMirrorGatewayResult
+import com.chronicsynergy.withorwithoutit.terminal.SysMirrorRemoteConfigSource
+import com.chronicsynergy.withorwithoutit.terminal.SysMirrorReportSink
 import com.chronicsynergy.withorwithoutit.ui.PhoneRoute
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellUiState
 import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressiveMotionSandboxScreen
@@ -166,12 +179,101 @@ fun FakePhoneShellApp(
     isDebugBuild: Boolean = BuildConfig.DEBUG,
     osWorldState: FakeOsWorldState = FakeOsWorldState(),
     fakeOsViewModel: FakeOsViewModel? = null,
+    simPreferencesRepository: SimPreferencesRepository? = null,
+    osHapticsController: OsHapticsController? = null,
+    sysMirrorAiGateway: SysMirrorAiGateway? = null,
+    sysMirrorRemoteConfigSource: SysMirrorRemoteConfigSource? = null,
+    sysMirrorReportSink: SysMirrorReportSink? = null,
 ) {
     RequestHighRefreshRateEffect(active = true)
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
     val osHazeState = rememberHazeState()
     val pointerNormState = remember { mutableStateOf(Offset(0.5f, 0.42f)) }
     val whiteLightIgnition = remember { Animatable(0f) }
+
+    val latestOsWorldState = rememberUpdatedState(osWorldState)
+    val latestOnNavigateBackToHome = rememberUpdatedState(onNavigateBackToHome)
+    val compiledSysMirrorScript = remember(context) {
+        AssetSysMirrorScriptLoader(context.assets).load()
+    }
+    val effectiveHaptics = osHapticsController ?: NoOpOsHapticsController
+    val effectiveSysMirrorGateway = sysMirrorAiGateway ?: remember {
+        object : SysMirrorAiGateway {
+            override suspend fun generateReply(
+                request: com.chronicsynergy.withorwithoutit.terminal.SysMirrorPromptRequest,
+            ): SysMirrorGatewayResult = SysMirrorGatewayResult.Unavailable(
+                fallbackText = "[stdout] relay standing by (${request.templateId}).",
+                templateId = request.templateId,
+            )
+        }
+    }
+    val effectiveRemoteConfigSource = sysMirrorRemoteConfigSource ?: remember {
+        SysMirrorRemoteConfigSource { null }
+    }
+    val effectiveReportSink = sysMirrorReportSink ?: remember {
+        SysMirrorReportSink { true }
+    }
+
+    val isSysMirrorOpenInOs = osWorldState.openWindows.any { it.appId == FakeOsGridDefaults.ID_APP_02 } ||
+        uiState.route == PhoneRoute.StageReadyApp02
+    var sysMirrorSessionGeneration by remember { mutableIntStateOf(0) }
+    var wasSysMirrorOpen by remember { mutableStateOf(isSysMirrorOpenInOs) }
+    LaunchedEffect(isSysMirrorOpenInOs) {
+        if (wasSysMirrorOpen && !isSysMirrorOpenInOs) {
+            sysMirrorSessionGeneration += 1
+        }
+        wasSysMirrorOpen = isSysMirrorOpenInOs
+    }
+
+    val sysMirrorController = remember(
+        sysMirrorSessionGeneration,
+        compiledSysMirrorScript,
+        effectiveSysMirrorGateway,
+        effectiveRemoteConfigSource,
+        effectiveReportSink,
+        effectiveHaptics,
+        simPreferencesRepository,
+    ) {
+        SysMirrorController(
+            baseScript = compiledSysMirrorScript,
+            aiGateway = effectiveSysMirrorGateway,
+            remoteConfigSource = effectiveRemoteConfigSource,
+            reportSink = effectiveReportSink,
+            haptics = effectiveHaptics,
+            simPreferencesRepository = simPreferencesRepository,
+            telemetryProvider = { latestOsWorldState.value.toTelemetrySnapshot() },
+            onPersistDisclaimerAccepted = {
+                fakeOsViewModel?.setSysMirrorDisclaimerAccepted(true)
+            },
+            onEnqueueCardPack = { cardId ->
+                fakeOsViewModel?.enqueuePackForCard(cardId) ?: false
+            },
+            onLocalReportLogged = { refSummary ->
+                fakeOsViewModel?.submitLocalAiReport(refSummary)
+            },
+            onExitTerminal = {
+                fakeOsViewModel?.closeAppWindow(FakeOsGridDefaults.ID_APP_02)
+                latestOnNavigateBackToHome.value.invoke()
+            },
+            onPlayLatchSound = {
+                fakeOsViewModel?.playCartridgeSound(sampleId = 1, volume = 0.8f)
+            },
+            initialDisclaimerAccepted = latestOsWorldState.value.sysMirrorDisclaimerAccepted,
+            initialRootOverride = latestOsWorldState.value.hasCustomApiKeyOverride,
+        )
+    }
+
+    LaunchedEffect(
+        sysMirrorController,
+        osWorldState.sysMirrorDisclaimerAccepted,
+        osWorldState.hasCustomApiKeyOverride,
+    ) {
+        sysMirrorController.syncOsState(
+            disclaimerAccepted = osWorldState.sysMirrorDisclaimerAccepted,
+            hasCustomApiKeyOverride = osWorldState.hasCustomApiKeyOverride,
+        )
+    }
 
     val umbrellaStyle = rememberCompactOsUmbrellaStyle(
         skinMode = osWorldState.skinMode,
@@ -292,7 +394,8 @@ fun FakePhoneShellApp(
             }
 
             FakeOsGridDefaults.ID_APP_02 -> {
-                SysMirrorFullscreenHostPlaceholder(
+                SysMirrorApp(
+                    controller = sysMirrorController,
                     enableBackHandler = false,
                     onBackToHome = onClose,
                 )
@@ -343,8 +446,19 @@ fun FakePhoneShellApp(
                         }
                     },
                     onSubmitAiReport = { reportText ->
-                        if (fakeOsViewModel != null) {
-                            coroutineScope.launch { fakeOsViewModel.submitLocalAiReport(reportText) }
+                        coroutineScope.launch {
+                            fakeOsViewModel?.submitLocalAiReport(reportText)
+                            val clean = reportText.trim()
+                            if (clean.isNotEmpty()) {
+                                effectiveReportSink.submitReport(
+                                    AiModerationReportPayload(
+                                        createdAtEpochMs = System.currentTimeMillis(),
+                                        templateId = "settings-manual-report",
+                                        quarantinedOutput = clean.take(AiModerationReportPayload.MAX_QUARANTINED_OUTPUT_CHARS),
+                                        reasonCode = "other",
+                                    ),
+                                )
+                            }
                         }
                     },
                     onOpenDebugSandbox = {
@@ -709,6 +823,7 @@ fun FakePhoneShellApp(
                             style = umbrellaStyle,
                             isDebugBuild = isDebugBuild,
                             simKeyTextFieldState = sharedSimKeyTextFieldState,
+                            sysMirrorController = sysMirrorController,
                             sharedTransitionScope = this@SharedTransitionLayout,
                             onCloseWindow = {
                                 fakeOsViewModel?.closeAppWindow(focusedFullscreenWindow.appId)
@@ -998,7 +1113,8 @@ fun FakePhoneShellApp(
                                 }
 
                                 PhoneRoute.StageReadyApp02 -> {
-                                    SysMirrorFullscreenHostPlaceholder(
+                                    SysMirrorApp(
+                                        controller = sysMirrorController,
                                         sharedTransitionScope = this@SharedTransitionLayout,
                                         animatedVisibilityScope = this@AnimatedContent,
                                         onBackToHome = onNavigateBackToHome,
@@ -1273,6 +1389,7 @@ private fun FullscreenCartridgeWindowHost(
     style: CompactOsUmbrellaStyle,
     isDebugBuild: Boolean,
     simKeyTextFieldState: TextFieldState,
+    sysMirrorController: SysMirrorController,
     sharedTransitionScope: SharedTransitionScope,
     onCloseWindow: () -> Unit,
     onValidateSimKey: (String) -> Unit,
@@ -1309,7 +1426,8 @@ private fun FullscreenCartridgeWindowHost(
                 }
 
                 FakeOsGridDefaults.ID_APP_02 -> {
-                    SysMirrorFullscreenHostPlaceholder(
+                    SysMirrorApp(
+                        controller = sysMirrorController,
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = this@AnimatedContent,
                         onBackToHome = onCloseWindow,
@@ -2129,27 +2247,32 @@ private fun AiDisclaimerAndReportModal(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "AI / INTERACTIVE FICTION DISCLOSURE & /REPORT",
+                text = SysMirrorDisclaimerCopy.HEADING,
                 color = Color(0xFF0A0D14),
-                fontFamily = style.fontFamily,
+                fontFamily = AppFontFamilies.Sans,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "With or Without It is a fictional Alternate Reality Game (ARG) inside a simulated phone OS. " +
-                    "SYS.MIRROR uses cloud AI to generate fictional replies. This app does not read real contacts, " +
-                    "SMS, location, microphone, or personal files, and never accesses sensitive hardware permissions.",
-                color = Color(0xFF1F2430),
-                fontFamily = style.fontFamily,
+                text = SysMirrorDisclaimerCopy.PARAGRAPH,
+                color = Color(0xFF000000),
+                fontFamily = AppFontFamilies.Sans,
                 fontSize = 11.sp,
                 lineHeight = 16.sp,
             )
             Text(
-                text = "Use /report below (or [ REPORT AI ] inside SYS.MIRROR) to flag unsafe or unexpected AI output.",
-                color = Color(0xFF3A4150),
-                fontFamily = style.fontFamily,
+                text = SysMirrorDisclaimerCopy.BULLET_ZERO_SPYING,
+                color = Color(0xFF000000),
+                fontFamily = AppFontFamilies.Sans,
                 fontSize = 10.sp,
-                lineHeight = 14.sp,
+                lineHeight = 15.sp,
+            )
+            Text(
+                text = SysMirrorDisclaimerCopy.BULLET_REPORTING_EXIT,
+                color = Color(0xFF000000),
+                fontFamily = AppFontFamilies.Sans,
+                fontSize = 10.sp,
+                lineHeight = 15.sp,
             )
 
             OutlinedButton(
@@ -2775,65 +2898,6 @@ private fun MicroApp01StagePlaceholder(
                     fontSize = 12.sp,
                 )
             }
-        }
-    }
-}
-
-/**
- * `INV-02`: `SYS.MIRROR` (`Slot 02` `app_02`) `#000000` `Fullscreen` host container prior to `ENG-M3`.
- */
-@Composable
-private fun SysMirrorFullscreenHostPlaceholder(
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
-    enableBackHandler: Boolean = true,
-    onBackToHome: () -> Unit,
-) {
-    BackHandler(enabled = enableBackHandler, onBack = onBackToHome)
-    val sharedModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-        Modifier.expressiveSharedBounds(
-            sharedTransitionScope = sharedTransitionScope,
-            animatedVisibilityScope = animatedVisibilityScope,
-            key = "slot_02_bounds",
-            clipShape = RoundedCornerShape(0.dp),
-        )
-    } else {
-        Modifier
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(sharedModifier)
-            .background(Color.Black)
-            .padding(24.dp)
-            .testTag("stage_ready_app_02"),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = "[M4 STAGE READY: SYS.MIRROR]",
-            color = PhoneColors.SignalActive,
-            fontFamily = AppFontFamilies.Mono,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-
-        Spacer(modifier = Modifier.height(22.dp))
-
-        OutlinedButton(
-            onClick = onBackToHome,
-            modifier = Modifier.testTag("stage_back_button"),
-            shape = RoundedCornerShape(0.dp),
-            border = BorderStroke(1.dp, PhoneColors.HairlineBorder),
-        ) {
-            Text(
-                text = "BACK TO HOME",
-                color = PhoneColors.PrimaryInk,
-                fontFamily = AppFontFamilies.Mono,
-                fontSize = 12.sp,
-            )
         }
     }
 }

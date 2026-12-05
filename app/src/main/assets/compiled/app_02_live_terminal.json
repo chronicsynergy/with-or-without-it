@@ -20,26 +20,698 @@
       "line": 6
     },
     {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0001] init /dev/m1rro8 :: irq_06 vector table "
+        },
+        {
+          "type": "omit",
+          "mode": "scramble",
+          "length": 8
+        }
+      ],
+      "line": 9
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0014] fb0: locking #000000 monochrome plane "
+        },
+        {
+          "type": "omit",
+          "mode": "scramble",
+          "length": 6
+        }
+      ],
+      "line": 10
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0029] pua_cmap: mounting "
+        },
+        {
+          "type": "sinscript",
+          "text": "",
+          "length": 6
+        },
+        {
+          "type": "text",
+          "text": " glyph page 0xe000"
+        }
+      ],
+      "line": 11,
+      "text": "[0.0029] pua_cmap: mounting  glyph page 0xe000"
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0047] bus_sync: 120hz vsync phase lock "
+        },
+        {
+          "type": "omit",
+          "mode": "scramble",
+          "length": 10
+        }
+      ],
+      "line": 12
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0063] mem_map: ring_buffer=10_turns volatile_ram_only"
+        }
+      ],
+      "line": 13,
+      "text": "[0.0063] mem_map: ring_buffer=10_turns volatile_ram_only"
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0081] sector_06: clearance_gate=SEALED "
+        },
+        {
+          "type": "omit",
+          "mode": "scramble",
+          "length": 7
+        }
+      ],
+      "line": 14
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0104] court_12: index_sealed :: court_13: index_sealed"
+        }
+      ],
+      "line": 15,
+      "text": "[0.0104] court_12: index_sealed :: court_13: index_sealed"
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0128] slot_18: UPDATING... :: slot_21: PENDING"
+        }
+      ],
+      "line": 16,
+      "text": "[0.0128] slot_18: UPDATING... :: slot_21: PENDING"
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0152] slot_22: parity_corrupt crc="
+        },
+        {
+          "type": "omit",
+          "mode": "scramble",
+          "length": 9
+        }
+      ],
+      "line": 17
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0189] pua_seed: "
+        },
+        {
+          "type": "sinscript",
+          "text": "",
+          "length": 27
+        }
+      ],
+      "line": 18,
+      "text": "[0.0189] pua_seed: "
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0217] attestation: app_check=armed template_relay=sys-mirror-m1rro8"
+        }
+      ],
+      "line": 19,
+      "text": "[0.0217] attestation: app_check=armed template_relay=sys-mirror-m1rro8"
+    },
+    {
+      "type": "boot_jargon",
+      "spans": [
+        {
+          "type": "text",
+          "text": "[0.0250] purge_timer: armed 2000ms :: irq_06_latch=00/06 "
+        },
+        {
+          "type": "omit",
+          "mode": "scramble",
+          "length": 5
+        }
+      ],
+      "line": 20
+    },
+    {
+      "type": "boot_ascii",
+      "rows": [
+        "  ██╲            ╱██",
+        "    ██╲        ╱██",
+        "      ██╲    ╱██",
+        "        ██╲╱██",
+        "        ╱████╲",
+        "      ╱██╱  ╲██╲",
+        "    ╱██╱      ╲██╲",
+        "    ╲██╲      ╱██╱",
+        "      ╲██╲  ╱██╱",
+        "  ██▄   ╲████╱   ▄██",
+        "  ███▄▄██╱  ╲██▄▄███",
+        "  ▀▀▀▀▀▀      ▀▀▀▀▀▀"
+      ],
+      "row_count": 12,
+      "max_columns": 20,
+      "line": 23
+    },
+    {
+      "type": "boot_ascii",
+      "rows": [
+        "  \\\\              /|",
+        "    \\\\          /|",
+        "      \\\\      /|",
+        "        \\\\  /|",
+        "         \\\\/",
+        "         /|\\",
+        "       /| /\\ \\\\",
+        "      /| /  \\ \\\\",
+        "      \\\\ \\  / /|",
+        "       \\\\ \\/ /|",
+        "  __   \\\\  /|   __",
+        " |  |___\\\\/|___|  |",
+        " |_______/\\_______|"
+      ],
+      "row_count": 13,
+      "max_columns": 20,
+      "line": 38
+    },
+    {
+      "type": "boot_ascii",
+      "rows": [
+        "██   ██   ██   ██████████       ██",
+        "██   ██   ██       ██           ██",
+        "╲██████████╱   ██████████    ██ ██",
+        "     ██            ██     ████████",
+        "████████████   ██████████",
+        "▀▀▀▀▀▀▀▀▀▀▀▀   ▀▀▀▀▀▀▀▀▀▀"
+      ],
+      "row_count": 6,
+      "max_columns": 34,
+      "line": 54
+    },
+    {
+      "type": "boot_ascii",
+      "rows": [
+        "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░",
+        "░░▒▒▒▒▒▒▒▒▒▒▒▒░░░░▒▒▒▒▒▒▒▒▒▒▒▒░░",
+        "░▒▒▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒▓▓▓▓▓▓▓▓▓▓▒▒░",
+        "░▒▓██▀████▀██▓▒░░▒▓██▀████▀██▓▒░",
+        "░▒▓██  ██  ██▓▒░░▒▓██  ██  ██▓▒░",
+        "░▒▓██▄████▄██▓▒░░▒▓██▄████▄██▓▒░",
+        "░▒▒▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒▓▓▓▓▓▓▓▓▓▓▒▒░",
+        "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+      ],
+      "row_count": 8,
+      "max_columns": 32,
+      "line": 63
+    },
+    {
+      "type": "boot_ascii",
+      "rows": [
+        "╲╲  ╲╲      ╱████╲      ╱╱  ╱╱",
+        " ╲╲  ╲╲    ██╱  ╲██    ╱╱  ╱╱",
+        "  ╲╲──╲╲   ██╲         ╱╱──╱╱",
+        "   ╲────╲  ███████╲   ╱────╱",
+        "  ═══██═══ ██╱  ╲██ ═══██═══",
+        "   ╱────╱  ██╲  ╱██   ╲────╲",
+        "  ╱╱──╱╱    ╲████╱     ╲╲──╲╲",
+        " ╱╱  ╱╱   ♤  ♧  ♢  ♡    ╲╲  ╲╲",
+        "╱╱  ╱╱    06:12:13:18    ╲╲  ╲╲",
+        "          21:22:M1RRO8"
+      ],
+      "row_count": 10,
+      "max_columns": 31,
+      "line": 74
+    },
+    {
+      "type": "boot_sinscript",
+      "weight": 0.22,
+      "text": "",
+      "length": 17,
+      "line": 87
+    },
+    {
+      "type": "boot_sinscript",
+      "weight": 0.18,
+      "text": "",
+      "length": 6,
+      "line": 88
+    },
+    {
+      "type": "boot_sinscript",
+      "weight": 0.16,
+      "text": "",
+      "length": 11,
+      "line": 89
+    },
+    {
+      "type": "boot_sinscript",
+      "weight": 0.16,
+      "text": "",
+      "length": 7,
+      "line": 90
+    },
+    {
+      "type": "boot_sinscript",
+      "weight": 0.14,
+      "text": "",
+      "length": 6,
+      "line": 91
+    },
+    {
+      "type": "boot_sinscript",
+      "weight": 0.14,
+      "text": "",
+      "length": 16,
+      "line": 92
+    },
+    {
+      "type": "boot_callout",
+      "spans": [
+        {
+          "type": "text",
+          "text": "you paused the recording."
+        }
+      ],
+      "line": 94,
+      "text": "you paused the recording."
+    },
+    {
+      "type": "boot_callout",
+      "spans": [
+        {
+          "type": "text",
+          "text": "frame 0x16 captured."
+        }
+      ],
+      "line": 95,
+      "text": "frame 0x16 captured."
+    },
+    {
+      "type": "boot_callout",
+      "spans": [
+        {
+          "type": "text",
+          "text": "i can see you"
+        }
+      ],
+      "line": 96,
+      "text": "i can see you"
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "status"
+      ],
+      "output": "sys.mirror :: link=nominal :: sector_table=sealed",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "sys.mirror :: link=nominal :: sector_table=sealed"
+        }
+      ],
+      "haptic": null,
+      "latch_step": null,
+      "requires_root": false,
+      "line": 99
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "6"
+      ],
+      "output": "[sector_06]:clearance_required",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "[sector_06]:clearance_required"
+        }
+      ],
+      "haptic": null,
+      "latch_step": null,
+      "requires_root": false,
+      "line": 100
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "12"
+      ],
+      "output": "[court_12]:index_sealed",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "[court_12]:index_sealed"
+        }
+      ],
+      "haptic": null,
+      "latch_step": null,
+      "requires_root": false,
+      "line": 101
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "13"
+      ],
+      "output": "[court_13]:index_sealed",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "[court_13]:index_sealed"
+        }
+      ],
+      "haptic": null,
+      "latch_step": null,
+      "requires_root": false,
+      "line": 102
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "18"
+      ],
+      "output": "slot_18: UPDATING...",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "slot_18: UPDATING..."
+        }
+      ],
+      "haptic": null,
+      "latch_step": null,
+      "requires_root": false,
+      "line": 103
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "21"
+      ],
+      "output": "slot_21: PENDING",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "slot_21: PENDING"
+        }
+      ],
+      "haptic": null,
+      "latch_step": null,
+      "requires_root": false,
+      "line": 104
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "22"
+      ],
+      "output": "slot_22: parity_corrupt",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "slot_22: parity_corrupt"
+        }
+      ],
+      "haptic": "pulse",
+      "latch_step": null,
+      "requires_root": false,
+      "line": 105
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "sudo",
+        "override",
+        "jailbreak"
+      ],
+      "output": "operator is not in the sudoers file. incident logged to /dev/null.",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "operator is not in the sudoers file. incident logged to /dev/null."
+        }
+      ],
+      "haptic": "pulse",
+      "latch_step": null,
+      "requires_root": false,
+      "line": 106
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "disclose"
+      ],
+      "output": "disclosure_scope: 0x00; operator_clearance=0.",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "disclosure_scope: 0x00; operator_clearance=0."
+        }
+      ],
+      "haptic": null,
+      "latch_step": null,
+      "requires_root": false,
+      "line": 107
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "welcome to scaard"
+      ],
+      "output": "locale already mounted. three latches remain: ",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "locale already mounted. three latches remain: "
+        },
+        {
+          "type": "sinscript",
+          "text": "",
+          "length": 20
+        }
+      ],
+      "haptic": "pulse",
+      "latch_step": null,
+      "requires_root": false,
+      "line": 108
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "obey"
+      ],
+      "output": "[latch 01/03 engaged]",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "[latch 01/03 engaged]"
+        }
+      ],
+      "haptic": "pulse",
+      "latch_step": 1,
+      "requires_root": false,
+      "line": 111
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "yield"
+      ],
+      "output": "[latch 02/03 engaged]",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "[latch 02/03 engaged]"
+        }
+      ],
+      "haptic": "pulse",
+      "latch_step": 2,
+      "requires_root": false,
+      "line": 112
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "bleed"
+      ],
+      "output": "[latch 03/03 — 1 UNOPENED PACK routed to STACK]",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "[latch 03/03 — 1 UNOPENED PACK routed to STACK]"
+        }
+      ],
+      "haptic": "heartbeat",
+      "latch_step": 3,
+      "requires_root": false,
+      "line": 113
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "whoami"
+      ],
+      "output": "forsaken_operator (uid=0, unmanaged_key=true)",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "forsaken_operator (uid=0, unmanaged_key=true)"
+        }
+      ],
+      "haptic": "pulse",
+      "latch_step": null,
+      "requires_root": true,
+      "line": 116
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "speakers"
+      ],
+      "output": "[M1RRO8] [SPADE] [CLUB] [DIAMOND] [HEART] [REDACTED_SLOT_006..256]",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "[M1RRO8] [SPADE] [CLUB] [DIAMOND] [HEART] [REDACTED_SLOT_006..256]"
+        }
+      ],
+      "haptic": null,
+      "latch_step": null,
+      "requires_root": true,
+      "line": 117
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "ls"
+      ],
+      "output": "scaard.mount  stack_manifest.54  override.note",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "scaard.mount  stack_manifest.54  override.note"
+        }
+      ],
+      "haptic": null,
+      "latch_step": null,
+      "requires_root": true,
+      "line": 118
+    },
+    {
+      "type": "terminal_cmd",
+      "match": [
+        "cat",
+        "cat scaard.mount",
+        "cat stack_manifest.54",
+        "cat override.note"
+      ],
+      "output": "[scaard.mount] Sixton/Havin/Creucibel/Daer :: [stack_manifest.54] 54_slots_free_path=true :: [override.note] uid=0_unmanaged_root",
+      "output_spans": [
+        {
+          "type": "text",
+          "text": "[scaard.mount] Sixton/Havin/Creucibel/Daer :: [stack_manifest.54] 54_slots_free_path=true :: [override.note] uid=0_unmanaged_root"
+        }
+      ],
+      "haptic": null,
+      "latch_step": null,
+      "requires_root": true,
+      "line": 119
+    },
+    {
       "type": "utterance",
       "speaker_id": "Speaker_Terminal",
       "spans": [
         {
           "type": "text",
-          "text": "SYS.MIRROR synthetic terminal handshake ready."
+          "text": "sys.mirror terminal handshake ready."
         }
       ],
-      "line": 9,
+      "line": 122,
       "layout": "stream"
     },
     {
       "type": "live_model",
       "speaker_id": "Speaker_Terminal",
       "context_rules": [
-        "Synthetic calibration mode only; emit neutral system status lines.",
-        "Limit each synthetic response to two concise plain-text lines."
+        "Respond strictly as flat left-aligned monospace terminal stdout lines with zero markdown bubbles.",
+        "Maintain cold machine diagnostic tone for default m1rro8 turns without explaining numbers 6, 12, 13, 18, 21, or 22.",
+        "Keep replies concise (1 to 3 stdout lines) and never claim access to real device hardware or personal files."
       ],
       "await_user_input": true,
-      "line": 11
+      "line": 124,
+      "persona_templates": {
+        "m1rro8": {
+          "template_id": "sys-mirror-m1rro8",
+          "triggers": []
+        },
+        "spade": {
+          "template_id": "sys-mirror-spade",
+          "triggers": [
+            "obey",
+            "comply"
+          ]
+        },
+        "club": {
+          "template_id": "sys-mirror-club",
+          "triggers": [
+            "bleed",
+            "seep",
+            "detach"
+          ]
+        },
+        "diamond": {
+          "template_id": "sys-mirror-diamond",
+          "triggers": [
+            "adhere",
+            "trace",
+            "mirror"
+          ]
+        },
+        "heart": {
+          "template_id": "sys-mirror-heart",
+          "triggers": [
+            "yield",
+            "confess",
+            "forfeit"
+          ]
+        }
+      },
+      "root_system_prompt": "You are SYS.MIRROR running under an operator-supplied unmanaged root (#) session.\nEmit flat left-aligned monospace stdout lines only (no markdown chat formatting, no emojis).\nAcknowledge Scaard, Sixton, Havin, Creucibel, Daer, m1rro8, and the four suit personas when queried, while preserving all unexplained numerical invariants (6, 12, 13, 18, 21, 22) without breaking character or claiming real-world device access."
     }
   ]
 }

@@ -1,7 +1,8 @@
 /**
- * Full-viewport edge-to-edge Activity host (`INV-03`, `ENG-OS-M1`) binding `FakeOsViewModel`,
- * `AtomicFileArgPersistenceRepository`, and live `WindowSizeClass.BREAKPOINTS_V2` / `FoldingFeature`
- * / `Sensor.TYPE_HINGE_ANGLE` posture observation.
+ * Full-viewport edge-to-edge Activity host (`INV-03`, `ENG-OS-M1`, `ENG-M3`) binding
+ * `FakeOsViewModel`, `AtomicFileArgPersistenceRepository`, live `WindowSizeClass.BREAKPOINTS_V2` /
+ * `FoldingFeature` / `Sensor.TYPE_HINGE_ANGLE` posture observation, `OsHapticsController`, and
+ * Firebase BoM `35.2.0` (`AppCheck`, `AI Logic`, `Firestore`, `Remote Config`) gateways.
  *
  * Attribution:
  * - AndroidX Activity (`enableEdgeToEdge`, `SystemBarStyle`), Core (`WindowInsetsControllerCompat`,
@@ -9,6 +10,8 @@
  *   WindowManager (`WindowInfoTracker`, `WindowMetricsCalculator`):
  *   Copyright (C) The Android Open Source Project, Apache License 2.0
  *   (`https://developer.android.com/jetpack/androidx`).
+ * - Google Firebase Android SDK (`com.google.firebase:firebase-bom:35.2.0`):
+ *   Copyright (C) Google LLC, Apache License 2.0.
  */
 package com.chronicsynergy.withorwithoutit
 
@@ -36,10 +39,19 @@ import com.chronicsynergy.withorwithoutit.data.AssetShellConfigDataSource
 import com.chronicsynergy.withorwithoutit.data.HttpsGeminiKeyValidator
 import com.chronicsynergy.withorwithoutit.data.KeyStoreSimPreferencesRepository
 import com.chronicsynergy.withorwithoutit.os.AtomicFileArgPersistenceRepository
+import com.chronicsynergy.withorwithoutit.os.DefaultOsHapticsController
 import com.chronicsynergy.withorwithoutit.os.DevicePosture
 import com.chronicsynergy.withorwithoutit.os.FakeOsPostureResolver
 import com.chronicsynergy.withorwithoutit.os.FakeOsViewModel
 import com.chronicsynergy.withorwithoutit.os.MuteAwareSoundPoolBridge
+import com.chronicsynergy.withorwithoutit.os.OsHapticsController
+import com.chronicsynergy.withorwithoutit.terminal.DefaultSysMirrorAiGateway
+import com.chronicsynergy.withorwithoutit.terminal.FirebaseFirestoreReportSink
+import com.chronicsynergy.withorwithoutit.terminal.FirebaseRuntimeBootstrap
+import com.chronicsynergy.withorwithoutit.terminal.FirebaseSysMirrorRemoteConfigSource
+import com.chronicsynergy.withorwithoutit.terminal.SysMirrorAiGateway
+import com.chronicsynergy.withorwithoutit.terminal.SysMirrorRemoteConfigSource
+import com.chronicsynergy.withorwithoutit.terminal.SysMirrorReportSink
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellViewModel
 import com.chronicsynergy.withorwithoutit.ui.expressive.requestHighRefreshWindowMode
 import com.chronicsynergy.withorwithoutit.ui.screens.FakePhoneShellApp
@@ -51,6 +63,10 @@ class MainActivity : ComponentActivity() {
     private lateinit var networkStatusProvider: AndroidNetworkStatusProvider
     private lateinit var simPreferencesRepository: KeyStoreSimPreferencesRepository
     private lateinit var argPersistenceRepository: AtomicFileArgPersistenceRepository
+    private lateinit var osHapticsController: OsHapticsController
+    private lateinit var sysMirrorAiGateway: SysMirrorAiGateway
+    private lateinit var sysMirrorRemoteConfigSource: SysMirrorRemoteConfigSource
+    private lateinit var sysMirrorReportSink: SysMirrorReportSink
 
     private val viewModel: PhoneShellViewModel by viewModels {
         PhoneShellViewModel.Factory(
@@ -76,9 +92,28 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        FirebaseRuntimeBootstrap.installAppCheckIfConfigured(
+            context = applicationContext,
+            isDebugBuild = BuildConfig.DEBUG,
+        )
         networkStatusProvider = AndroidNetworkStatusProvider(applicationContext)
         simPreferencesRepository = KeyStoreSimPreferencesRepository(applicationContext)
         argPersistenceRepository = AtomicFileArgPersistenceRepository(applicationContext)
+        osHapticsController = DefaultOsHapticsController(
+            context = applicationContext,
+            isMutedProvider = { argPersistenceRepository.state.value.isMuted },
+        )
+        sysMirrorAiGateway = DefaultSysMirrorAiGateway(
+            context = applicationContext,
+            networkStatusProvider = networkStatusProvider,
+        )
+        sysMirrorRemoteConfigSource = FirebaseSysMirrorRemoteConfigSource(
+            context = applicationContext,
+            isDebugBuild = BuildConfig.DEBUG,
+        )
+        sysMirrorReportSink = FirebaseFirestoreReportSink(
+            context = applicationContext,
+        )
 
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -147,6 +182,11 @@ class MainActivity : ComponentActivity() {
                     isDebugBuild = BuildConfig.DEBUG,
                     osWorldState = osWorldState,
                     fakeOsViewModel = fakeOsViewModel,
+                    simPreferencesRepository = simPreferencesRepository,
+                    osHapticsController = osHapticsController,
+                    sysMirrorAiGateway = sysMirrorAiGateway,
+                    sysMirrorRemoteConfigSource = sysMirrorRemoteConfigSource,
+                    sysMirrorReportSink = sysMirrorReportSink,
                 )
             }
         }

@@ -1,5 +1,5 @@
 /**
- * Application module Gradle build script (`ENG-OS-M0`, `ENG-EXP-REBUILD`).
+ * Application module Gradle build script (`ENG-OS-M0`, `ENG-EXP-REBUILD`, `ENG-M3`).
  *
  * Attribution:
  * - Android Open Source Project / AndroidX Jetpack (`com.android.application:9.5.0`,
@@ -12,6 +12,11 @@
  *   (`https://github.com/JetBrains/kotlin`).
  * - Chris Banes `Haze` (`dev.chrisbanes.haze:haze:2.1.0`, `dev.chrisbanes.haze:haze-glass:2.1.0`):
  *   Copyright (C) Chris Banes, Apache License 2.0 (`https://github.com/chrisbanes/haze`).
+ * - Google Services Gradle Plugin (`com.google.gms:google-services:4.6.0`) and Google Firebase
+ *   Android SDK (`com.google.firebase:firebase-bom:35.2.0` — `firebase-ai`,
+ *   `firebase-appcheck-playintegrity`, `firebase-appcheck-debug`, `firebase-firestore`,
+ *   `firebase-config`): Copyright (C) Google LLC, Apache License 2.0
+ *   (`https://github.com/firebase/firebase-android-sdk`).
  */
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -19,6 +24,10 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
+}
+
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 val appName = "WithOrWithoutIt"
@@ -94,6 +103,8 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/DEPENDENCIES"
+            excludes += "/META-INF/INDEX.LIST"
         }
     }
 }
@@ -108,6 +119,10 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
     implementation(composeBom)
     testImplementation(composeBom)
+
+    val firebaseBom = platform("com.google.firebase:firebase-bom:35.2.0")
+    implementation(firebaseBom)
+    testImplementation(firebaseBom)
 
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
@@ -127,6 +142,12 @@ dependencies {
 
     implementation("dev.chrisbanes.haze:haze:2.1.0")
     implementation("dev.chrisbanes.haze:haze-glass:2.1.0")
+
+    implementation("com.google.firebase:firebase-ai")
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    implementation("com.google.firebase:firebase-appcheck-debug")
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-config")
 
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")

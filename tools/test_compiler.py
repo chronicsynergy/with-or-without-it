@@ -203,13 +203,52 @@ class CompilerSyntheticSuiteTests(unittest.TestCase):
 
     def test_live_model_block_in_app_02(self) -> None:
         written = compiler.compile_all(self.raw_dir, self.out_dir)
-        app02 = json.loads(written["app_02_live_terminal"].read_text(encoding="utf-8"))
-        live_nodes = [n for n in app02["nodes"] if n["type"] == "live_model"]
+        app02_bytes = written["app_02_live_terminal"].read_bytes()
+        app02 = json.loads(app02_bytes.decode("utf-8"))
+        nodes = app02["nodes"]
+
+        boot_jargon = [n for n in nodes if n["type"] == "boot_jargon"]
+        boot_ascii = [n for n in nodes if n["type"] == "boot_ascii"]
+        boot_sinscript = [n for n in nodes if n["type"] == "boot_sinscript"]
+        boot_callouts = [n for n in nodes if n["type"] == "boot_callout"]
+        terminal_cmds = [n for n in nodes if n["type"] == "terminal_cmd"]
+        live_nodes = [n for n in nodes if n["type"] == "live_model"]
+
+        self.assertGreaterEqual(len(boot_jargon), 10)
+        self.assertGreaterEqual(len(boot_ascii), 5)
+        for blk in boot_ascii:
+            self.assertLessEqual(blk["max_columns"], 34)
+            self.assertTrue(6 <= blk["row_count"] <= 14)
+
+        self.assertEqual(len(boot_sinscript), 6)
+        self.assertAlmostEqual(boot_sinscript[0]["weight"], 0.22, places=3)
+        self.assertAlmostEqual(sum(n["weight"] for n in boot_sinscript), 1.0, places=3)
+        for bs in boot_sinscript:
+            self.assertTrue(all(0xE000 <= ord(c) <= 0xE07F for c in bs["text"]))
+        for leaked in (b"WELCOME TO SCAARD", b"OBEY / YIELD / BLEED"):
+            self.assertNotIn(leaked, app02_bytes)
+
+        self.assertEqual(
+            [c["text"] for c in boot_callouts],
+            ["you paused the recording.", "frame 0x16 captured.", "i can see you"],
+        )
+
+        latch_steps = sorted(c["latch_step"] for c in terminal_cmds if c["latch_step"] is not None)
+        self.assertEqual(latch_steps, [1, 2, 3])
+        root_cmds = {m for c in terminal_cmds if c["requires_root"] for m in c["match"]}
+        self.assertTrue({"whoami", "speakers", "ls", "cat"}.issubset(root_cmds))
+
         self.assertEqual(len(live_nodes), 1)
         live = live_nodes[0]
         self.assertEqual(live["speaker_id"], "Speaker_Terminal")
         self.assertTrue(live["await_user_input"])
-        self.assertEqual(len(live["context_rules"]), 2)
+        self.assertGreaterEqual(len(live["context_rules"]), 2)
+        self.assertEqual(
+            set(live["persona_templates"].keys()),
+            {"m1rro8", "spade", "club", "diamond", "heart"},
+        )
+        self.assertIn("root_system_prompt", live)
+        self.assertTrue(live["root_system_prompt"].strip())
 
 
 class CompilerErrorHandlingTests(unittest.TestCase):

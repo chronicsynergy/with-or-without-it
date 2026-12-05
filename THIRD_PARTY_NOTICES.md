@@ -277,7 +277,7 @@ For further information, contact: tavmjong @ free . fr.
   - **AndroidX Activity (`androidx.activity:activity-compose`):** `1.13.0` (`enableEdgeToEdge`, `OnBackPressedDispatcher` / `BackHandler`).
   - **AndroidX Lifecycle (`androidx.lifecycle:lifecycle-runtime-ktx`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-ktx`, `lifecycle-viewmodel-compose`):** `2.11.1` (`ViewModel`, `SavedStateHandle`, `createSavedStateHandle`, lifecycle-scoped `StateFlow` collection).
   - **AndroidX Core (`androidx.core:core-ktx`):** `1.19.1` (`androidx.core.util.AtomicFile`, `WindowInsetsControllerCompat`, `WindowInsetsCompat` (`displayCutout`, `ime`)).
-  - **Android Platform Runtime APIs (`compileSdk 37.1` / `targetSdk 37` [Android 17]):** `android.graphics.RuntimeShader` (`AGSL`), `android.hardware.display.DisplayManager`, `android.media.SoundPool`, `android.os.VibratorManager` / `android.os.Vibrator`, `android.hardware.Sensor.TYPE_HINGE_ANGLE`, `java.security.KeyStore` + `android.security.keystore.KeyGenParameterSpec` (`AndroidKeyStore` hardware-backed `AES/GCM/NoPadding`), `android.net.ConnectivityManager` (`NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED`).
+  - **Android Platform Runtime APIs (`compileSdk 37.1` / `targetSdk 37` [Android 17]):** `android.graphics.RuntimeShader` (`AGSL`), `android.hardware.display.DisplayManager`, `android.media.SoundPool`, `android.os.VibratorManager` / `android.os.Vibrator` / `android.os.VibrationEffect.Composition` (`PRIMITIVE_CLICK`, `PRIMITIVE_TICK`, `PRIMITIVE_THUD`, `PRIMITIVE_LOW_TICK` + `createOneShot` fallback), `android.hardware.Sensor.TYPE_HINGE_ANGLE`, `java.security.KeyStore` + `android.security.keystore.KeyGenParameterSpec` (`AndroidKeyStore` hardware-backed `AES/GCM/NoPadding`), `android.net.ConnectivityManager` (`NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED`).
   - **AndroidX Test (`androidx.test:core:1.7.0`, `androidx.test.ext:junit:1.3.0`, `androidx.compose.ui:ui-test-junit4`, `androidx.compose.ui:ui-test-manifest`):** Local JVM/UI verification harness (`src/test/`).
 
 ### 3.2 JetBrains Kotlin, Coroutines & Serialization
@@ -305,12 +305,23 @@ For further information, contact: tavmjong @ free . fr.
 - **Gradle Build Tool (`9.6.1` Wrapper):** Copyright (C) Gradle Inc. (`https://gradle.org/`), licensed under the Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`).
 - **Python 3 Standard Library (`tools/compile_scripts.py`, `tools/gate_check.py`):** Copyright (C) Python Software Foundation (`https://www.python.org/`), Python Software Foundation License Version 2 (`0` third-party `pip` packages).
 
-### 3.5 Planned Cloud AI & Attestation Dependencies (`ENG-M3`)
-- **Google Firebase Android SDK (`com.google.firebase:firebase-bom:35.2.0` — `firebase-ai`, `firebase-appcheck-playintegrity`, `firebase-firestore`):**
+### 3.5 Cloud AI, Attestation, Moderation & Remote Config Dependencies (`ENG-M3` Active Stack)
+- **Google Services Gradle Plugin (`com.google.gms:google-services:4.6.0`):**
   - **Copyright Holder:** Copyright (C) Google LLC
-  - **Upstream URLs:** `https://github.com/firebase/firebase-android-sdk`, `https://firebase.google.com/docs/ai-logic`, `https://firebase.google.com/docs/app-check`
+  - **Upstream URL:** `https://github.com/google/play-services-plugins`
+  - **License:** Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`)
+  - **Conditional Build Binding:** Declared in `/build.gradle.kts` (`apply false`) and applied in `/app/build.gradle.kts` strictly when untracked `app/google-services.json` is present on disk (`0` secret files tracked in Git).
+- **Google Firebase Android SDK (`com.google.firebase:firebase-bom:35.2.0` — Verified Gradle Resolution):**
+  - **Copyright Holder:** Copyright (C) Google LLC
+  - **Upstream URLs:** `https://github.com/firebase/firebase-android-sdk`, `https://firebase.google.com/docs/ai-logic`, `https://firebase.google.com/docs/app-check`, `https://firebase.google.com/docs/remote-config`
   - **License:** Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`) for open-source `firebase-android-sdk` client modules; Google Play Services / Play Integrity provider artifacts governed by applicable Google APIs client distribution terms.
-  - **Architectural Binding (`INV-04`, `ENG-M3`):** Default zero-key cloud inference for `Micro App 02` (`SYS.MIRROR`) using `Play Integrity` attestation + replay protection, server-side `template-only` prompts, per-user rate limits, spend caps, and write-only Firestore `ai_reports` (`0` hardcoded or embedded API keys in `.apk`/`.aab`/repository).
+  - **Verified Resolved Artifacts (`ENG-M3`):**
+    - `com.google.firebase:firebase-ai:18.2.0` (`Firebase.ai` / `TemplateGenerativeModel` server-managed Dotprompt templates)
+    - `com.google.firebase:firebase-appcheck-playintegrity:20.1.0` (`PlayIntegrityAppCheckProviderFactory` for release attestation)
+    - `com.google.firebase:firebase-appcheck-debug:20.1.0` (`DebugAppCheckProviderFactory`, instantiated strictly when `BuildConfig.DEBUG == true`)
+    - `com.google.firebase:firebase-firestore:27.2.0` (write-only anonymized `ai_reports` moderation collection; `0` PII)
+    - `com.google.firebase:firebase-config:24.0.1` (`Firebase.remoteConfig` optional `sys_mirror_live_overrides` non-compliance overlay)
+  - **Architectural Binding (`INV-04`, `ENG-M3`):** Default zero-key cloud inference for `Micro App 02` (`SYS.MIRROR`) using `Play Integrity` attestation + replay protection, server-side `template-only` prompts, write-only Firestore `ai_reports`, and non-compliance Remote Config overrides (`0` hardcoded or embedded API keys in `.apk`/`.aab`/repository).
 
 ---
 
