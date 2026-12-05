@@ -1457,6 +1457,17 @@ class FakeOsViewModel(
         syncFromPersistence()
     }
 
+    fun updateCartridgeFlag(key: String, value: String) {
+        val cleanKey = key.trim()
+        if (cleanKey.isEmpty()) return
+        updateWorldState { current ->
+            current.copy(cartridgeFlags = current.cartridgeFlags + (cleanKey to value))
+        }
+        viewModelScope.launch {
+            persistenceRepository.putCartridgeFlag(key = cleanKey, value = value)
+        }
+    }
+
     suspend fun removeCartridgeFlag(key: String) {
         persistenceRepository.removeCartridgeFlag(key = key)
         syncFromPersistence()
@@ -1609,6 +1620,7 @@ class FakeOsViewModel(
         const val FLAG_UNLOCK_RETRO_WIN95: String = "unlock_retro_win95"
         const val FLAG_LOCAL_AI_REPORTS_COUNT: String = "local_ai_reports_count"
         const val FLAG_LAST_AI_REPORT_LEN: String = "last_ai_report_len"
+        const val FLAG_APP_01_CURSOR: String = "app_01_cursor"
 
         private const val PARCEL_HEADER_OVERHEAD_BYTES: Int = 256
         private const val MAX_TRANSIENT_TAB_UTF8_BYTES: Int = 4_096

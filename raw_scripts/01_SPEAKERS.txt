@@ -48,3 +48,19 @@ Font: mono
 Size: shout
 Align: left
 Speed: instant
+
+[Speaker_Mono]
+Name: NONE
+Color: #7FD1AE
+Font: mono
+Size: normal
+Align: left
+Speed: measured
+
+[Speaker_Galactic]
+Name: NONE
+Color: #A8DADC
+Font: galactic
+Size: normal
+Align: left
+Speed: fast

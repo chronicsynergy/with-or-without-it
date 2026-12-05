@@ -56,6 +56,12 @@ Crush layout density test line two.
 Scatter layout coordinate test line one.
 Scatter layout coordinate test line two.
 
+@layout stream
+[Speaker_Mono]
+Mixed font baseline probe: {{sinscript: SINSCRIPT_SPAN_01}} and  aligned. // SECRET_DO_NOT_LEAK: mixed font note
+[Speaker_Galactic]
+
+
 @space abyss
 @clock 18:22
 @haptic heartbeat

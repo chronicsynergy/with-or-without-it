@@ -146,10 +146,12 @@ class FakePhoneShellUiTest {
         composeRule.onNodeWithTag("settings_back_button").performClick()
         composeRule.onNodeWithTag("home_grid_screen").assertIsDisplayed()
 
-        // 7. Slot 01 now opens [M3 STAGE READY: APP_01] and navigates back cleanly
+        // 7. Slot 01 now opens EndReaderApp (ENG-M4) and navigates back cleanly
         composeRule.onNodeWithTag("app_slot_01").performClick()
         composeRule.onNodeWithTag("stage_ready_app_01").assertIsDisplayed()
-        composeRule.onNodeWithText("[M3 STAGE READY: APP_01]").assertIsDisplayed()
+        composeRule.onNodeWithTag("app01_pure_black_canvas").assertIsDisplayed()
+        composeRule.onNodeWithTag("end_reader_tap_catcher").performClick()
+        composeRule.onNodeWithText("Synthetic stream calibration", substring = true).assertIsDisplayed()
         composeRule.onNodeWithTag("stage_back_button").performClick()
         composeRule.onNodeWithTag("home_grid_screen").assertIsDisplayed()
 

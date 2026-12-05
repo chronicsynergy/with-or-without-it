@@ -54,6 +54,24 @@
       "size": "shout",
       "align": "left",
       "speed": "instant"
+    },
+    "Speaker_Mono": {
+      "id": "Speaker_Mono",
+      "name": null,
+      "color": "#7FD1AE",
+      "font": "mono",
+      "size": "normal",
+      "align": "left",
+      "speed": "measured"
+    },
+    "Speaker_Galactic": {
+      "id": "Speaker_Galactic",
+      "name": null,
+      "color": "#A8DADC",
+      "font": "galactic",
+      "size": "normal",
+      "align": "left",
+      "speed": "fast"
     }
   }
 }

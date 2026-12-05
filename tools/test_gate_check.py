@@ -195,8 +195,12 @@ class GateCheckTest(unittest.TestCase):
         )
         self.assertEqual(gate_check.check_governance_and_caps(self.tmp_dir), [])
 
-        # Exceeding 8,192-byte cap on ROADMAP.md still fails
-        (self.tmp_dir / "ROADMAP.md").write_text("r" * 8192, encoding="utf-8")
+        # ROADMAP.md up to < 16,384 bytes (including > 8,192 bytes) passes cap check
+        (self.tmp_dir / "ROADMAP.md").write_text("r" * 12000, encoding="utf-8")
+        self.assertEqual(gate_check.check_governance_and_caps(self.tmp_dir), [])
+
+        # Exceeding 16,384-byte cap on ROADMAP.md fails
+        (self.tmp_dir / "ROADMAP.md").write_text("r" * 16384, encoding="utf-8")
         errs_cap = gate_check.check_governance_and_caps(self.tmp_dir)
         self.assertTrue(any("Byte cap exceeded on `ROADMAP.md`" in e for e in errs_cap))
 

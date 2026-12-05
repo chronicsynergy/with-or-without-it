@@ -13,7 +13,7 @@
 2. **Equal-Rank Peer Inversion:**
    - `THE COMMANDING END USER` is the sole bridge between equal-rank peer model instances (`Antigravity` and external web/search sessions).
    - `100%` of primary creative drafting (`raw_scripts_private/notes/`, `raw_scripts/`), specification updates, and code implementation execute locally inside `Antigravity` (`0` creative authoring lockouts; `0` narrative or terminal prose hardcoded in `.kt` or `.xml`). External web/search cross-referencing is invoked solely at `THE COMMANDING END USER`'s discretion.
-   - Refinements to `/docs/ARCHITECTURE_BLUEPRINT.md` or `/ROADMAP.md` discovered during a milestone ship in the **same commit** (`0` standalone governance-only stages).
+   - Refinements to `/docs/ARCHITECTURE_BLUEPRINT.md` or `/ROADMAP.md` (`< 16,384` bytes / `16` KiB) discovered during a milestone ship in the **same commit** (`0` standalone governance-only stages).
 3. **Two-Tier Blocker Resolution:**
    - **Hard Halt (`0` Writes):** Triggers ONLY on security/privacy leaks, missing external Maven/Firebase credentials, or direct contradictions between active specifications.
    - **Soft Default (`Ship + Report`):** Layout/visual edge cases ship an isolated modular default behind `1` function/token and report `file:line` in completion output.

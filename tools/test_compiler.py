@@ -131,6 +131,14 @@ class CompilerSyntheticSuiteTests(unittest.TestCase):
             re.fullmatch(r"^#[0-9A-F]{6}$", speakers["Speaker_Terminal"]["color"])
         )
 
+        self.assertIn("Speaker_Mono", speakers)
+        self.assertIsNone(speakers["Speaker_Mono"]["name"])
+        self.assertEqual(speakers["Speaker_Mono"]["font"], "mono")
+
+        self.assertIn("Speaker_Galactic", speakers)
+        self.assertIsNone(speakers["Speaker_Galactic"]["name"])
+        self.assertEqual(speakers["Speaker_Galactic"]["font"], "galactic")
+
     def test_scramble_and_redact_store_strictly_integer_length(self) -> None:
         written = compiler.compile_all(self.raw_dir, self.out_dir)
         app01 = json.loads(written["app_01_end_reader"].read_text(encoding="utf-8"))
@@ -194,11 +202,24 @@ class CompilerSyntheticSuiteTests(unittest.TestCase):
 
         self.assertEqual(
             seen_span_types,
-            {"text", "bend", "pronoun", "pry", "anim", "size", "omit"},
+            {"text", "bend", "pronoun", "pry", "anim", "size", "omit", "sinscript"},
         )
         self.assertEqual(
             seen_omit_modes,
             {"scramble", "redact", "strike", "backspace", "system"},
+        )
+        raw_app01_bytes = written["app_01_end_reader"].read_bytes()
+        self.assertNotIn(b"SINSCRIPT_SPAN_01", raw_app01_bytes)
+        sinscript_spans = [
+            span
+            for node in nodes
+            if node["type"] == "utterance"
+            for span in node["spans"]
+            if span["type"] == "sinscript"
+        ]
+        self.assertEqual(len(sinscript_spans), 1)
+        self.assertTrue(
+            all(0xE000 <= ord(ch) <= 0xE07F for ch in sinscript_spans[0]["text"])
         )
 
     def test_live_model_block_in_app_02(self) -> None:

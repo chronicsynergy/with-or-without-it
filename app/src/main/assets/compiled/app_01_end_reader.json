@@ -444,46 +444,84 @@
       "layout": "scatter"
     },
     {
+      "type": "layout",
+      "mode": "stream",
+      "line": 59
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Mono",
+      "spans": [
+        {
+          "type": "text",
+          "text": "Mixed font baseline probe: "
+        },
+        {
+          "type": "sinscript",
+          "text": "",
+          "length": 17
+        },
+        {
+          "type": "text",
+          "text": " and  aligned."
+        }
+      ],
+      "line": 61,
+      "layout": "stream"
+    },
+    {
+      "type": "utterance",
+      "speaker_id": "Speaker_Galactic",
+      "spans": [
+        {
+          "type": "text",
+          "text": ""
+        }
+      ],
+      "line": 63,
+      "layout": "stream"
+    },
+    {
       "type": "space",
       "size": "abyss",
-      "line": 59
+      "line": 65
     },
     {
       "type": "clock",
       "time": "18:22",
-      "line": 60
+      "line": 66
     },
     {
       "type": "haptic",
       "pattern": "heartbeat",
-      "line": 61
+      "line": 67
     },
     {
       "type": "sound",
       "cue": "static",
       "respects_mute": true,
-      "line": 62
+      "line": 68
     },
     {
       "type": "screen",
       "effect": "shatter",
-      "line": 63
+      "line": 69
     },
     {
       "type": "pause",
       "seconds": 1.0,
       "duration_ms": 1000,
-      "line": 64
+      "line": 70
     },
     {
       "type": "screen",
       "effect": "clear",
-      "line": 65
+      "line": 71
     },
     {
       "type": "layout",
       "mode": "stream",
-      "line": 67
+      "line": 73
     },
     {
       "type": "utterance",
@@ -494,7 +532,7 @@
           "text": "End of synthetic calibration sequence."
         }
       ],
-      "line": 69,
+      "line": 75,
       "layout": "stream"
     }
   ]

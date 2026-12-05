@@ -123,6 +123,8 @@ import com.chronicsynergy.withorwithoutit.os.OsThemePolarity
 import com.chronicsynergy.withorwithoutit.os.StackBinderIcons
 import com.chronicsynergy.withorwithoutit.os.TransientOsUiFlags
 import com.chronicsynergy.withorwithoutit.os.WindowSlotMode
+import com.chronicsynergy.withorwithoutit.reader.AssetEndReaderScriptLoader
+import com.chronicsynergy.withorwithoutit.reader.EndReaderController
 import com.chronicsynergy.withorwithoutit.terminal.AiModerationReportPayload
 import com.chronicsynergy.withorwithoutit.terminal.AssetSysMirrorScriptLoader
 import com.chronicsynergy.withorwithoutit.terminal.SysMirrorAiGateway
@@ -194,10 +196,51 @@ fun FakePhoneShellApp(
 
     val latestOsWorldState = rememberUpdatedState(osWorldState)
     val latestOnNavigateBackToHome = rememberUpdatedState(onNavigateBackToHome)
+    val latestEffectiveMuted = rememberUpdatedState(
+        if (fakeOsViewModel != null) osWorldState.isMuted else uiState.isMuted,
+    )
+    val compiledEndReaderBundle = remember(context) {
+        AssetEndReaderScriptLoader(context.assets).load()
+    }
     val compiledSysMirrorScript = remember(context) {
         AssetSysMirrorScriptLoader(context.assets).load()
     }
     val effectiveHaptics = osHapticsController ?: NoOpOsHapticsController
+    val endReaderController = remember(
+        compiledEndReaderBundle,
+        effectiveHaptics,
+        fakeOsViewModel,
+    ) {
+        EndReaderController(
+            bundle = compiledEndReaderBundle,
+            haptics = effectiveHaptics,
+            isMutedProvider = { latestEffectiveMuted.value },
+            onPlaySoundCue = { cue ->
+                val sampleId = when (cue) {
+                    "tick" -> 1
+                    "latch-shut" -> 2
+                    "static" -> 3
+                    else -> 1
+                }
+                fakeOsViewModel?.playCartridgeSound(sampleId = sampleId, volume = 0.7f)
+            },
+            onPersistCursor = { nextIndex ->
+                fakeOsViewModel?.updateCartridgeFlag(
+                    key = FakeOsViewModel.FLAG_APP_01_CURSOR,
+                    value = nextIndex.toString(),
+                )
+            },
+            initialCursorRaw = latestOsWorldState.value.cartridgeFlags[FakeOsViewModel.FLAG_APP_01_CURSOR],
+        )
+    }
+    LaunchedEffect(
+        endReaderController,
+        osWorldState.cartridgeFlags[FakeOsViewModel.FLAG_APP_01_CURSOR],
+    ) {
+        endReaderController.syncPersistedCursor(
+            osWorldState.cartridgeFlags[FakeOsViewModel.FLAG_APP_01_CURSOR],
+        )
+    }
     val effectiveSysMirrorGateway = sysMirrorAiGateway ?: remember {
         object : SysMirrorAiGateway {
             override suspend fun generateReply(
@@ -387,7 +430,8 @@ fun FakePhoneShellApp(
     val renderSlotViewportContent: @Composable (String, () -> Unit) -> Unit = { activeAppId, onClose ->
         when (activeAppId) {
             FakeOsGridDefaults.ID_APP_01 -> {
-                MicroApp01StagePlaceholder(
+                EndReaderApp(
+                    controller = endReaderController,
                     enableBackHandler = false,
                     onBackToHome = onClose,
                 )
@@ -823,6 +867,7 @@ fun FakePhoneShellApp(
                             style = umbrellaStyle,
                             isDebugBuild = isDebugBuild,
                             simKeyTextFieldState = sharedSimKeyTextFieldState,
+                            endReaderController = endReaderController,
                             sysMirrorController = sysMirrorController,
                             sharedTransitionScope = this@SharedTransitionLayout,
                             onCloseWindow = {
@@ -1105,7 +1150,8 @@ fun FakePhoneShellApp(
                                 }
 
                                 PhoneRoute.StageReadyApp01 -> {
-                                    MicroApp01StagePlaceholder(
+                                    EndReaderApp(
+                                        controller = endReaderController,
                                         sharedTransitionScope = this@SharedTransitionLayout,
                                         animatedVisibilityScope = this@AnimatedContent,
                                         onBackToHome = onNavigateBackToHome,
@@ -1389,6 +1435,7 @@ private fun FullscreenCartridgeWindowHost(
     style: CompactOsUmbrellaStyle,
     isDebugBuild: Boolean,
     simKeyTextFieldState: TextFieldState,
+    endReaderController: EndReaderController,
     sysMirrorController: SysMirrorController,
     sharedTransitionScope: SharedTransitionScope,
     onCloseWindow: () -> Unit,
@@ -1418,7 +1465,8 @@ private fun FullscreenCartridgeWindowHost(
         ) {
             when (activeAppId) {
                 FakeOsGridDefaults.ID_APP_01 -> {
-                    MicroApp01StagePlaceholder(
+                    EndReaderApp(
+                        controller = endReaderController,
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = this@AnimatedContent,
                         onBackToHome = onCloseWindow,
@@ -2832,73 +2880,6 @@ private fun ExpressiveTuningControlRow(
             valueRange = valueRange,
             modifier = Modifier.fillMaxWidth(),
         )
-    }
-}
-
-/**
- * `INV-02`: `Micro App 01` preserves a pure `#000000` pitch-black canvas (`0` headers/avatars/chrome).
- */
-@Composable
-private fun MicroApp01StagePlaceholder(
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
-    enableBackHandler: Boolean = true,
-    onBackToHome: () -> Unit,
-) {
-    BackHandler(enabled = enableBackHandler, onBack = onBackToHome)
-    val sharedModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-        Modifier.expressiveSharedBounds(
-            sharedTransitionScope = sharedTransitionScope,
-            animatedVisibilityScope = animatedVisibilityScope,
-            key = "slot_01_bounds",
-            clipShape = RoundedCornerShape(0.dp),
-        )
-    } else {
-        Modifier
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(sharedModifier)
-            .background(Color.Black)
-            .padding(24.dp)
-            .testTag("stage_ready_app_01"),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            modifier = Modifier
-                .background(Color.Black)
-                .padding(horizontal = 20.dp, vertical = 28.dp)
-                .testTag("app01_pure_black_canvas"),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = "[M3 STAGE READY: APP_01]",
-                color = PhoneColors.PrimaryInk,
-                fontFamily = AppFontFamilies.Mono,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-            OutlinedButton(
-                onClick = onBackToHome,
-                modifier = Modifier.testTag("stage_back_button"),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, PhoneColors.HairlineBorder),
-            ) {
-                Text(
-                    text = "BACK TO HOME",
-                    color = PhoneColors.PrimaryInk,
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 12.sp,
-                )
-            }
-        }
     }
 }
 

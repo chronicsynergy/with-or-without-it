@@ -2,7 +2,7 @@
 
 - **Document Classification:** `RELEASE-1 ADAPTIVE FAKE OS, MATERIAL 3 EXPRESSIVE 1.5.0, AGNOSTIC CARTRIDGE & MICRO-APP SPECIFICATION`
 - **Temporal State Tag:** `SEALED — CONTINUOUSLY RE-OPENABLE UPON NEW UPSTREAM STANDARDS OR EMPIRICAL EVIDENCE`
-- **Canonical Lexicon Binding (`LEX-00`–`LEX-54`):** Incorporates `LEX-00`–`LEX-54` strictly by reference to `/docs/governance/END_USER_TOS.md` (`ARTICLE II`).
+- **Canonical Lexicon Binding (`LEX-00`–`LEX-54`):** Incorporates `LEX-00`–`LEX-54` strictly by reference to `/docs/governance/END_USER_TOS.md` (`ARTICLE II`). Synchronized with `/ROADMAP.md` (`< 16,384` bytes / `16` KiB).
 
 ---
 
@@ -71,7 +71,7 @@ All Fake OS Umbrella surfaces (excluding static `#000000` / `#FFFFFF` / `0%`-sat
    - Exempt from OS Light/Dark polarity and Theme Skins. Renders as a `#000000` single-column, left-aligned stdout terminal (`0` chat bubbles, `0` blur, `0` aurora/halftone shaders, `0` luminous pills, `0` morphing indicators) using `mono.ttf` + `MixedTerminalLineHeightStyle`, `TextFieldState` `sys@m1rro8:~$ █` / `sys@m1rro8:~# █` (`530ms` draw-phase cursor), `2,000ms` `3`-phase clashing-color boot + `120Hz` draw-phase `3`-script `§k` scramble + `6`-tap `[IRQ_06]` freeze latch, `65%/20%/15%` selective-amnesia `10`-turn RAM buffer, `1..4`-turn Suit Persona leases, and consecutive `OBEY -> YIELD -> BLEED` `"card_spades_02"` unlock.
    - Includes a hardcoded `#FFFFFF` `5,000ms` onboarding disclaimer modal (`#000000` `sans.ttf`), a pinned `40dp` `SYS.MIRROR [FICTIONAL AI]  [ REPORT AI ]  [ ? ]` bar, Mute-aware `OsHapticsController` (`VibratorManager` / `Vibrator` `VibrationEffect.Composition` + `createOneShot` fallback; `0` `.ogg`/`.mp3` files), and immediate `/report` quarantine (`[STDOUT FRAME QUARANTINED — REF 0x...]`).
 2. **`Micro App 01` (`APP_01` — `ENG-M4`):**
-   - Unlabeled dark-bubble icon opening onto a permanent `#000000` pitch-black canvas (`0` headers, `0` avatars, `0` chrome when `Name: NONE`). Executes `@layout`, `@pause`, `@space`, Mute-governed `@sound`/`@haptic`, and `120Hz` inline `{{...}}` primitives.
+   - Unlabeled `#000000` dark-bubble icon (`Slot 01`, `label = ""`) mounting `EndReaderApp` onto an isolated `#000000` pitch-black viewport (`0` Haze glass, `0` Aurora/Sparkle shaders, `0` `RetroWin95` bevel bleed, `0` speaker headers/avatars/chrome when `Name: NONE`, `32dp` top-end `×` exit + `↺` reset). Renders compiled `app_01_end_reader.json` + `speakers.json` (`@layout`, `@pause`, `@space`, `@interrupt`, `@require tap`, `@screen`, Mute-aware `OsHapticsController` `@haptic`/`@sound`, `MixedTerminalLineHeightStyle`, `120Hz` draw-phase `3`-script `§k` `scramble N`, `redact N`, `bend`, `pronoun`, `pry`) and persists cursor in `ArgPersistenceRepository.cartridgeFlags["app_01_cursor"]`.
 3. **`STACK` (`Slot 03` — `ENG-M5`):**
    - `0%`-saturation (`#0A0A0C`–`#FFFFFF` grayscale/achromatic spectrum) Liquid Expressive procedural `Canvas` `54`-card binder and `3D` pack opener (`0` raster art). `100%` of `54` cards are obtainable on the zero-key free path.
 4. **Firebase BoM `35.2.0`, Remote Config & Optional `"SIM & Network"` Override (`INV-04`):**
