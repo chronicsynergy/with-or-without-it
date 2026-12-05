@@ -41,6 +41,7 @@ data class PersistedArgWorldState(
     val folders: List<PersistedFolder> = emptyList(),
     val skinMode: OsSkinMode = OsSkinMode.WhiteLightExpressive,
     val themePolarity: OsThemePolarity = OsThemePolarity.SystemDynamic,
+    val expressiveTuning: ExpressiveTuningConfig = ExpressiveTuningConfig(),
     val isMuted: Boolean = false,
     val cartridgeFlags: Map<String, String> = emptyMap(),
     val openedPendingCards: Set<String> = emptySet(),
@@ -86,6 +87,7 @@ interface ArgPersistenceRepository {
     )
     suspend fun setSkinMode(skinMode: OsSkinMode)
     suspend fun setThemePolarity(polarity: OsThemePolarity)
+    suspend fun setExpressiveTuning(tuning: ExpressiveTuningConfig)
     suspend fun setMuted(isMuted: Boolean)
     suspend fun putCartridgeFlag(key: String, value: String)
     suspend fun removeCartridgeFlag(key: String)
@@ -214,6 +216,10 @@ class AtomicFileArgPersistenceRepository(
 
     override suspend fun setThemePolarity(polarity: OsThemePolarity) {
         mutateLocked { it.copy(themePolarity = polarity) }
+    }
+
+    override suspend fun setExpressiveTuning(tuning: ExpressiveTuningConfig) {
+        mutateLocked { it.copy(expressiveTuning = tuning) }
     }
 
     override suspend fun setMuted(isMuted: Boolean) {

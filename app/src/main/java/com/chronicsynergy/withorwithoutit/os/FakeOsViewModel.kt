@@ -954,7 +954,35 @@ class FakeOsViewModel(
     }
 
     fun updateExpressiveTuning(tuning: ExpressiveTuningConfig) {
-        updateWorldState { it.copy(expressiveTuning = tuning) }
+        val sanitized = tuning.copy(
+            spatialFastDamping = tuning.spatialFastDamping.coerceIn(0.40f, 1.0f),
+            spatialDefaultDamping = tuning.spatialDefaultDamping.coerceIn(0.45f, 1.0f),
+            spatialSlowDamping = tuning.spatialSlowDamping.coerceIn(0.45f, 1.0f),
+            effectsCriticalDamping = 1.0f,
+            backdropBlurRadiusDp = tuning.backdropBlurRadiusDp.coerceIn(0f, 40f),
+            pointerFieldIntensity = tuning.pointerFieldIntensity.coerceIn(0f, 2f),
+            whiteLightIgnitionGain = tuning.whiteLightIgnitionGain.coerceIn(0f, 2f),
+        )
+        updateWorldState { it.copy(expressiveTuning = sanitized) }
+        viewModelScope.launch {
+            persistenceRepository.setExpressiveTuning(sanitized)
+        }
+    }
+
+    suspend fun submitLocalAiReport(snippet: String): Boolean {
+        val clean = snippet.trim()
+        if (clean.isEmpty()) return false
+        val currentCount = _worldState.value.cartridgeFlags[FLAG_LOCAL_AI_REPORTS_COUNT]?.toIntOrNull() ?: 0
+        persistenceRepository.putCartridgeFlag(
+            key = FLAG_LOCAL_AI_REPORTS_COUNT,
+            value = (currentCount + 1).toString(),
+        )
+        persistenceRepository.putCartridgeFlag(
+            key = FLAG_LAST_AI_REPORT_LEN,
+            value = clean.length.toString(),
+        )
+        syncFromPersistence()
+        return true
     }
 
     suspend fun setMuted(isMuted: Boolean) {
@@ -1470,6 +1498,7 @@ class FakeOsViewModel(
         return base.copy(
             skinMode = persisted.skinMode,
             themePolarity = persisted.themePolarity,
+            expressiveTuning = persisted.expressiveTuning,
             isMuted = persisted.isMuted,
             homeGridIcons = homeIcons,
             folders = uiFolders,
@@ -1577,6 +1606,9 @@ class FakeOsViewModel(
         const val KEY_IS_APP_DRAWER_OPEN: String = "os_is_app_drawer_open"
         const val KEY_ACTIVE_SETTINGS_TAB: String = "os_active_settings_tab"
         const val UNOPENED_PACK_NOTIFICATION_TITLE: String = "1 UNOPENED PACK"
+        const val FLAG_UNLOCK_RETRO_WIN95: String = "unlock_retro_win95"
+        const val FLAG_LOCAL_AI_REPORTS_COUNT: String = "local_ai_reports_count"
+        const val FLAG_LAST_AI_REPORT_LEN: String = "last_ai_report_len"
 
         private const val PARCEL_HEADER_OVERHEAD_BYTES: Int = 256
         private const val MAX_TRANSIENT_TAB_UTF8_BYTES: Int = 4_096

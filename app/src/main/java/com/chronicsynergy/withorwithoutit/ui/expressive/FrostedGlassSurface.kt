@@ -1,9 +1,22 @@
+/**
+ * `Haze 2.1.0` live backdrop refraction glass containment surfaces (`ENG-EXP-REBUILD`, `INV-02`, `INV-03`).
+ *
+ * Replaces `100%` of legacy foreground-only blur fakes with genuine `dev.chrisbanes.haze:haze:2.1.0`
+ * + `dev.chrisbanes.haze:haze-glass:2.1.0` backdrop sampling (`HazeInput.Sources(hazeState)` +
+ * `Modifier.hazeGlass`) when `OsSkinMode.WhiteLightExpressive` is active, and applies `0` Haze blur
+ * plus crisp `2dp` `win95BevelBorder` when `OsSkinMode.RetroWin95` is active.
+ *
+ * Attribution:
+ * - Chris Banes `Haze` (`dev.chrisbanes.haze:haze:2.1.0`, `dev.chrisbanes.haze:haze-glass:2.1.0`;
+ *   `HazeState`, `HazeInput.Sources`, `Modifier.hazeGlass`, `GlassStyle`, `OpticalSizeValue`):
+ *   Copyright (C) Chris Banes, Apache License 2.0 (`https://github.com/chrisbanes/haze`).
+ * - Jetpack Compose UI / Foundation / Semantics:
+ *   Copyright (C) The Android Open Source Project, Apache License 2.0
+ *   (`https://developer.android.com/jetpack/compose`).
+ */
 package com.chronicsynergy.withorwithoutit.ui.expressive
 
-import android.graphics.RenderEffect as AndroidRenderEffect
-import android.graphics.Shader
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -12,16 +25,28 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.chronicsynergy.withorwithoutit.os.ExpressiveTuningConfig
+import com.chronicsynergy.withorwithoutit.os.OsSkinMode
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.OpticalSizeValue
+import dev.chrisbanes.haze.glass.hazeGlass
+
+val LocalFakeOsHazeState = compositionLocalOf<HazeState?> { null }
+val LocalOsSkinMode = compositionLocalOf { OsSkinMode.WhiteLightExpressive }
+val LocalExpressiveTuning = compositionLocalOf { ExpressiveTuningConfig() }
+
+val HazeGlassActiveSemanticsKey = SemanticsPropertyKey<Boolean>("HazeGlassActive")
 
 enum class GlassRenderMode {
     API31_HARDWARE_RENDER_EFFECT,
@@ -36,110 +61,109 @@ fun resolveGlassRenderMode(sdkInt: Int = Build.VERSION.SDK_INT): GlassRenderMode
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.S)
-private object Api31BlurRenderEffectHelper {
-    fun createBlurEffect(radiusPx: Float): RenderEffect? {
-        if (radiusPx <= 0.5f) return null
-        return runCatching {
-            AndroidRenderEffect.createBlurEffect(
-                radiusPx,
-                radiusPx,
-                Shader.TileMode.DECAL,
-            ).asComposeRenderEffect()
-        }.getOrNull()
-    }
-}
-
-fun Modifier.frostedBackdropBlur(
-    blurRadius: Dp = 16.dp,
+/**
+ * Applies genuine `Haze 2.1.0` `Modifier.hazeGlass(input = HazeInput.Sources(hazeState), ...)`
+ * when `skinMode == OsSkinMode.WhiteLightExpressive` and a live `HazeState` is present.
+ * Applies `0` Haze blur nodes when `skinMode == OsSkinMode.RetroWin95`.
+ */
+fun Modifier.expressiveHazeGlass(
+    hazeState: HazeState?,
+    shape: RoundedCornerShape = RoundedCornerShape(20.dp),
+    skinMode: OsSkinMode = OsSkinMode.WhiteLightExpressive,
+    blurRadius: Dp = 24.dp,
+    tintColor: Color = ExpressivePalette.GlassTint,
+    surfaceAlpha: Float = 0.72f,
+    specularIntensity: Float = 0.55f,
     sdkInt: Int = Build.VERSION.SDK_INT,
 ): Modifier {
-    if (resolveGlassRenderMode(sdkInt) != GlassRenderMode.API31_HARDWARE_RENDER_EFFECT) {
+    if (skinMode == OsSkinMode.RetroWin95) {
         return this
     }
-    if (blurRadius <= 0.dp) {
+    if (hazeState == null || blurRadius <= 0.dp) {
         return this
     }
-    return this.graphicsLayer {
-        val px = blurRadius.toPx()
-        if (px > 0.5f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val effect = Api31BlurRenderEffectHelper.createBlurEffect(px)
-            if (effect != null) {
-                renderEffect = effect
-            }
+    val style = GlassStyle.regular.then {
+        shape(shape)
+        optics {
+            copy(blurRadius = OpticalSizeValue.Fixed(blurRadius))
         }
+        backgroundColor(tintColor.copy(alpha = surfaceAlpha.coerceIn(0f, 1f)))
+        tint(tintColor.copy(alpha = (surfaceAlpha * 0.35f).coerceIn(0f, 0.55f)))
+        specularIntensity(
+            if (resolveGlassRenderMode(sdkInt) == GlassRenderMode.API31_HARDWARE_RENDER_EFFECT) {
+                specularIntensity
+            } else {
+                specularIntensity * 0.5f
+            }
+        )
     }
+    return this
+        .semantics {
+            set(HazeGlassActiveSemanticsKey, true)
+        }
+        .hazeGlass(
+            input = HazeInput.Sources(hazeState),
+            style = style,
+        )
 }
 
 @Composable
 fun FrostedGlassSurface(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(16.dp),
-    blurRadius: Dp = 16.dp,
+    shape: Shape = RoundedCornerShape(20.dp),
+    blurRadius: Dp = LocalExpressiveTuning.current.backdropBlurRadiusDp.dp,
     sdkInt: Int = Build.VERSION.SDK_INT,
     borderColor: Color = ExpressivePalette.GlassRimLight.copy(alpha = 0.44f),
     tintColor: Color = ExpressivePalette.GlassTint,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    hazeState: HazeState? = LocalFakeOsHazeState.current,
+    skinMode: OsSkinMode = LocalOsSkinMode.current,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    if (skinMode == OsSkinMode.RetroWin95) {
+        Box(
+            modifier = modifier
+                .background(Win95Palette.ChromeSilver)
+                .win95BevelBorder(sunken = false)
+                .padding(contentPadding),
+            content = content,
+        )
+        return
+    }
+
+    val roundedShape = (shape as? RoundedCornerShape) ?: RoundedCornerShape(20.dp)
     val renderMode = resolveGlassRenderMode(sdkInt)
-    val rimBrush = Brush.verticalGradient(
-        colors = listOf(
-            borderColor,
-            borderColor.copy(alpha = 0.18f),
-        ),
-    )
+    val fallbackAlpha = if (renderMode == GlassRenderMode.API31_HARDWARE_RENDER_EFFECT) 0.72f else 0.90f
+
+    val glassModifier = if (hazeState != null && blurRadius > 0.dp) {
+        Modifier
+            .expressiveHazeGlass(
+                hazeState = hazeState,
+                shape = roundedShape,
+                skinMode = skinMode,
+                blurRadius = blurRadius,
+                tintColor = tintColor,
+                surfaceAlpha = fallbackAlpha,
+                sdkInt = sdkInt,
+            )
+            .clip(shape)
+    } else {
+        Modifier
+            .clip(shape)
+            .background(tintColor.copy(alpha = fallbackAlpha))
+    }
+
+    val borderModifier = if (borderColor != Color.Transparent) {
+        Modifier.border(width = 1.dp, color = borderColor, shape = shape)
+    } else {
+        Modifier
+    }
 
     Box(
         modifier = modifier
-            .clip(shape)
-            .border(width = 1.dp, brush = rimBrush, shape = shape),
-    ) {
-        if (renderMode == GlassRenderMode.API31_HARDWARE_RENDER_EFFECT) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .frostedBackdropBlur(blurRadius = blurRadius, sdkInt = sdkInt)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                tintColor.copy(alpha = 0.72f),
-                                tintColor.copy(alpha = 0.84f),
-                            ),
-                        ),
-                    ),
-            )
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = 0.06f),
-                                Color.Transparent,
-                                ExpressivePalette.CyanGlow.copy(alpha = 0.04f),
-                            ),
-                        ),
-                    ),
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                tintColor.copy(alpha = 0.90f),
-                                tintColor.copy(alpha = 0.95f),
-                            ),
-                        ),
-                    ),
-            )
-        }
-
-        Box(
-            modifier = Modifier.padding(contentPadding),
-            content = content,
-        )
-    }
+            .then(glassModifier)
+            .then(borderModifier)
+            .padding(contentPadding),
+        content = content,
+    )
 }

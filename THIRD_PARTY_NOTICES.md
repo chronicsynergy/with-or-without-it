@@ -161,7 +161,7 @@ For further information, contact: tavmjong @ free . fr.
 - **License:** Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`)
 - **Attributed Artifacts & Platform Modules:**
   - **Android Gradle Plugin (`com.android.application`):** `9.5.0` (with AGP Built-In Kotlin on Gradle `9.6.1`).
-  - **Jetpack Compose (`androidx.compose:compose-bom`, `ui`, `ui-graphics`, `ui-tooling-preview`, `animation`, `material3`):** `2026.11.01` (`material3` `1.5.0` governed directly by `compose-bom:2026.11.01`, `SharedTransitionLayout`, `FrameRateCategory.High` / `preferredFrameRate`, `LayerOutsets`, `Modifier.dropShadow`, `Modifier.innerShadow`, `ImageVector` / `PathBuilder`).
+  - **Jetpack Compose (`androidx.compose:compose-bom`, `ui`, `ui-graphics`, `ui-tooling-preview`, `animation`, `material3`):** `2026.11.01` (`material3` `1.5.0` governed directly by `compose-bom:2026.11.01`: `MaterialExpressiveTheme`, `MotionScheme.expressive()`, `MaterialShapes` `35`-polygon catalog, `*Emphasized` `Typography`, expanded `Shapes` `20dp`/`32dp`/`48dp`, `HorizontalFloatingToolbar`, `LinearWavyProgressIndicator`, `LoadingIndicator`; `ui`/`ui-graphics` `1.13.0`: `SharedTransitionLayout`, `FrameRateCategory.High` / `Modifier.preferredFrameRate`, `LayerOutsets`, `Modifier.dropShadow`, `Modifier.innerShadow`, `ImageVector` / `PathBuilder`).
   - **AndroidX Graphics-Shapes (`androidx.graphics:graphics-shapes`):** `1.1.0` (`RoundedPolygon`, `Morph`).
   - **AndroidX WindowManager (`androidx.window:window`):** `1.5.0` (`WindowSizeClass.BREAKPOINTS_V2`, `WindowMetricsCalculator`, `WindowInfoTracker`, `FoldingFeature` posture/crease bounds).
   - **Compose Material 3 Adaptive (`androidx.compose.material3.adaptive:adaptive`):** `1.3.0` (three-tier `Compact` / `Medium` / `Expanded` layout primitives).
@@ -184,8 +184,11 @@ For further information, contact: tavmjong @ free . fr.
 - **Author & Copyright Holder:** Copyright (C) Chris Banes (`https://chrisbanes.me/`)
 - **Upstream Repository:** `https://github.com/chrisbanes/haze`
 - **License:** Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`)
-- **Attributed Artifacts (`ENG-OS-M0` & `ENG-EXP-REBUILD`):**
-  - `dev.chrisbanes.haze:haze:2.1.0` and `dev.chrisbanes.haze:haze-glass:2.1.0` — Real Compose backdrop pixel sampling, multi-API frosted-glass blur containment, and progressive refraction layers inside the Fake OS Shell (`0` empty-node `RenderEffect` blur).
+- **Attributed Artifacts (`ENG-OS-M0` & `ENG-EXP-REBUILD` — Verified Maven Central Resolution):**
+  - `dev.chrisbanes.haze:haze:2.1.0` (resolved Android AAR: `dev.chrisbanes.haze:haze-android:2.1.0`)
+  - `dev.chrisbanes.haze:haze-glass:2.1.0` (resolved Android AAR: `dev.chrisbanes.haze:haze-glass-android:2.1.0`)
+  - Transitive runtime utility: `dev.chrisbanes.haze:haze-utils:2.1.0` (resolved Android AAR: `dev.chrisbanes.haze:haze-utils-android:2.1.0`)
+  - **Active APIs:** `rememberHazeState`, `Modifier.hazeSource`, `HazeInput.Sources`, `Modifier.hazeGlass`, `GlassStyle`, and `OpticalSizeValue.Fixed` — real Compose backdrop pixel sampling, multi-API frosted-glass blur containment, and progressive refraction layers inside `OsSkinMode.WhiteLightExpressive` (`0` foreground-only `Modifier.blur` glass fakes; `0` Haze blur when `OsSkinMode.RetroWin95` is active).
 
 ### 3.4 Local Unit & Robolectric Test Runners (`src/test/` Only — Not Packaged in Release APK)
 - **JUnit 4 (`junit:junit:4.13.2`):** Copyright (C) JUnit Contributors (`https://junit.org/junit4/`), licensed under the Eclipse Public License 1.0 (`https://www.eclipse.org/legal/epl-v10.html`).
@@ -213,7 +216,7 @@ The following external design systems, literary works, and mathematical referenc
 2. **Spring Physics & Hue-Shifted Spectral Energy Inspiration:** Conceptual reference to Google Material 3 Expressive spring physics (`MotionScheme`) and Google AI-Era hue-shifted spectral energy transitions (`https://m3.material.io/`), synthesized with dormant-at-rest white-light structural ignition (`"Sleeping Spark"` synthesis).
 3. **Classic Beveled Desktop Windowing Inspiration (`RetroWin95` Theme Skin):** Conceptual reference to 1990s beveled desktop windowing (`0dp` corners, `2px` light/shadow 3D bevels, `0` blur, `0ms` snap transitions), rendered entirely via procedural Compose `Canvas` strokes and bundled `DotGothic16` (`OFL-1.1`).
 4. ***Minecraft* End Poem & `§k` Scrambling Homage (`INV-02`, `INV-06`):** Literary homage to Julian Gough's *Minecraft* End Poem (dedicated to the public domain / `CC0` by Julian Gough in `2022`) and typographic homage to *Minecraft*'s width-matched `§k` obfuscated glyph cycling (`0` *Minecraft* assets, textures, or Mojang code included).
-5. **2D Signed Distance Field (`SDF`) Shader Mathematics:** Any 2D `SDF` formulas used in `AGSL` `RuntimeShader` implementations (such as 4-pointed star or rounded-box distance functions in `ENG-EXP-REBUILD`) MUST cite Inigo Quilez's published 2D distance function reference (`https://iquilezles.org/articles/distfunctions2d/`, Copyright Inigo Quilez, MIT License where reference code is adapted) in both `/THIRD_PARTY_NOTICES.md` and the implementing `.kt` file's KDoc header.
+5. **2D Signed Distance Field (`SDF`) Shader Mathematics (`ENG-EXP-REBUILD` Active Attribution):** 2D `SDF` formulas implemented in `ExpressiveShaders.kt` (`sdStar4` 4-pointed star and `sdRoundedBox` 2D cellular aperture) and `FourPointSparkleBounce.kt` cite Inigo Quilez's published 2D distance function reference (`https://iquilezles.org/articles/distfunctions2d/`, Copyright Inigo Quilez, MIT License where reference code is adapted) in both `/THIRD_PARTY_NOTICES.md` and each implementing `.kt` file's top-level KDoc header.
 
 ---
 

@@ -81,18 +81,26 @@ import com.chronicsynergy.withorwithoutit.os.FakeOsWorldState
 import com.chronicsynergy.withorwithoutit.os.GridCoordinate
 import com.chronicsynergy.withorwithoutit.os.HomeFolder
 import com.chronicsynergy.withorwithoutit.os.HomeGridIcon
+import com.chronicsynergy.withorwithoutit.os.OsSkinMode
 import com.chronicsynergy.withorwithoutit.os.StackBinderIcons
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellUiState
 import com.chronicsynergy.withorwithoutit.ui.RejectedSlotPulse
 import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressiveMotionTokens
 import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressivePalette
 import com.chronicsynergy.withorwithoutit.ui.expressive.FrostedGlassSurface
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalExpressiveTuning
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalFakeOsHazeState
 import com.chronicsynergy.withorwithoutit.ui.expressive.Slot22GhostCorruptionBackdrop
+import com.chronicsynergy.withorwithoutit.ui.expressive.Win95FlagGlyph
+import com.chronicsynergy.withorwithoutit.ui.expressive.Win95Palette
+import com.chronicsynergy.withorwithoutit.ui.expressive.expressiveHazeGlass
 import com.chronicsynergy.withorwithoutit.ui.expressive.expressiveSharedBounds
 import com.chronicsynergy.withorwithoutit.ui.expressive.luminousGradientBorder
 import com.chronicsynergy.withorwithoutit.ui.expressive.rememberUncappedVsyncClock
+import com.chronicsynergy.withorwithoutit.ui.expressive.win95BevelBorder
 import com.chronicsynergy.withorwithoutit.ui.theme.AppFontFamilies
 import com.chronicsynergy.withorwithoutit.ui.theme.PhoneColors
+import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
 
 @Composable
@@ -126,6 +134,13 @@ fun CompactDraggableHomeGridScreen(
         osWorldState.homeGridIcons.values
             .filter { it.id !in folderedIds }
             .associateBy { it.coordinate }
+    }
+
+    val hazeState = LocalFakeOsHazeState.current
+    val gridSourceModifier = if (hazeState != null && !style.isRetroWin95) {
+        Modifier.hazeSource(state = hazeState, zIndex = 1f)
+    } else {
+        Modifier
     }
 
     var rootBoxOriginInRoot by remember { mutableStateOf(Offset.Zero) }
@@ -207,6 +222,7 @@ fun CompactDraggableHomeGridScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .then(gridSourceModifier)
                     .onGloballyPositioned { coords ->
                         gridBoundsInRoot = coords.boundsInRoot()
                     }
@@ -302,10 +318,12 @@ fun CompactDraggableHomeGridScreen(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Diegetic Fake Phone OS Quick Dock
+            // Diegetic Fake Phone OS Quick Dock (`Haze 2.1.0` glass in Expressive / classic `Start` taskbar in RetroWin95)
             FrostedGlassSurface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 18.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(if (style.isRetroWin95) "win95_compact_taskbar" else "compact_quick_dock"),
+                shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 20.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 Row(
@@ -313,52 +331,108 @@ fun CompactDraggableHomeGridScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    OutlinedButton(
-                        onClick = onOpenSimSettings,
-                        modifier = Modifier
-                            .expressiveSharedBounds(
-                                sharedTransitionScope = sharedTransitionScope,
-                                animatedVisibilityScope = animatedVisibilityScope,
-                                key = "sim_settings_bounds",
-                                clipShape = RoundedCornerShape(style.pillRadius),
+                    if (style.isRetroWin95) {
+                        Row(
+                            modifier = Modifier
+                                .background(Win95Palette.ChromeSilver)
+                                .win95BevelBorder(sunken = false)
+                                .clickable(onClick = onOpenAppDrawer)
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                                .testTag("home_open_drawer_button"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Win95FlagGlyph(sizeDp = 12.dp)
+                            Text(
+                                text = "START",
+                                color = Win95Palette.TextBlack,
+                                fontFamily = AppFontFamilies.Pixel,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
                             )
-                            .testTag("dock_sim_settings_button"),
-                        shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
-                        border = BorderStroke(1.dp, ExpressivePalette.GlassRimLight.copy(alpha = 0.65f)),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
-                    ) {
-                        Text(
-                            text = "SIM & NETWORK",
-                            color = PhoneColors.PrimaryInk,
-                            fontFamily = style.fontFamily,
-                            fontSize = 10.sp,
-                        )
-                    }
+                        }
 
-                    TextButton(
-                        onClick = onOpenAppDrawer,
-                        modifier = Modifier.testTag("home_open_drawer_button"),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp),
-                    ) {
-                        Text(
-                            text = "APPS",
-                            color = style.accent,
-                            fontFamily = style.fontFamily,
-                            fontSize = 10.sp,
-                        )
-                    }
+                        Box(
+                            modifier = Modifier
+                                .background(Win95Palette.ChromeSilver)
+                                .win95BevelBorder(sunken = false)
+                                .clickable(onClick = onOpenSimSettings)
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                                .testTag("dock_sim_settings_button"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "SIM & NETWORK",
+                                color = Win95Palette.TextBlack,
+                                fontFamily = AppFontFamilies.Pixel,
+                                fontSize = 10.sp,
+                            )
+                        }
 
-                    TextButton(
-                        onClick = onLock,
-                        modifier = Modifier.testTag("dock_lock_button"),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp),
-                    ) {
-                        Text(
-                            text = "LOCK",
-                            color = PhoneColors.SecondaryInk,
-                            fontFamily = style.fontFamily,
-                            fontSize = 10.sp,
-                        )
+                        Box(
+                            modifier = Modifier
+                                .background(Win95Palette.ChromeSilver)
+                                .win95BevelBorder(sunken = false)
+                                .clickable(onClick = onLock)
+                                .padding(horizontal = 8.dp, vertical = 5.dp)
+                                .testTag("dock_lock_button"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "LOCK",
+                                color = Win95Palette.TextBlack,
+                                fontFamily = AppFontFamilies.Pixel,
+                                fontSize = 10.sp,
+                            )
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = onOpenSimSettings,
+                            modifier = Modifier
+                                .expressiveSharedBounds(
+                                    sharedTransitionScope = sharedTransitionScope,
+                                    animatedVisibilityScope = animatedVisibilityScope,
+                                    key = "sim_settings_bounds",
+                                    clipShape = RoundedCornerShape(style.pillRadius),
+                                )
+                                .testTag("dock_sim_settings_button"),
+                            shape = RoundedCornerShape(style.pillRadius.coerceAtMost(12.dp)),
+                            border = BorderStroke(1.dp, ExpressivePalette.GlassRimLight.copy(alpha = 0.65f)),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
+                        ) {
+                            Text(
+                                text = "SIM & NETWORK",
+                                color = style.primaryInk,
+                                fontFamily = style.fontFamily,
+                                fontSize = 10.sp,
+                            )
+                        }
+
+                        TextButton(
+                            onClick = onOpenAppDrawer,
+                            modifier = Modifier.testTag("home_open_drawer_button"),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp),
+                        ) {
+                            Text(
+                                text = "APPS",
+                                color = style.accent,
+                                fontFamily = style.fontFamily,
+                                fontSize = 10.sp,
+                            )
+                        }
+
+                        TextButton(
+                            onClick = onLock,
+                            modifier = Modifier.testTag("dock_lock_button"),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp),
+                        ) {
+                            Text(
+                                text = "LOCK",
+                                color = style.secondaryInk,
+                                fontFamily = style.fontFamily,
+                                fontSize = 10.sp,
+                            )
+                        }
                     }
                 }
             }
@@ -476,7 +550,9 @@ internal fun DraggableHomeAppSlotTile(
         FakeOsGridDefaults.ID_APP_03 -> "slot_03_bounds"
         else -> null
     }
-    val vsync by rememberUncappedVsyncClock(active = icon.id == FakeOsGridDefaults.ID_APP_02)
+    val vsyncState = rememberUncappedVsyncClock(
+        active = icon.id == FakeOsGridDefaults.ID_APP_02 && !style.isRetroWin95,
+    )
     val tileShape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 14.dp)
 
     Column(
@@ -561,12 +637,16 @@ internal fun DraggableHomeAppSlotTile(
                     modifier = baseTileModifier
                         .luminousGradientBorder(
                             shape = tileShape,
-                            angleDegrees = (vsync.elapsedSeconds * 64f) % 360f,
+                            angleDegreesProvider = { (vsyncState.value.elapsedSeconds * 64f) % 360f },
                             borderWidth = 1.2.dp,
                             glowWidth = 4.dp,
+                            enabled = !style.isRetroWin95,
                         )
                         .clip(tileShape)
-                        .background(Color.Black),
+                        .background(Color.Black)
+                        .then(
+                            if (style.isRetroWin95) Modifier.win95BevelBorder(sunken = false) else Modifier
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -751,8 +831,28 @@ internal fun ExpandedHomeFolderModal(
     onUngroup: () -> Unit,
 ) {
     BackHandler(onBack = onDismiss)
+    val hazeState = LocalFakeOsHazeState.current
+    val tuning = LocalExpressiveTuning.current
     val modalShape = RoundedCornerShape(style.containerRadius)
     val members = folder.memberIconIds.mapNotNull { allIcons[it] }
+    val folderSurfaceModifier = if (style.isRetroWin95) {
+        Modifier
+            .background(Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = false)
+    } else {
+        Modifier
+            .expressiveHazeGlass(
+                hazeState = hazeState,
+                shape = modalShape,
+                skinMode = OsSkinMode.WhiteLightExpressive,
+                blurRadius = tuning.backdropBlurRadiusDp.dp,
+                tintColor = style.surfaceBg,
+                surfaceAlpha = 0.84f,
+            )
+            .clip(modalShape)
+            .background(style.surfaceBg.copy(alpha = if (hazeState != null) 0.45f else 0.94f))
+            .border(1.dp, style.borderColor, modalShape)
+    }
 
     Box(
         modifier = Modifier
@@ -770,9 +870,7 @@ internal fun ExpandedHomeFolderModal(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(modalShape)
-                .background(style.surfaceBg)
-                .border(1.dp, style.borderColor, modalShape)
+                .then(folderSurfaceModifier)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -901,7 +999,7 @@ private fun CompactGhostCorruptedOutline(isFlickering: Boolean) {
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
-                .alpha(if (isFlickering) 0.72f else 0.34f)
+                .alpha(if (isFlickering) 0.78f else 0.40f)
         ) {
             if (size.minDimension <= 0f) return@Canvas
             val dashEffect = PathEffect.dashPathEffect(floatArrayOf(7f, 6f), phase = if (isFlickering) 4f else 0f)
@@ -912,17 +1010,21 @@ private fun CompactGhostCorruptedOutline(isFlickering: Boolean) {
                 cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
                 style = Stroke(width = 1.2f, pathEffect = dashEffect),
             )
-            drawLine(
+            // 2D parity quadrant nodes (0 1D horizontal stripes)
+            val nodeSize = size.minDimension * 0.16f
+            drawRoundRect(
                 color = strokeColor,
-                start = Offset(size.width * 0.22f - jitter, size.height * 0.38f),
-                end = Offset(size.width * 0.78f + jitter, size.height * 0.38f),
-                strokeWidth = 1f,
+                topLeft = Offset(size.width * 0.24f - jitter, size.height * 0.24f),
+                size = Size(nodeSize, nodeSize),
+                cornerRadius = CornerRadius(2f, 2f),
+                style = Stroke(width = 1.1f),
             )
-            drawLine(
+            drawRoundRect(
                 color = strokeColor,
-                start = Offset(size.width * 0.30f + jitter, size.height * 0.62f),
-                end = Offset(size.width * 0.66f - jitter, size.height * 0.62f),
-                strokeWidth = 1f,
+                topLeft = Offset(size.width * 0.58f + jitter, size.height * 0.58f),
+                size = Size(nodeSize, nodeSize),
+                cornerRadius = CornerRadius(2f, 2f),
+                style = Stroke(width = 1.1f),
             )
         }
     }

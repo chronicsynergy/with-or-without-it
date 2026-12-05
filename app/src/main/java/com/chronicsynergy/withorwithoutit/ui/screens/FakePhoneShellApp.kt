@@ -17,6 +17,7 @@
 @file:OptIn(
     androidx.compose.animation.ExperimentalSharedTransitionApi::class,
     androidx.compose.animation.core.ExperimentalTransitionApi::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.chronicsynergy.withorwithoutit.ui.screens
@@ -58,25 +59,31 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -85,9 +92,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -95,6 +107,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chronicsynergy.withorwithoutit.BuildConfig
 import com.chronicsynergy.withorwithoutit.os.DevicePosture
+import com.chronicsynergy.withorwithoutit.os.ExpressiveTuningConfig
 import com.chronicsynergy.withorwithoutit.os.FakeOsGridDefaults
 import com.chronicsynergy.withorwithoutit.os.FakeOsViewModel
 import com.chronicsynergy.withorwithoutit.os.FakeOsWorldState
@@ -106,23 +119,37 @@ import com.chronicsynergy.withorwithoutit.os.TransientOsUiFlags
 import com.chronicsynergy.withorwithoutit.os.WindowSlotMode
 import com.chronicsynergy.withorwithoutit.ui.PhoneRoute
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellUiState
-import com.chronicsynergy.withorwithoutit.ui.expressive.DarkAuroraHalftoneBackdrop
 import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressiveMotionSandboxScreen
 import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressiveMotionTokens
 import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressivePalette
 import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressivePolygonPreset
-import com.chronicsynergy.withorwithoutit.ui.expressive.FourPointSparkleBounce
 import com.chronicsynergy.withorwithoutit.ui.expressive.FrostedGlassSurface
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalExpressiveTuning
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalFakeOsHazeState
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalOsSkinMode
 import com.chronicsynergy.withorwithoutit.ui.expressive.LuminousGradientPill
 import com.chronicsynergy.withorwithoutit.ui.expressive.MorphingPolygonIndicator
 import com.chronicsynergy.withorwithoutit.ui.expressive.RequestHighRefreshRateEffect
+import com.chronicsynergy.withorwithoutit.ui.expressive.SleepingSparkBackdrop
+import com.chronicsynergy.withorwithoutit.ui.expressive.Win95Palette
 import com.chronicsynergy.withorwithoutit.ui.expressive.expressiveSharedBounds
 import com.chronicsynergy.withorwithoutit.ui.expressive.luminousGradientBorder
+import com.chronicsynergy.withorwithoutit.ui.expressive.preferredHighFrameRate
 import com.chronicsynergy.withorwithoutit.ui.expressive.rememberUncappedVsyncClock
+import com.chronicsynergy.withorwithoutit.ui.expressive.win95BevelBorder
 import com.chronicsynergy.withorwithoutit.ui.theme.AppFontFamilies
+import com.chronicsynergy.withorwithoutit.ui.theme.FakePhoneTheme
 import com.chronicsynergy.withorwithoutit.ui.theme.PhoneColors
+import com.chronicsynergy.withorwithoutit.ui.theme.formatArgbAsHex
+import com.chronicsynergy.withorwithoutit.ui.theme.parseCustomHexArgbOrNull
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
+import java.util.Locale
 import kotlin.math.roundToInt
+
+internal val RootWallpaperBgArgbSemanticsKey =
+    SemanticsPropertyKey<Int>("RootWallpaperBgArgb")
 
 @Composable
 fun FakePhoneShellApp(
@@ -142,6 +169,10 @@ fun FakePhoneShellApp(
 ) {
     RequestHighRefreshRateEffect(active = true)
     val coroutineScope = rememberCoroutineScope()
+    val osHazeState = rememberHazeState()
+    val pointerNormState = remember { mutableStateOf(Offset(0.5f, 0.42f)) }
+    val whiteLightIgnition = remember { Animatable(0f) }
+
     val umbrellaStyle = rememberCompactOsUmbrellaStyle(
         skinMode = osWorldState.skinMode,
         themePolarity = osWorldState.themePolarity,
@@ -171,8 +202,10 @@ fun FakePhoneShellApp(
         )
     val isSysMirrorWindowActive = (!isSplitWorkspaceForeground &&
         osWorldState.posture != DevicePosture.MediumTabletopHinge &&
-        !isDesktopWorkspace) &&
-        focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_02
+        !isDesktopWorkspace) && (
+        focusedFullscreenWindow?.appId == FakeOsGridDefaults.ID_APP_02 ||
+            (focusedFullscreenWindow == null && uiState.route == PhoneRoute.StageReadyApp02)
+        )
     val isStackBinderActive = (!isSplitWorkspaceForeground &&
         osWorldState.posture != DevicePosture.MediumTabletopHinge &&
         !isDesktopWorkspace) && (
@@ -184,7 +217,26 @@ fun FakePhoneShellApp(
     val rootBgColor = when {
         isMicroApp01Active || isSysMirrorWindowActive -> Color.Black
         isStackBinderActive -> Color(0xFF0A0A0C)
-        else -> umbrellaStyle.surfaceBg
+        else -> umbrellaStyle.wallpaperBg
+    }
+
+    // DEF-10: Fire incandescent 4-point SDF star structural ignition on OS transitions (`0f -> 1f -> 0f`)
+    LaunchedEffect(
+        uiState.route,
+        focusedFullscreenWindow?.appId,
+        osWorldState.transientUi.isShadeExpanded,
+        osWorldState.transientUi.isAppDrawerOpen,
+        osWorldState.skinMode,
+    ) {
+        if (!umbrellaStyle.isRetroWin95 && !isIsolatedMicroApp) {
+            whiteLightIgnition.snapTo(1f)
+            whiteLightIgnition.animateTo(
+                targetValue = 0f,
+                animationSpec = ExpressiveMotionTokens.effectsSlowSpring(),
+            )
+        } else {
+            whiteLightIgnition.snapTo(0f)
+        }
     }
 
     val effectiveMuted = if (fakeOsViewModel != null) osWorldState.isMuted else uiState.isMuted
@@ -282,6 +334,19 @@ fun FakePhoneShellApp(
                     onSelectSettingsTab = { tab ->
                         fakeOsViewModel?.setActiveSettingsTab(tab)
                     },
+                    onUpdateExpressiveTuning = { tuning ->
+                        fakeOsViewModel?.updateExpressiveTuning(tuning)
+                    },
+                    onAcknowledgeDisclaimer = { accepted ->
+                        if (fakeOsViewModel != null) {
+                            coroutineScope.launch { fakeOsViewModel.setSysMirrorDisclaimerAccepted(accepted) }
+                        }
+                    },
+                    onSubmitAiReport = { reportText ->
+                        if (fakeOsViewModel != null) {
+                            coroutineScope.launch { fakeOsViewModel.submitLocalAiReport(reportText) }
+                        }
+                    },
                     onOpenDebugSandbox = {
                         fakeOsViewModel?.closeAppWindow(activeAppId)
                         onOpenDebugSandbox()
@@ -300,20 +365,55 @@ fun FakePhoneShellApp(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(rootBgColor)
-            .testTag("full_viewport_root"),
+    FakePhoneTheme(
+        skinMode = osWorldState.skinMode,
+        themePolarity = osWorldState.themePolarity,
+        expressiveTuning = osWorldState.expressiveTuning,
     ) {
-        if (!isIsolatedMicroApp && !umbrellaStyle.isRetroWin95) {
-            DarkAuroraHalftoneBackdrop(
+        CompositionLocalProvider(
+            LocalFakeOsHazeState provides if (umbrellaStyle.isRetroWin95) null else osHazeState,
+            LocalOsSkinMode provides osWorldState.skinMode,
+            LocalExpressiveTuning provides osWorldState.expressiveTuning,
+        ) {
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .testTag("shell_aurora_backdrop"),
-                intensity = if (umbrellaStyle.isLightPolarity) 0.28f else 0.85f,
-            )
-        }
+                    .preferredHighFrameRate(active = !umbrellaStyle.isRetroWin95)
+                    .background(rootBgColor)
+                    .semantics {
+                        set(RootWallpaperBgArgbSemanticsKey, rootBgColor.toArgb())
+                    }
+                    .pointerInput(umbrellaStyle.isRetroWin95) {
+                        if (!umbrellaStyle.isRetroWin95) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    val pos = event.changes.firstOrNull()?.position
+                                    if (pos != null && size.width > 0 && size.height > 0) {
+                                        pointerNormState.value = Offset(
+                                            x = (pos.x / size.width.toFloat()).coerceIn(0f, 1f),
+                                            y = (pos.y / size.height.toFloat()).coerceIn(0f, 1f),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .testTag("full_viewport_root"),
+            ) {
+                if (!isIsolatedMicroApp && !umbrellaStyle.isRetroWin95) {
+                    SleepingSparkBackdrop(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .hazeSource(state = osHazeState, zIndex = 0f)
+                            .testTag("shell_aurora_backdrop"),
+                        intensity = if (umbrellaStyle.isLightPolarity) 0.48f else 0.90f,
+                        isLightPolarity = umbrellaStyle.isLightPolarity,
+                        pointerOffsetNormalizedProvider = { pointerNormState.value },
+                        ignitionProgressProvider = { whiteLightIgnition.value },
+                        tuning = osWorldState.expressiveTuning,
+                    )
+                }
 
         if (osWorldState.posture == DevicePosture.ExpandedDesktop) {
             Box(
@@ -633,6 +733,19 @@ fun FakePhoneShellApp(
                             onSelectSettingsTab = { tab ->
                                 fakeOsViewModel?.setActiveSettingsTab(tab)
                             },
+                            onUpdateExpressiveTuning = { tuning ->
+                                fakeOsViewModel?.updateExpressiveTuning(tuning)
+                            },
+                            onAcknowledgeDisclaimer = { accepted ->
+                                if (fakeOsViewModel != null) {
+                                    coroutineScope.launch { fakeOsViewModel.setSysMirrorDisclaimerAccepted(accepted) }
+                                }
+                            },
+                            onSubmitAiReport = { reportText ->
+                                if (fakeOsViewModel != null) {
+                                    coroutineScope.launch { fakeOsViewModel.submitLocalAiReport(reportText) }
+                                }
+                            },
                             onOpenDebugSandbox = {
                                 fakeOsViewModel?.closeAppWindow(focusedFullscreenWindow.appId)
                                 onOpenDebugSandbox()
@@ -858,6 +971,19 @@ fun FakePhoneShellApp(
                                         onSelectSettingsTab = { tab ->
                                             fakeOsViewModel?.setActiveSettingsTab(tab)
                                         },
+                                        onUpdateExpressiveTuning = { tuning ->
+                                            fakeOsViewModel?.updateExpressiveTuning(tuning)
+                                        },
+                                        onAcknowledgeDisclaimer = { accepted ->
+                                            if (fakeOsViewModel != null) {
+                                                coroutineScope.launch { fakeOsViewModel.setSysMirrorDisclaimerAccepted(accepted) }
+                                            }
+                                        },
+                                        onSubmitAiReport = { reportText ->
+                                            if (fakeOsViewModel != null) {
+                                                coroutineScope.launch { fakeOsViewModel.submitLocalAiReport(reportText) }
+                                            }
+                                        },
                                         onOpenDebugSandbox = onOpenDebugSandbox,
                                         onBackToHome = onNavigateBackToHome,
                                     )
@@ -872,7 +998,7 @@ fun FakePhoneShellApp(
                                 }
 
                                 PhoneRoute.StageReadyApp02 -> {
-                                    SysMirrorStagePlaceholder(
+                                    SysMirrorFullscreenHostPlaceholder(
                                         sharedTransitionScope = this@SharedTransitionLayout,
                                         animatedVisibilityScope = this@AnimatedContent,
                                         onBackToHome = onNavigateBackToHome,
@@ -1130,6 +1256,8 @@ fun FakePhoneShellApp(
             }
         }
         }
+            }
+        }
     }
 }
 
@@ -1153,6 +1281,9 @@ private fun FullscreenCartridgeWindowHost(
     onSelectSkinMode: (OsSkinMode) -> Unit,
     onSelectPolarity: (OsThemePolarity) -> Unit,
     onSelectSettingsTab: (String) -> Unit,
+    onUpdateExpressiveTuning: (ExpressiveTuningConfig) -> Unit,
+    onAcknowledgeDisclaimer: (Boolean) -> Unit,
+    onSubmitAiReport: (String) -> Unit,
     onOpenDebugSandbox: () -> Unit,
 ) {
     AnimatedContent(
@@ -1210,6 +1341,9 @@ private fun FullscreenCartridgeWindowHost(
                         onSelectSkinMode = onSelectSkinMode,
                         onSelectPolarity = onSelectPolarity,
                         onSelectSettingsTab = onSelectSettingsTab,
+                        onUpdateExpressiveTuning = onUpdateExpressiveTuning,
+                        onAcknowledgeDisclaimer = onAcknowledgeDisclaimer,
+                        onSubmitAiReport = onSubmitAiReport,
                         onOpenDebugSandbox = onOpenDebugSandbox,
                         onBackToHome = onCloseWindow,
                     )
@@ -1478,6 +1612,9 @@ private fun NoNetworkGateScreen(
 /**
  * `Slot 04` (`os_sim_network`) `"SIM & Network"` + Fake OS Settings UI built strictly with
  * `rememberTextFieldState()` / `TextFieldState` (`0` deprecated `value`/`onValueChange` `TextField` overloads).
+ * Includes `OsSkinMode` & `OsThemePolarity` selectors, `TextFieldState` custom hex/preset
+ * `CustomOverride` picker, `ExpressiveTuningConfig` controls, global Mute, and permanent `INV-04`
+ * plain-English AI/ARG Disclaimer + `/report` modal access.
  */
 @Composable
 private fun SimAndFakeOsSettingsScreen(
@@ -1494,15 +1631,28 @@ private fun SimAndFakeOsSettingsScreen(
     onToggleMute: () -> Unit,
     onSelectSkinMode: (OsSkinMode) -> Unit,
     onSelectPolarity: (OsThemePolarity) -> Unit,
+    onUpdateExpressiveTuning: (ExpressiveTuningConfig) -> Unit = {},
+    onAcknowledgeDisclaimer: (Boolean) -> Unit = {},
+    onSubmitAiReport: (String) -> Unit = {},
     onSelectSettingsTab: (String) -> Unit,
     onOpenDebugSandbox: () -> Unit,
     onBackToHome: () -> Unit,
 ) {
-    BackHandler(enabled = enableBackHandler, onBack = onBackToHome)
+    var showDisclaimerModal by rememberSaveable { mutableStateOf(false) }
+    var reportConfirmationText by rememberSaveable { mutableStateOf<String?>(null) }
+    val reportTextFieldState = rememberTextFieldState()
+
+    BackHandler(enabled = enableBackHandler) {
+        if (showDisclaimerModal) {
+            showDisclaimerModal = false
+        } else {
+            onBackToHome()
+        }
+    }
 
     var revealInput by rememberSaveable { mutableStateOf(false) }
     val activeTab = osWorldState.transientUi.activeSettingsTab
-    val vsync by rememberUncappedVsyncClock(active = true)
+    val vsyncState = rememberUncappedVsyncClock(active = !style.isRetroWin95)
     val hasEffectiveSim = uiState.hasActiveCloudSignal || osWorldState.hasCustomApiKeyOverride
     val hasStoredKey = uiState.hasStoredSimKey || osWorldState.hasCustomApiKeyOverride
     val sharedBoundsModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
@@ -1516,296 +1666,581 @@ private fun SimAndFakeOsSettingsScreen(
         Modifier
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .then(sharedBoundsModifier)
-            .verticalScroll(rememberScrollState())
-            .padding(18.dp)
             .testTag("sim_settings_screen"),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = "SETTINGS : SIM & NETWORK",
-                color = style.primaryInk,
-                fontFamily = style.fontFamily,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-
-            TextButton(
-                onClick = onBackToHome,
-                modifier = Modifier.testTag("settings_back_button"),
-            ) {
-                Text(
-                    text = "BACK",
-                    color = style.accent,
-                    fontFamily = style.fontFamily,
-                    fontSize = 11.sp,
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Settings section tabs (`sim_network` | `os_display`)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SettingsTabButton(
-                title = "SIM OVERRIDE",
-                selected = activeTab != SETTINGS_TAB_OS_DISPLAY,
-                style = style,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("settings_tab_sim"),
-                onClick = { onSelectSettingsTab(TransientOsUiFlags.DEFAULT_SETTINGS_TAB) },
-            )
-            SettingsTabButton(
-                title = "OS DISPLAY",
-                selected = activeTab == SETTINGS_TAB_OS_DISPLAY,
-                style = style,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("settings_tab_os_display"),
-                onClick = { onSelectSettingsTab(SETTINGS_TAB_OS_DISPLAY) },
-            )
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        if (activeTab == SETTINGS_TAB_OS_DISPLAY) {
-            OsDisplaySettingsSection(
-                osWorldState = osWorldState,
-                style = style,
-                onSelectSkinMode = onSelectSkinMode,
-                onSelectPolarity = onSelectPolarity,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        // SIM Signal Status Card
-        FrostedGlassSurface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(style.pillRadius.coerceAtMost(14.dp)),
-            contentPadding = PaddingValues(16.dp),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(18.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = when {
-                            hasEffectiveSim -> "CARRIER: CLOUD AI ACTIVE"
-                            uiState.isSimValidated && !uiState.isNetworkOnline -> "CARRIER: SIM READY (DEVICE OFFLINE)"
-                            else -> "CARRIER: NO SIM KEY ACTIVE"
-                        },
-                        color = if (hasEffectiveSim) PhoneColors.SignalActive else PhoneColors.SignalLost,
-                        fontFamily = AppFontFamilies.Mono,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                    )
+                Text(
+                    text = "SETTINGS : SIM & NETWORK",
+                    color = style.primaryInk,
+                    fontFamily = style.fontFamily,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
 
-                    if (uiState.maskedSimKey != null) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "STORED SIM: ${uiState.maskedSimKey}",
-                            color = PhoneColors.SecondaryInk,
-                            fontFamily = AppFontFamilies.Mono,
-                            fontSize = 11.sp,
+                TextButton(
+                    onClick = onBackToHome,
+                    modifier = Modifier.testTag("settings_back_button"),
+                ) {
+                    Text(
+                        text = "BACK",
+                        color = style.accent,
+                        fontFamily = style.fontFamily,
+                        fontSize = 11.sp,
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Settings section tabs (`sim_network` | `os_display`)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SettingsTabButton(
+                    title = "SIM OVERRIDE",
+                    selected = activeTab != SETTINGS_TAB_OS_DISPLAY,
+                    style = style,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("settings_tab_sim"),
+                    onClick = { onSelectSettingsTab(TransientOsUiFlags.DEFAULT_SETTINGS_TAB) },
+                )
+                SettingsTabButton(
+                    title = "OS DISPLAY",
+                    selected = activeTab == SETTINGS_TAB_OS_DISPLAY,
+                    style = style,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("settings_tab_os_display"),
+                    onClick = { onSelectSettingsTab(SETTINGS_TAB_OS_DISPLAY) },
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            if (activeTab == SETTINGS_TAB_OS_DISPLAY) {
+                OsDisplaySettingsSection(
+                    osWorldState = osWorldState,
+                    style = style,
+                    isDebugBuild = isDebugBuild,
+                    onSelectSkinMode = onSelectSkinMode,
+                    onSelectPolarity = onSelectPolarity,
+                    onUpdateExpressiveTuning = onUpdateExpressiveTuning,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            // SIM Signal Status Card
+            FrostedGlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(style.pillRadius.coerceAtMost(14.dp)),
+                contentPadding = PaddingValues(16.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = when {
+                                    hasEffectiveSim -> "CARRIER: CLOUD AI ACTIVE"
+                                    uiState.isSimValidated && !uiState.isNetworkOnline ->
+                                        "CARRIER: SIM READY (DEVICE OFFLINE)"
+                                    else -> "CARRIER: NO SIM KEY ACTIVE"
+                                },
+                                color = if (hasEffectiveSim) {
+                                    PhoneColors.SignalActive
+                                } else {
+                                    PhoneColors.SignalLost
+                                },
+                                fontFamily = style.fontFamily,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+
+                            if (uiState.maskedSimKey != null) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "STORED SIM: ${uiState.maskedSimKey}",
+                                    color = style.secondaryInk,
+                                    fontFamily = style.fontFamily,
+                                    fontSize = 11.sp,
+                                )
+                            }
+                        }
+
+                        if (uiState.isValidatingKey) {
+                            Spacer(modifier = Modifier.width(10.dp))
+                            LoadingIndicator(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .testTag("sim_validating_loading_indicator"),
+                                color = style.accent,
+                            )
+                        } else if (hasEffectiveSim) {
+                            Spacer(modifier = Modifier.width(10.dp))
+                            MorphingPolygonIndicator(
+                                modifier = Modifier.size(26.dp),
+                                preset = ExpressivePolygonPreset.SCALLOPED_ORBIT,
+                                primaryColor = ExpressivePalette.CyanGlow,
+                                secondaryColor = ExpressivePalette.MintSignal,
+                            )
+                        }
+                    }
+
+                    if (uiState.isValidatingKey) {
+                        LinearWavyProgressIndicator(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("sim_validating_wavy_progress"),
+                            color = style.accent,
+                            trackColor = style.borderColor.copy(alpha = 0.35f),
                         )
                     }
                 }
+            }
 
-                if (hasEffectiveSim || uiState.isValidatingKey) {
-                    Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedSecureTextField(
+                state = simKeyTextFieldState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("sim_key_input"),
+                label = {
+                    Text(
+                        text = "GEMINI API SIM KEY",
+                        fontFamily = style.fontFamily,
+                        fontSize = 11.sp,
+                    )
+                },
+                textObfuscationMode = if (revealInput) {
+                    TextObfuscationMode.Visible
+                } else {
+                    TextObfuscationMode.Hidden
+                },
+                trailingIcon = {
+                    TextButton(
+                        onClick = { revealInput = !revealInput },
+                        modifier = Modifier.testTag("sim_key_visibility_toggle"),
+                    ) {
+                        Text(
+                            text = if (revealInput) "HIDE" else "SHOW",
+                            color = style.secondaryInk,
+                            fontFamily = style.fontFamily,
+                            fontSize = 10.sp,
+                        )
+                    }
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = style.primaryInk,
+                    unfocusedTextColor = style.primaryInk,
+                    focusedBorderColor = style.accent,
+                    unfocusedBorderColor = style.borderColor,
+                    focusedLabelColor = style.accent,
+                    unfocusedLabelColor = style.secondaryInk,
+                ),
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Button(
+                onClick = { onValidateSimKey(simKeyTextFieldState.text.toString()) },
+                enabled = !uiState.isValidatingKey,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .luminousGradientBorder(
+                        shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
+                        angleDegreesProvider = { (vsyncState.value.elapsedSeconds * 70f) % 360f },
+                        borderWidth = 1.2.dp,
+                        glowWidth = 4.dp,
+                        enabled = !style.isRetroWin95,
+                    )
+                    .then(
+                        if (style.isRetroWin95) Modifier.win95BevelBorder(sunken = false) else Modifier
+                    )
+                    .testTag("sim_validate_button"),
+                shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (style.isRetroWin95) Win95Palette.ChromeSilver else PhoneColors.SignalActive,
+                    contentColor = if (style.isRetroWin95) Win95Palette.TextBlack else Color(0xFF041014),
+                ),
+            ) {
+                if (uiState.isValidatingKey) {
                     MorphingPolygonIndicator(
-                        modifier = Modifier.size(26.dp),
-                        preset = if (uiState.isValidatingKey) {
-                            ExpressivePolygonPreset.STARBURST_PULSE
-                        } else {
-                            ExpressivePolygonPreset.SCALLOPED_ORBIT
-                        },
-                        primaryColor = ExpressivePalette.CyanGlow,
-                        secondaryColor = ExpressivePalette.MintSignal,
+                        modifier = Modifier.size(18.dp),
+                        preset = ExpressivePolygonPreset.STARBURST_PULSE,
+                        primaryColor = if (style.isRetroWin95) Win95Palette.TextBlack else Color(0xFF041014),
+                        secondaryColor = Color(0xFF173545),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "VALIDATING...",
+                        fontFamily = style.fontFamily,
+                        fontSize = 12.sp,
+                    )
+                } else {
+                    Text(
+                        text = "VALIDATE & SAVE SIM KEY",
+                        fontFamily = style.fontFamily,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-        OutlinedSecureTextField(
-            state = simKeyTextFieldState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("sim_key_input"),
-            label = {
+            OutlinedButton(
+                onClick = {
+                    simKeyTextFieldState.clearText()
+                    onRemoveSimKey()
+                },
+                enabled = hasStoredKey && !uiState.isValidatingKey,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (style.isRetroWin95) Modifier.win95BevelBorder(sunken = false) else Modifier
+                    )
+                    .testTag("sim_remove_button"),
+                shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
+                border = BorderStroke(1.dp, style.borderColor),
+            ) {
                 Text(
-                    text = "GEMINI API SIM KEY",
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 11.sp,
+                    text = "REMOVE SIM KEY",
+                    color = if (hasStoredKey) PhoneColors.SignalLost else style.dimInk,
+                    fontFamily = style.fontFamily,
+                    fontSize = 12.sp,
                 )
-            },
-            textObfuscationMode = if (revealInput) {
-                TextObfuscationMode.Visible
-            } else {
-                TextObfuscationMode.Hidden
-            },
-            trailingIcon = {
-                TextButton(
-                    onClick = { revealInput = !revealInput },
-                    modifier = Modifier.testTag("sim_key_visibility_toggle"),
+            }
+
+            if (!uiState.simStatusMessage.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = uiState.simStatusMessage,
+                    color = if (hasEffectiveSim) style.accent else style.secondaryInk,
+                    fontFamily = style.fontFamily,
+                    fontSize = 11.sp,
+                    modifier = Modifier.testTag("sim_status_message"),
+                )
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            // Sound & Haptics toggle inside Settings
+            FrostedGlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(style.pillRadius.coerceAtMost(14.dp)),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = if (revealInput) "HIDE" else "SHOW",
+                        text = "MUTE SOUND & HAPTICS",
+                        color = style.primaryInk,
+                        fontFamily = style.fontFamily,
+                        fontSize = 11.sp,
+                    )
+                    Switch(
+                        checked = uiState.isMuted || osWorldState.isMuted,
+                        onCheckedChange = { onToggleMute() },
+                        modifier = Modifier.testTag("settings_mute_switch"),
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = style.primaryInk,
+                            checkedTrackColor = style.cardBg,
+                            uncheckedThumbColor = style.accent,
+                            uncheckedTrackColor = style.cardBg,
+                        ),
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Permanent INV-04 plain-English AI/ARG Disclaimer & /report modal access
+            FrostedGlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(style.pillRadius.coerceAtMost(14.dp)),
+                contentPadding = PaddingValues(14.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = "AI / ARG DISCLOSURE & /REPORT",
+                            color = style.primaryInk,
+                            fontFamily = style.fontFamily,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = if (osWorldState.sysMirrorDisclaimerAccepted) "CONFIRMED" else "REVIEW",
+                            color = if (osWorldState.sysMirrorDisclaimerAccepted) {
+                                style.accent
+                            } else {
+                                PhoneColors.SignalLost
+                            },
+                            fontFamily = style.fontFamily,
+                            fontSize = 9.sp,
+                            modifier = Modifier.testTag("settings_disclaimer_status_badge"),
+                        )
+                    }
+                    Text(
+                        text = "Plain-English notice: interactive fiction & cloud AI simulation. Access /report anytime.",
                         color = style.secondaryInk,
                         fontFamily = style.fontFamily,
                         fontSize = 10.sp,
+                        lineHeight = 14.sp,
+                    )
+                    OutlinedButton(
+                        onClick = { showDisclaimerModal = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (style.isRetroWin95) Modifier.win95BevelBorder(sunken = false) else Modifier
+                            )
+                            .testTag("settings_open_ai_disclaimer_button"),
+                        shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
+                        border = BorderStroke(1.dp, style.borderColor),
+                    ) {
+                        Text(
+                            text = "OPEN AI / ARG DISCLAIMER & /REPORT",
+                            color = style.primaryInk,
+                            fontFamily = style.fontFamily,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+
+            if (isDebugBuild) {
+                Spacer(modifier = Modifier.height(16.dp))
+                OutlinedButton(
+                    onClick = onOpenDebugSandbox,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (style.isRetroWin95) Modifier.win95BevelBorder(sunken = false) else Modifier
+                        )
+                        .testTag("debug_open_motion_sandbox_button"),
+                    shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
+                    border = BorderStroke(1.dp, ExpressivePalette.VioletAurora.copy(alpha = 0.55f)),
+                ) {
+                    Text(
+                        text = "DEV : 120HZ MOTION SANDBOX",
+                        color = if (style.isRetroWin95) style.primaryInk else ExpressivePalette.CyanGlow,
+                        fontFamily = style.fontFamily,
+                        fontSize = 11.sp,
                     )
                 }
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = style.primaryInk,
-                unfocusedTextColor = style.primaryInk,
-                focusedBorderColor = style.accent,
-                unfocusedBorderColor = style.borderColor,
-                focusedLabelColor = style.accent,
-                unfocusedLabelColor = style.secondaryInk,
-            ),
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Button(
-            onClick = { onValidateSimKey(simKeyTextFieldState.text.toString()) },
-            enabled = !uiState.isValidatingKey,
-            modifier = Modifier
-                .fillMaxWidth()
-                .luminousGradientBorder(
-                    shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
-                    angleDegrees = (vsync.elapsedSeconds * 70f) % 360f,
-                    borderWidth = 1.2.dp,
-                    glowWidth = 4.dp,
-                )
-                .testTag("sim_validate_button"),
-            shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = PhoneColors.SignalActive,
-                contentColor = Color(0xFF041014),
-            ),
-        ) {
-            if (uiState.isValidatingKey) {
-                MorphingPolygonIndicator(
-                    modifier = Modifier.size(18.dp),
-                    preset = ExpressivePolygonPreset.STARBURST_PULSE,
-                    primaryColor = Color(0xFF041014),
-                    secondaryColor = Color(0xFF173545),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "VALIDATING...",
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 12.sp,
-                )
-            } else {
-                Text(
-                    text = "VALIDATE & SAVE SIM KEY",
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                )
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        if (showDisclaimerModal) {
+            AiDisclaimerAndReportModal(
+                osWorldState = osWorldState,
+                style = style,
+                reportTextFieldState = reportTextFieldState,
+                reportConfirmationText = reportConfirmationText,
+                onAcknowledge = { onAcknowledgeDisclaimer(!osWorldState.sysMirrorDisclaimerAccepted) },
+                onSubmitReport = {
+                    val note = reportTextFieldState.text.toString().trim()
+                    onSubmitAiReport(note)
+                    reportTextFieldState.clearText()
+                    reportConfirmationText = if (note.isEmpty()) {
+                        "REPORT LOGGED (SAFETY REVIEW QUEUED)"
+                    } else {
+                        "REPORT LOGGED: ${note.take(40)}"
+                    }
+                },
+                onDismiss = { showDisclaimerModal = false },
+            )
+        }
+    }
+}
 
-        OutlinedButton(
-            onClick = {
-                simKeyTextFieldState.clearText()
-                onRemoveSimKey()
-            },
-            enabled = hasStoredKey && !uiState.isValidatingKey,
+@Composable
+private fun AiDisclaimerAndReportModal(
+    osWorldState: FakeOsWorldState,
+    style: CompactOsUmbrellaStyle,
+    reportTextFieldState: TextFieldState,
+    reportConfirmationText: String?,
+    onAcknowledge: () -> Unit,
+    onSubmitReport: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val modalShape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 20.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.72f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss,
+            )
+            .padding(16.dp)
+            .testTag("settings_ai_disclaimer_modal"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag("sim_remove_button"),
-            shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
-            border = BorderStroke(1.dp, style.borderColor),
+                .clip(modalShape)
+                .background(if (style.isRetroWin95) Win95Palette.ChromeSilver else Color(0xFFFFFFFF))
+                .then(
+                    if (style.isRetroWin95) {
+                        Modifier.win95BevelBorder(sunken = false)
+                    } else {
+                        Modifier.border(1.dp, Color(0xFF1F2430), modalShape)
+                    }
+                )
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                )
+                .padding(18.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "REMOVE SIM KEY",
-                color = if (hasStoredKey) PhoneColors.SignalLost else style.dimInk,
+                text = "AI / INTERACTIVE FICTION DISCLOSURE & /REPORT",
+                color = Color(0xFF0A0D14),
                 fontFamily = style.fontFamily,
                 fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
             )
-        }
-
-        if (!uiState.simStatusMessage.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = uiState.simStatusMessage,
-                color = if (hasEffectiveSim) style.accent else style.secondaryInk,
+                text = "With or Without It is a fictional Alternate Reality Game (ARG) inside a simulated phone OS. " +
+                    "SYS.MIRROR uses cloud AI to generate fictional replies. This app does not read real contacts, " +
+                    "SMS, location, microphone, or personal files, and never accesses sensitive hardware permissions.",
+                color = Color(0xFF1F2430),
                 fontFamily = style.fontFamily,
                 fontSize = 11.sp,
-                modifier = Modifier.testTag("sim_status_message"),
+                lineHeight = 16.sp,
             )
-        }
+            Text(
+                text = "Use /report below (or [ REPORT AI ] inside SYS.MIRROR) to flag unsafe or unexpected AI output.",
+                color = Color(0xFF3A4150),
+                fontFamily = style.fontFamily,
+                fontSize = 10.sp,
+                lineHeight = 14.sp,
+            )
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Sound & Haptics toggle inside Settings
-        FrostedGlassSurface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(style.pillRadius.coerceAtMost(14.dp)),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = "MUTE SOUND & HAPTICS",
-                    color = PhoneColors.PrimaryInk,
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 11.sp,
-                )
-                Switch(
-                    checked = uiState.isMuted || osWorldState.isMuted,
-                    onCheckedChange = { onToggleMute() },
-                    modifier = Modifier.testTag("settings_mute_switch"),
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = PhoneColors.PrimaryInk,
-                        checkedTrackColor = PhoneColors.SubtleSurface,
-                        uncheckedThumbColor = PhoneColors.SignalActive,
-                        uncheckedTrackColor = PhoneColors.SubtleSurface,
-                    ),
-                )
-            }
-        }
-
-        if (isDebugBuild) {
-            Spacer(modifier = Modifier.height(18.dp))
             OutlinedButton(
-                onClick = onOpenDebugSandbox,
+                onClick = onAcknowledge,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .testTag("debug_open_motion_sandbox_button"),
-                shape = RoundedCornerShape(style.pillRadius.coerceAtMost(10.dp)),
-                border = BorderStroke(1.dp, ExpressivePalette.VioletAurora.copy(alpha = 0.55f)),
+                    .testTag("settings_acknowledge_disclaimer_button"),
+                shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 10.dp),
+                border = BorderStroke(1.dp, Color(0xFF1F2430)),
             ) {
                 Text(
-                    text = "DEV : 120HZ MOTION SANDBOX",
-                    color = ExpressivePalette.CyanGlow,
-                    fontFamily = AppFontFamilies.Mono,
+                    text = if (osWorldState.sysMirrorDisclaimerAccepted) {
+                        "ACKNOWLEDGED (TAP TO UNCHECK)"
+                    } else {
+                        "I UNDERSTAND (ACKNOWLEDGE)"
+                    },
+                    color = Color(0xFF0A0D14),
+                    fontFamily = style.fontFamily,
                     fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+
+            OutlinedTextField(
+                state = reportTextFieldState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("settings_report_input"),
+                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 4),
+                label = {
+                    Text(
+                        text = "/REPORT AI CONTENT NOTE",
+                        fontFamily = style.fontFamily,
+                        fontSize = 10.sp,
+                    )
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color(0xFF0A0D14),
+                    unfocusedTextColor = Color(0xFF0A0D14),
+                    focusedBorderColor = Color(0xFF005B96),
+                    unfocusedBorderColor = Color(0xFF5A6270),
+                    focusedLabelColor = Color(0xFF005B96),
+                    unfocusedLabelColor = Color(0xFF4A5260),
+                ),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    onClick = onSubmitReport,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("settings_submit_report_button"),
+                    shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF0A0D14),
+                        contentColor = Color.White,
+                    ),
+                ) {
+                    Text(
+                        text = "SUBMIT /REPORT",
+                        fontFamily = style.fontFamily,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                OutlinedButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.testTag("settings_close_ai_disclaimer_button"),
+                    shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 10.dp),
+                    border = BorderStroke(1.dp, Color(0xFF1F2430)),
+                ) {
+                    Text(
+                        text = "CLOSE",
+                        color = Color(0xFF0A0D14),
+                        fontFamily = style.fontFamily,
+                        fontSize = 11.sp,
+                    )
+                }
+            }
+
+            if (reportConfirmationText != null) {
+                Text(
+                    text = reportConfirmationText,
+                    color = Color(0xFF005B3C),
+                    fontFamily = style.fontFamily,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.testTag("settings_report_confirmation"),
                 )
             }
         }
@@ -1817,6 +2252,7 @@ private fun SettingsTabButton(
     title: String,
     selected: Boolean,
     style: CompactOsUmbrellaStyle,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -1824,19 +2260,37 @@ private fun SettingsTabButton(
     Box(
         modifier = modifier
             .clip(shape)
-            .background(if (selected) style.accent.copy(alpha = 0.22f) else style.cardBg)
-            .border(
-                width = 1.dp,
-                color = if (selected) style.accent else style.borderColor,
-                shape = shape,
+            .background(
+                when {
+                    !enabled -> style.cardBg.copy(alpha = 0.55f)
+                    style.isRetroWin95 && selected -> Win95Palette.ActiveTitleNavy
+                    selected -> style.accent.copy(alpha = 0.22f)
+                    else -> style.cardBg
+                },
             )
-            .clickable(onClick = onClick)
+            .then(
+                if (style.isRetroWin95) {
+                    Modifier.win95BevelBorder(sunken = selected)
+                } else {
+                    Modifier.border(
+                        width = 1.dp,
+                        color = if (selected) style.accent else style.borderColor,
+                        shape = shape,
+                    )
+                },
+            )
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = title,
-            color = if (selected) style.primaryInk else style.secondaryInk,
+            color = when {
+                !enabled -> style.dimInk
+                style.isRetroWin95 && selected -> Win95Palette.HighlightWhite
+                selected -> style.primaryInk
+                else -> style.secondaryInk
+            },
             fontFamily = style.fontFamily,
             fontSize = 10.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
@@ -1844,20 +2298,52 @@ private fun SettingsTabButton(
     }
 }
 
+private data class CustomThemePresetSwatch(
+    val tag: String,
+    val label: String,
+    val argb: Int,
+)
+
+private val CUSTOM_THEME_PRESET_SWATCHES: List<CustomThemePresetSwatch> = listOf(
+    CustomThemePresetSwatch("settings_custom_preset_cyan", "CYAN", 0xFF5CE1E6.toInt()),
+    CustomThemePresetSwatch("settings_custom_preset_violet", "VIOLET", 0xFFA882FF.toInt()),
+    CustomThemePresetSwatch("settings_custom_preset_amber", "AMBER", 0xFFFFB74D.toInt()),
+    CustomThemePresetSwatch("settings_custom_preset_emerald", "MINT", 0xFF3DDC97.toInt()),
+)
+
 @Composable
 private fun OsDisplaySettingsSection(
     osWorldState: FakeOsWorldState,
     style: CompactOsUmbrellaStyle,
+    isDebugBuild: Boolean,
     onSelectSkinMode: (OsSkinMode) -> Unit,
     onSelectPolarity: (OsThemePolarity) -> Unit,
+    onUpdateExpressiveTuning: (ExpressiveTuningConfig) -> Unit,
 ) {
     val cardShape = RoundedCornerShape(style.pillRadius.coerceAtMost(14.dp))
+    val currentSeedArgb = (osWorldState.themePolarity as? OsThemePolarity.CustomOverride)?.seedArgb
+        ?: 0xFF5CE1E6.toInt()
+    val customHexTextFieldState = rememberTextFieldState(initialText = formatArgbAsHex(currentSeedArgb))
+    var customHexStatus by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val win95Unlocked = isDebugBuild ||
+        osWorldState.skinMode == OsSkinMode.RetroWin95 ||
+        osWorldState.cartridgeFlags[FakeOsViewModel.FLAG_UNLOCK_RETRO_WIN95] == "true"
+
+    val tuning = osWorldState.expressiveTuning
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(cardShape)
             .background(style.cardBg)
-            .border(1.dp, style.borderColor, cardShape)
+            .then(
+                if (style.isRetroWin95) {
+                    Modifier.win95BevelBorder(sunken = false)
+                } else {
+                    Modifier.border(1.dp, style.borderColor, cardShape)
+                },
+            )
             .padding(14.dp)
             .testTag("os_display_settings_section"),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1882,9 +2368,10 @@ private fun OsDisplaySettingsSection(
                 onClick = { onSelectSkinMode(OsSkinMode.WhiteLightExpressive) },
             )
             SettingsTabButton(
-                title = "WIN95",
+                title = if (win95Unlocked) "WIN95" else "WIN95 [LOCKED]",
                 selected = osWorldState.skinMode == OsSkinMode.RetroWin95,
                 style = style,
+                enabled = win95Unlocked,
                 modifier = Modifier
                     .weight(1f)
                     .testTag("settings_skin_win95"),
@@ -1937,10 +2424,291 @@ private fun OsDisplaySettingsSection(
                     .weight(1f)
                     .testTag("settings_polarity_custom"),
                 onClick = {
-                    onSelectPolarity(OsThemePolarity.CustomOverride(seedArgb = 0xFF5CE1E6.toInt()))
+                    val parsed = parseCustomHexArgbOrNull(customHexTextFieldState.text.toString())
+                        ?: currentSeedArgb
+                    onSelectPolarity(OsThemePolarity.CustomOverride(seedArgb = parsed))
                 },
             )
         }
+
+        // CustomOverride TextFieldState hex & preset swatch picker
+        Text(
+            text = "CUSTOM THEME HEX / PRESETS",
+            color = style.secondaryInk,
+            fontFamily = style.fontFamily,
+            fontSize = 10.sp,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedTextField(
+                state = customHexTextFieldState,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("settings_custom_hex_input"),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                label = {
+                    Text(
+                        text = "#RRGGBB",
+                        fontFamily = style.fontFamily,
+                        fontSize = 10.sp,
+                    )
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = style.primaryInk,
+                    unfocusedTextColor = style.primaryInk,
+                    focusedBorderColor = style.accent,
+                    unfocusedBorderColor = style.borderColor,
+                    focusedLabelColor = style.accent,
+                    unfocusedLabelColor = style.secondaryInk,
+                ),
+            )
+            OutlinedButton(
+                onClick = {
+                    val parsed = parseCustomHexArgbOrNull(customHexTextFieldState.text.toString())
+                    if (parsed != null) {
+                        val normalized = formatArgbAsHex(parsed)
+                        customHexTextFieldState.setTextAndPlaceCursorAtEnd(normalized)
+                        customHexStatus = "APPLIED $normalized"
+                        onSelectPolarity(OsThemePolarity.CustomOverride(seedArgb = parsed))
+                    } else {
+                        customHexStatus = "INVALID HEX (USE #RRGGBB)"
+                    }
+                },
+                modifier = Modifier
+                    .then(
+                        if (style.isRetroWin95) Modifier.win95BevelBorder(sunken = false) else Modifier
+                    )
+                    .testTag("settings_apply_custom_hex_button"),
+                shape = RoundedCornerShape(style.pillRadius.coerceAtMost(8.dp)),
+                border = BorderStroke(1.dp, style.borderColor),
+            ) {
+                Text(
+                    text = "APPLY HEX",
+                    color = style.primaryInk,
+                    fontFamily = style.fontFamily,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+
+        if (customHexStatus != null) {
+            Text(
+                text = customHexStatus!!,
+                color = if (customHexStatus!!.startsWith("APPLIED")) style.accent else PhoneColors.SignalLost,
+                fontFamily = style.fontFamily,
+                fontSize = 10.sp,
+                modifier = Modifier.testTag("settings_custom_hex_status"),
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            for (swatch in CUSTOM_THEME_PRESET_SWATCHES) {
+                val isSelected = (osWorldState.themePolarity as? OsThemePolarity.CustomOverride)?.seedArgb ==
+                    swatch.argb
+                val swatchShape = RoundedCornerShape(style.pillRadius.coerceAtMost(8.dp))
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(swatchShape)
+                        .background(if (isSelected) Color(swatch.argb).copy(alpha = 0.25f) else style.surfaceBg)
+                        .border(
+                            width = if (isSelected) 1.5.dp else 1.dp,
+                            color = if (isSelected) Color(swatch.argb) else style.borderColor,
+                            shape = swatchShape,
+                        )
+                        .clickable {
+                            val hex = formatArgbAsHex(swatch.argb)
+                            customHexTextFieldState.setTextAndPlaceCursorAtEnd(hex)
+                            customHexStatus = "APPLIED $hex"
+                            onSelectPolarity(OsThemePolarity.CustomOverride(seedArgb = swatch.argb))
+                        }
+                        .padding(horizontal = 6.dp, vertical = 6.dp)
+                        .testTag(swatch.tag),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(Color(swatch.argb)),
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = swatch.label,
+                        color = style.primaryInk,
+                        fontFamily = style.fontFamily,
+                        fontSize = 8.sp,
+                    )
+                }
+            }
+        }
+
+        // ExpressiveTuningConfig controls
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("settings_expressive_tuning_section"),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "EXPRESSIVE TUNING",
+                    color = style.secondaryInk,
+                    fontFamily = style.fontFamily,
+                    fontSize = 10.sp,
+                )
+                TextButton(
+                    onClick = { onUpdateExpressiveTuning(ExpressiveTuningConfig()) },
+                    modifier = Modifier.testTag("settings_tuning_reset_button"),
+                ) {
+                    Text(
+                        text = "RESET TUNING",
+                        color = style.accent,
+                        fontFamily = style.fontFamily,
+                        fontSize = 9.sp,
+                    )
+                }
+            }
+
+            ExpressiveTuningControlRow(
+                label = "SPATIAL FAST DAMPING",
+                valueText = String.format(Locale.US, "%.2f", tuning.spatialFastDamping),
+                value = tuning.spatialFastDamping,
+                valueRange = 0.4f..0.9f,
+                step = 0.05f,
+                decTag = "settings_tuning_spatial_fast_dec",
+                incTag = "settings_tuning_spatial_fast_inc",
+                style = style,
+                onValueChange = { next ->
+                    onUpdateExpressiveTuning(tuning.copy(spatialFastDamping = next))
+                },
+            )
+            ExpressiveTuningControlRow(
+                label = "HAZE BLUR RADIUS",
+                valueText = "${tuning.backdropBlurRadiusDp.roundToInt()}dp",
+                value = tuning.backdropBlurRadiusDp,
+                valueRange = 8f..40f,
+                step = 4f,
+                decTag = "settings_tuning_blur_dec",
+                incTag = "settings_tuning_blur_inc",
+                style = style,
+                onValueChange = { next ->
+                    onUpdateExpressiveTuning(tuning.copy(backdropBlurRadiusDp = next))
+                },
+            )
+            ExpressiveTuningControlRow(
+                label = "POINTER FIELD INTENSITY",
+                valueText = String.format(Locale.US, "%.2f", tuning.pointerFieldIntensity),
+                value = tuning.pointerFieldIntensity,
+                valueRange = 0f..2f,
+                step = 0.2f,
+                decTag = "settings_tuning_pointer_dec",
+                incTag = "settings_tuning_pointer_inc",
+                style = style,
+                onValueChange = { next ->
+                    onUpdateExpressiveTuning(tuning.copy(pointerFieldIntensity = next))
+                },
+            )
+            ExpressiveTuningControlRow(
+                label = "WHITE-LIGHT IGNITION",
+                valueText = String.format(Locale.US, "%.2f", tuning.whiteLightIgnitionGain),
+                value = tuning.whiteLightIgnitionGain,
+                valueRange = 0f..2f,
+                step = 0.2f,
+                decTag = "settings_tuning_ignition_dec",
+                incTag = "settings_tuning_ignition_inc",
+                style = style,
+                onValueChange = { next ->
+                    onUpdateExpressiveTuning(tuning.copy(whiteLightIgnitionGain = next))
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExpressiveTuningControlRow(
+    label: String,
+    valueText: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    step: Float,
+    decTag: String,
+    incTag: String,
+    style: CompactOsUmbrellaStyle,
+    onValueChange: (Float) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = "$label: $valueText",
+                color = style.primaryInk,
+                fontFamily = style.fontFamily,
+                fontSize = 9.sp,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(if (style.isRetroWin95) 0.dp else 6.dp))
+                        .background(style.surfaceBg)
+                        .border(1.dp, style.borderColor, RoundedCornerShape(if (style.isRetroWin95) 0.dp else 6.dp))
+                        .clickable {
+                            onValueChange((value - step).coerceIn(valueRange.start, valueRange.endInclusive))
+                        }
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                        .testTag(decTag),
+                ) {
+                    Text(
+                        text = "-",
+                        color = style.primaryInk,
+                        fontFamily = style.fontFamily,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(if (style.isRetroWin95) 0.dp else 6.dp))
+                        .background(style.surfaceBg)
+                        .border(1.dp, style.borderColor, RoundedCornerShape(if (style.isRetroWin95) 0.dp else 6.dp))
+                        .clickable {
+                            onValueChange((value + step).coerceIn(valueRange.start, valueRange.endInclusive))
+                        }
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                        .testTag(incTag),
+                ) {
+                    Text(
+                        text = "+",
+                        color = style.primaryInk,
+                        fontFamily = style.fontFamily,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+        Slider(
+            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
+            onValueChange = onValueChange,
+            valueRange = valueRange,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -2066,102 +2834,6 @@ private fun SysMirrorFullscreenHostPlaceholder(
                 fontFamily = AppFontFamilies.Mono,
                 fontSize = 12.sp,
             )
-        }
-    }
-}
-
-/**
- * Legacy `PhoneRoute.StageReadyApp02` placeholder preserved for `ExpressiveUiTest` prior to `ENG-EXP-REBUILD`.
- */
-@Composable
-private fun SysMirrorStagePlaceholder(
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
-    onBackToHome: () -> Unit,
-) {
-    BackHandler(onBack = onBackToHome)
-    var sparkleCount by rememberSaveable { mutableIntStateOf(0) }
-    val vsync by rememberUncappedVsyncClock(active = true)
-    val cardShape = RoundedCornerShape(18.dp)
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .expressiveSharedBounds(
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
-                key = "slot_02_bounds",
-                clipShape = RoundedCornerShape(18.dp),
-            )
-            .padding(24.dp)
-            .testTag("stage_ready_app_02"),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        FrostedGlassSurface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .luminousGradientBorder(
-                    shape = cardShape,
-                    angleDegrees = (vsync.elapsedSeconds * 68f) % 360f,
-                    borderWidth = 1.4.dp,
-                    glowWidth = 6.dp,
-                )
-                .testTag("sys_mirror_expressive_chrome"),
-            shape = cardShape,
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 26.dp),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    MorphingPolygonIndicator(
-                        modifier = Modifier.size(30.dp),
-                        preset = ExpressivePolygonPreset.SCALLOPED_ORBIT,
-                    )
-                    FourPointSparkleBounce(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = { sparkleCount += 1 },
-                            ),
-                        bounceTrigger = sparkleCount,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Text(
-                    text = "[M4 STAGE READY: SYS.MIRROR]",
-                    color = PhoneColors.SignalActive,
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                )
-
-                Spacer(modifier = Modifier.height(22.dp))
-
-                OutlinedButton(
-                    onClick = onBackToHome,
-                    modifier = Modifier.testTag("stage_back_button"),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, ExpressivePalette.GlassRimLight.copy(alpha = 0.65f)),
-                ) {
-                    Text(
-                        text = "BACK TO HOME",
-                        color = PhoneColors.PrimaryInk,
-                        fontFamily = AppFontFamilies.Mono,
-                        fontSize = 12.sp,
-                    )
-                }
-            }
         }
     }
 }

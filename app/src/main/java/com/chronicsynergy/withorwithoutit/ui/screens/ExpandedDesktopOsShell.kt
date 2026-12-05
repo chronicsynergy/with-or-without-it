@@ -116,8 +116,16 @@ import com.chronicsynergy.withorwithoutit.os.WindowSlotMode
 import com.chronicsynergy.withorwithoutit.ui.PhoneRoute
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellUiState
 import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressiveMotionSandboxScreen
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalExpressiveTuning
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalFakeOsHazeState
+import com.chronicsynergy.withorwithoutit.ui.expressive.Win95FlagGlyph
+import com.chronicsynergy.withorwithoutit.ui.expressive.Win95Palette
+import com.chronicsynergy.withorwithoutit.ui.expressive.expressiveHazeGlass
+import com.chronicsynergy.withorwithoutit.ui.expressive.luminousGradientBorder
+import com.chronicsynergy.withorwithoutit.ui.expressive.win95BevelBorder
 import com.chronicsynergy.withorwithoutit.ui.theme.AppFontFamilies
 import com.chronicsynergy.withorwithoutit.ui.theme.PhoneColors
+import dev.chrisbanes.haze.hazeSource
 
 internal val DesktopPointerIconSemanticsKey =
     SemanticsPropertyKey<PointerIcon>("DesktopAssignedPointerIcon")
@@ -424,8 +432,14 @@ private fun DesktopTopStatusRail(
         modifier = Modifier
             .fillMaxWidth()
             .height(36.dp)
-            .background(railBg)
-            .border(width = 0.5.dp, color = style.borderColor.copy(alpha = 0.65f))
+            .background(if (style.isRetroWin95) Win95Palette.ChromeSilver else railBg)
+            .then(
+                if (style.isRetroWin95) {
+                    Modifier.win95BevelBorder(sunken = false)
+                } else {
+                    Modifier.border(width = 0.5.dp, color = style.borderColor.copy(alpha = 0.65f))
+                }
+            )
             .padding(horizontal = 16.dp)
             .testTag("desktop_status_rail"),
         verticalAlignment = Alignment.CenterVertically,
@@ -538,8 +552,12 @@ private fun RailPillButton(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 8.dp)
-    Box(
-        modifier = Modifier
+    val pillSurfaceModifier = if (style.isRetroWin95) {
+        Modifier
+            .background(if (active) Win95Palette.LightFace else Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = active)
+    } else {
+        Modifier
             .clip(shape)
             .background(if (active) style.accent.copy(alpha = 0.20f) else style.cardBg.copy(alpha = 0.85f))
             .border(
@@ -547,6 +565,10 @@ private fun RailPillButton(
                 color = if (active) style.accent else style.borderColor,
                 shape = shape,
             )
+    }
+    Box(
+        modifier = Modifier
+            .then(pillSurfaceModifier)
             .pointerHoverIcon(DesktopPointerIcons.InteractiveControl)
             .semantics {
                 set(DesktopPointerIconSemanticsKey, DesktopPointerIcons.InteractiveControl)
@@ -641,6 +663,13 @@ private fun DesktopHomeIconCanvas(
             .associateBy { it.coordinate.toSlotNumber() }
     }
 
+    val hazeState = LocalFakeOsHazeState.current
+    val gridSourceModifier = if (hazeState != null && !style.isRetroWin95) {
+        Modifier.hazeSource(state = hazeState, zIndex = 1f)
+    } else {
+        Modifier
+    }
+
     var rootBoxOriginInRoot by remember { mutableStateOf(Offset.Zero) }
     var gridBoundsInRoot by remember { mutableStateOf(Rect.Zero) }
     var activeDragIconId by remember { mutableStateOf<String?>(null) }
@@ -693,6 +722,7 @@ private fun DesktopHomeIconCanvas(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .then(gridSourceModifier)
                     .onGloballyPositioned { coords ->
                         gridBoundsInRoot = coords.boundsInRoot()
                     }
@@ -974,9 +1004,11 @@ private fun DesktopWindowFrame(
     val winXDp = (usableWidth * effectiveBounds.x).coerceIn(0.dp, maxOffsetX)
     val winYDp = (usableHeight * effectiveBounds.y).coerceIn(0.dp, maxOffsetY)
 
+    val hazeState = LocalFakeOsHazeState.current
+    val tuning = LocalExpressiveTuning.current
     val frameRadius = when {
         style.isRetroWin95 || desktopMode.isMaximized -> 0.dp
-        else -> 14.dp
+        else -> 20.dp
     }
     val frameShape = RoundedCornerShape(frameRadius)
     val frameBorderColor = if (window.isFocused) style.accent else style.borderColor
@@ -984,6 +1016,53 @@ private fun DesktopWindowFrame(
         appId = window.appId,
         umbrellaSurfaceBg = style.surfaceBg,
     )
+    val windowOuterChromeModifier = if (style.isRetroWin95) {
+        Modifier
+            .background(Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = false)
+    } else {
+        Modifier
+            .luminousGradientBorder(
+                shape = frameShape,
+                angleDegrees = if (window.isFocused) 45f else 0f,
+                borderWidth = if (window.isFocused) 1.5.dp else 1.dp,
+                glowWidth = if (window.isFocused) 6.dp else 2.dp,
+                enabled = window.isFocused && !desktopMode.isMaximized,
+            )
+            .clip(frameShape)
+            .border(
+                width = if (window.isFocused) 1.5.dp else 1.dp,
+                color = frameBorderColor,
+                shape = frameShape,
+            )
+    }
+    val titleBarChromeModifier = if (style.isRetroWin95) {
+        Modifier.background(
+            if (window.isFocused) style.accent else Win95Palette.InactiveTitleGrey,
+        )
+    } else {
+        Modifier
+            .expressiveHazeGlass(
+                hazeState = hazeState,
+                shape = RoundedCornerShape(topStart = frameRadius, topEnd = frameRadius),
+                skinMode = OsSkinMode.WhiteLightExpressive,
+                blurRadius = tuning.backdropBlurRadiusDp.dp,
+                tintColor = if (window.isFocused) style.cardBg else style.surfaceBg,
+                surfaceAlpha = 0.80f,
+            )
+            .background(
+                if (window.isFocused) {
+                    style.cardBg.copy(alpha = if (hazeState != null) 0.52f else 0.98f)
+                } else {
+                    style.surfaceBg.copy(alpha = if (hazeState != null) 0.48f else 0.96f)
+                }
+            )
+    }
+    val titleTextColor = when {
+        style.isRetroWin95 -> Color.White
+        window.isFocused -> style.primaryInk
+        else -> style.secondaryInk
+    }
 
     val onFocusState = rememberUpdatedState(onFocusWindow)
     val currentBoundsState = rememberUpdatedState(effectiveBounds)
@@ -1005,12 +1084,7 @@ private fun DesktopWindowFrame(
                     onFocusState.value()
                 }
             }
-            .clip(frameShape)
-            .border(
-                width = if (window.isFocused) 1.5.dp else 1.dp,
-                color = frameBorderColor,
-                shape = frameShape,
-            )
+            .then(windowOuterChromeModifier)
             .testTag("desktop_window_${window.appId}"),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -1024,13 +1098,7 @@ private fun DesktopWindowFrame(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(38.dp)
-                    .background(
-                        if (window.isFocused) {
-                            style.cardBg.copy(alpha = 0.98f)
-                        } else {
-                            style.surfaceBg.copy(alpha = 0.96f)
-                        }
-                    )
+                    .then(titleBarChromeModifier)
                     .onGloballyPositioned { coords ->
                         titleBarCoords = coords
                     }
@@ -1088,7 +1156,7 @@ private fun DesktopWindowFrame(
             ) {
                 Text(
                     text = displayTitleForAppId(window.appId),
-                    color = if (window.isFocused) style.primaryInk else style.secondaryInk,
+                    color = titleTextColor,
                     fontFamily = style.fontFamily,
                     fontSize = 11.sp,
                     fontWeight = if (window.isFocused) FontWeight.SemiBold else FontWeight.Medium,
@@ -1394,12 +1462,20 @@ private fun DesktopWindowControlButton(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 7.dp)
-    Box(
-        modifier = Modifier
-            .height(24.dp)
+    val btnSurfaceModifier = if (style.isRetroWin95) {
+        Modifier
+            .background(Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = false)
+    } else {
+        Modifier
             .clip(shape)
             .background(style.surfaceBg.copy(alpha = 0.80f))
             .border(1.dp, borderColor, shape)
+    }
+    Box(
+        modifier = Modifier
+            .height(24.dp)
+            .then(btnSurfaceModifier)
             .pointerHoverIcon(DesktopPointerIcons.InteractiveControl)
             .semantics {
                 set(DesktopPointerIconSemanticsKey, DesktopPointerIcons.InteractiveControl)
@@ -1458,11 +1534,31 @@ private fun DesktopFloatingTaskbarDock(
         }
     }
 
-    val dockShape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 30.dp)
+    val hazeState = LocalFakeOsHazeState.current
+    val tuning = LocalExpressiveTuning.current
+    val dockShape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 32.dp)
     val toolbarColors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-        toolbarContainerColor = style.cardBg.copy(alpha = if (style.isRetroWin95) 0.98f else 0.95f),
+        toolbarContainerColor = if (style.isRetroWin95) {
+            Win95Palette.ChromeSilver
+        } else {
+            style.cardBg.copy(alpha = if (hazeState != null) 0.56f else 0.95f)
+        },
         toolbarContentColor = style.primaryInk,
     )
+    val dockChromeMod = if (style.isRetroWin95) {
+        Modifier.win95BevelBorder(sunken = false)
+    } else {
+        Modifier
+            .expressiveHazeGlass(
+                hazeState = hazeState,
+                shape = dockShape,
+                skinMode = osWorldState.skinMode,
+                blurRadius = tuning.backdropBlurRadiusDp.dp,
+                tintColor = style.cardBg,
+                surfaceAlpha = 0.72f,
+            )
+            .border(1.dp, style.borderColor, dockShape)
+    }
 
     Box(
         modifier = Modifier
@@ -1474,16 +1570,17 @@ private fun DesktopFloatingTaskbarDock(
             expanded = true,
             modifier = Modifier
                 .height(62.dp)
-                .border(1.dp, style.borderColor, dockShape)
+                .then(dockChromeMod)
                 .testTag("desktop_floating_dock"),
             colors = toolbarColors,
             shape = dockShape,
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
             leadingContent = {
                 DesktopDockPillButton(
-                    label = "APPS",
+                    label = if (style.isRetroWin95) "START" else "APPS",
                     active = isLauncherOpen,
                     style = style,
+                    showWin95Flag = style.isRetroWin95,
                     testTag = "desktop_dock_launcher_button",
                     onClick = onToggleLauncher,
                 )
@@ -1536,12 +1633,16 @@ private fun DesktopDockPillButton(
     active: Boolean,
     style: CompactOsUmbrellaStyle,
     testTag: String,
+    showWin95Flag: Boolean = false,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 14.dp)
-    Box(
-        modifier = Modifier
-            .height(40.dp)
+    val pillSurfaceMod = if (style.isRetroWin95) {
+        Modifier
+            .background(if (active) Win95Palette.LightFace else Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = active)
+    } else {
+        Modifier
             .clip(shape)
             .background(if (active) style.accent.copy(alpha = 0.24f) else style.surfaceBg.copy(alpha = 0.76f))
             .border(
@@ -1549,6 +1650,11 @@ private fun DesktopDockPillButton(
                 color = if (active) style.accent else style.borderColor,
                 shape = shape,
             )
+    }
+    Row(
+        modifier = Modifier
+            .height(40.dp)
+            .then(pillSurfaceMod)
             .pointerHoverIcon(DesktopPointerIcons.InteractiveControl)
             .semantics {
                 set(DesktopPointerIconSemanticsKey, DesktopPointerIcons.InteractiveControl)
@@ -1556,14 +1662,18 @@ private fun DesktopDockPillButton(
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp)
             .testTag(testTag),
-        contentAlignment = Alignment.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
     ) {
+        if (showWin95Flag) {
+            Win95FlagGlyph(sizeDp = 13.dp)
+        }
         Text(
             text = label,
-            color = if (active) style.primaryInk else style.secondaryInk,
+            color = if (active || style.isRetroWin95) style.primaryInk else style.secondaryInk,
             fontFamily = style.fontFamily,
             fontSize = 10.sp,
-            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+            fontWeight = if (active || showWin95Flag) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
         )
@@ -1666,14 +1776,32 @@ private fun DesktopNotificationCenterPopover(
     onNotificationDismissed: (String) -> Unit,
     onClearAllNotifications: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 18.dp)
+    val hazeState = LocalFakeOsHazeState.current
+    val tuning = LocalExpressiveTuning.current
+    val shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 20.dp)
+    val popoverSurfaceMod = if (style.isRetroWin95) {
+        Modifier
+            .background(Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = false)
+    } else {
+        Modifier
+            .expressiveHazeGlass(
+                hazeState = hazeState,
+                shape = shape,
+                skinMode = osWorldState.skinMode,
+                blurRadius = tuning.backdropBlurRadiusDp.dp,
+                tintColor = style.surfaceBg,
+                surfaceAlpha = 0.86f,
+            )
+            .clip(shape)
+            .background(style.surfaceBg.copy(alpha = if (hazeState != null) 0.48f else 0.96f))
+            .border(1.dp, style.borderColor, shape)
+    }
     Column(
         modifier = modifier
             .widthIn(max = 380.dp)
             .fillMaxWidth()
-            .clip(shape)
-            .background(style.surfaceBg.copy(alpha = 0.98f))
-            .border(1.dp, style.borderColor, shape)
+            .then(popoverSurfaceMod)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -1929,7 +2057,27 @@ private fun DesktopAppLauncherPopover(
     onDismiss: () -> Unit,
     onLaunchApp: (String) -> Unit,
 ) {
-    val shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 18.dp)
+    val hazeState = LocalFakeOsHazeState.current
+    val tuning = LocalExpressiveTuning.current
+    val shape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 20.dp)
+    val launcherSurfaceMod = if (style.isRetroWin95) {
+        Modifier
+            .background(Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = false)
+    } else {
+        Modifier
+            .expressiveHazeGlass(
+                hazeState = hazeState,
+                shape = shape,
+                skinMode = osWorldState.skinMode,
+                blurRadius = tuning.backdropBlurRadiusDp.dp,
+                tintColor = style.surfaceBg,
+                surfaceAlpha = 0.86f,
+            )
+            .clip(shape)
+            .background(style.surfaceBg.copy(alpha = if (hazeState != null) 0.48f else 0.96f))
+            .border(1.dp, style.borderColor, shape)
+    }
     val unlockedIcons = remember(osWorldState.homeGridIcons) {
         listOf(
             FakeOsGridDefaults.ID_APP_01,
@@ -1943,9 +2091,7 @@ private fun DesktopAppLauncherPopover(
         modifier = modifier
             .widthIn(max = 420.dp)
             .fillMaxWidth()
-            .clip(shape)
-            .background(style.surfaceBg.copy(alpha = 0.98f))
-            .border(1.dp, style.borderColor, shape)
+            .then(launcherSurfaceMod)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -1956,13 +2102,23 @@ private fun DesktopAppLauncherPopover(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (style.isRetroWin95) {
+                        Modifier
+                            .background(style.accent)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    } else {
+                        Modifier
+                    }
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "APP LAUNCHER",
-                color = style.primaryInk,
+                text = if (style.isRetroWin95) "START MENU" else "APP LAUNCHER",
+                color = if (style.isRetroWin95) Color.White else style.primaryInk,
                 fontFamily = style.fontFamily,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1976,7 +2132,7 @@ private fun DesktopAppLauncherPopover(
             ) {
                 Text(
                     text = "CLOSE",
-                    color = style.secondaryInk,
+                    color = if (style.isRetroWin95) Color.White else style.secondaryInk,
                     fontFamily = style.fontFamily,
                     fontSize = 10.sp,
                 )

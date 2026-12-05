@@ -111,8 +111,15 @@ import com.chronicsynergy.withorwithoutit.os.StackBinderIcons
 import com.chronicsynergy.withorwithoutit.os.WindowSlotMode
 import com.chronicsynergy.withorwithoutit.ui.PhoneRoute
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellUiState
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalExpressiveTuning
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalFakeOsHazeState
+import com.chronicsynergy.withorwithoutit.ui.expressive.Win95FlagGlyph
+import com.chronicsynergy.withorwithoutit.ui.expressive.Win95Palette
+import com.chronicsynergy.withorwithoutit.ui.expressive.expressiveHazeGlass
+import com.chronicsynergy.withorwithoutit.ui.expressive.win95BevelBorder
 import com.chronicsynergy.withorwithoutit.ui.theme.AppFontFamilies
 import com.chronicsynergy.withorwithoutit.ui.theme.PhoneColors
+import dev.chrisbanes.haze.hazeSource
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -278,6 +285,13 @@ internal fun MediumUnfoldedHomeGridScreen(
             .associateBy { it.coordinate.toSlotNumber() }
     }
 
+    val hazeState = LocalFakeOsHazeState.current
+    val gridSourceModifier = if (hazeState != null && !style.isRetroWin95) {
+        Modifier.hazeSource(state = hazeState, zIndex = 1f)
+    } else {
+        Modifier
+    }
+
     var rootBoxOriginInRoot by remember { mutableStateOf(Offset.Zero) }
     var gridBoundsInRoot by remember { mutableStateOf(Rect.Zero) }
     var activeDragIconId by remember { mutableStateOf<String?>(null) }
@@ -355,6 +369,7 @@ internal fun MediumUnfoldedHomeGridScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .then(gridSourceModifier)
                     .onGloballyPositioned { coords ->
                         gridBoundsInRoot = coords.boundsInRoot()
                     }
@@ -529,11 +544,31 @@ internal fun MediumFloatingToolbarDock(
         osWorldState.openWindows.any { it.slotMode == WindowSlotMode.SplitRight }
     }
 
+    val hazeState = LocalFakeOsHazeState.current
+    val tuning = LocalExpressiveTuning.current
     val dockShape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 28.dp)
     val toolbarColors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-        toolbarContainerColor = style.cardBg.copy(alpha = if (style.isRetroWin95) 0.98f else 0.94f),
+        toolbarContainerColor = if (style.isRetroWin95) {
+            Win95Palette.ChromeSilver
+        } else {
+            style.cardBg.copy(alpha = if (hazeState != null) 0.56f else 0.94f)
+        },
         toolbarContentColor = style.primaryInk,
     )
+    val dockChromeModifier = if (style.isRetroWin95) {
+        Modifier.win95BevelBorder(sunken = false)
+    } else {
+        Modifier
+            .expressiveHazeGlass(
+                hazeState = hazeState,
+                shape = dockShape,
+                skinMode = osWorldState.skinMode,
+                blurRadius = tuning.backdropBlurRadiusDp.dp,
+                tintColor = style.cardBg,
+                surfaceAlpha = 0.72f,
+            )
+            .border(1.dp, style.borderColor, dockShape)
+    }
 
     Box(
         modifier = modifier
@@ -545,16 +580,17 @@ internal fun MediumFloatingToolbarDock(
             expanded = true,
             modifier = Modifier
                 .height(60.dp)
-                .border(1.dp, style.borderColor, dockShape)
+                .then(dockChromeModifier)
                 .testTag("medium_floating_toolbar_dock"),
             colors = toolbarColors,
             shape = dockShape,
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             leadingContent = {
                 DockActionPillButton(
-                    label = "HOME",
+                    label = if (style.isRetroWin95) "START" else "HOME",
                     active = focusedAppIds.isEmpty(),
                     style = style,
+                    showWin95Flag = style.isRetroWin95,
                     testTag = "dock_home_button",
                     onClick = onHomeClick,
                 )
@@ -616,12 +652,16 @@ private fun DockActionPillButton(
     active: Boolean,
     style: CompactOsUmbrellaStyle,
     testTag: String,
+    showWin95Flag: Boolean = false,
     onClick: () -> Unit,
 ) {
     val pillShape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 14.dp)
-    Box(
-        modifier = Modifier
-            .height(38.dp)
+    val surfaceMod = if (style.isRetroWin95) {
+        Modifier
+            .background(if (active) Win95Palette.LightFace else Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = active)
+    } else {
+        Modifier
             .clip(pillShape)
             .background(if (active) style.accent.copy(alpha = 0.24f) else style.surfaceBg.copy(alpha = 0.72f))
             .border(
@@ -629,17 +669,26 @@ private fun DockActionPillButton(
                 color = if (active) style.accent else style.borderColor,
                 shape = pillShape,
             )
+    }
+    Row(
+        modifier = Modifier
+            .height(38.dp)
+            .then(surfaceMod)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp)
             .testTag(testTag),
-        contentAlignment = Alignment.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
     ) {
+        if (showWin95Flag) {
+            Win95FlagGlyph(sizeDp = 12.dp)
+        }
         Text(
             text = label,
-            color = if (active) style.primaryInk else style.secondaryInk,
+            color = if (active || style.isRetroWin95) style.primaryInk else style.secondaryInk,
             fontFamily = style.fontFamily,
             fontSize = 10.sp,
-            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+            fontWeight = if (active || showWin95Flag) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
         )
@@ -925,19 +974,38 @@ private fun SplitPaneWindowFrame(
         else -> style.surfaceBg
     }
 
+    val frameModifier = if (style.isRetroWin95) {
+        Modifier
+            .background(paneBg)
+            .win95BevelBorder(sunken = false)
+    } else {
+        Modifier
+            .clip(frameShape)
+            .background(paneBg)
+            .border(width = if (window.isFocused) 1.5.dp else 1.dp, color = frameBorderColor, shape = frameShape)
+    }
+    val headerBg = when {
+        style.isRetroWin95 && window.isFocused -> style.accent
+        style.isRetroWin95 -> Win95Palette.InactiveTitleGrey
+        else -> style.cardBg.copy(alpha = 0.96f)
+    }
+    val headerTextColor = when {
+        style.isRetroWin95 -> Color.White
+        window.isFocused -> style.primaryInk
+        else -> style.secondaryInk
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .clip(frameShape)
-            .background(paneBg)
-            .border(width = if (window.isFocused) 1.5.dp else 1.dp, color = frameBorderColor, shape = frameShape),
+            .then(frameModifier),
     ) {
         // Per-pane `36dp` (`32dp`–`40dp`) header bar with `Swap Panes`, `Promote to Fullscreen`, and `Close Pane`
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(36.dp)
-                .background(style.cardBg.copy(alpha = 0.96f))
+                .background(headerBg)
                 .clickable(onClick = onFocusPane)
                 .padding(horizontal = 10.dp)
                 .testTag("split_pane_header_$paneSide"),
@@ -946,7 +1014,7 @@ private fun SplitPaneWindowFrame(
         ) {
             Text(
                 text = displayTitleForAppId(window.appId),
-                color = if (window.isFocused) style.primaryInk else style.secondaryInk,
+                color = headerTextColor,
                 fontFamily = style.fontFamily,
                 fontSize = 11.sp,
                 fontWeight = if (window.isFocused) FontWeight.SemiBold else FontWeight.Medium,
@@ -1690,11 +1758,31 @@ private fun TabletopFloatingAppLauncher(
     val focusedAppIds = remember(osWorldState.openWindows) {
         osWorldState.openWindows.filter { it.isFocused }.map { it.appId }.toSet()
     }
+    val hazeState = LocalFakeOsHazeState.current
+    val tuning = LocalExpressiveTuning.current
     val dockShape = RoundedCornerShape(if (style.isRetroWin95) 0.dp else 26.dp)
     val toolbarColors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-        toolbarContainerColor = style.cardBg.copy(alpha = 0.95f),
+        toolbarContainerColor = if (style.isRetroWin95) {
+            Win95Palette.ChromeSilver
+        } else {
+            style.cardBg.copy(alpha = if (hazeState != null) 0.56f else 0.95f)
+        },
         toolbarContentColor = style.primaryInk,
     )
+    val toolbarChromeMod = if (style.isRetroWin95) {
+        Modifier.win95BevelBorder(sunken = false)
+    } else {
+        Modifier
+            .expressiveHazeGlass(
+                hazeState = hazeState,
+                shape = dockShape,
+                skinMode = osWorldState.skinMode,
+                blurRadius = tuning.backdropBlurRadiusDp.dp,
+                tintColor = style.cardBg,
+                surfaceAlpha = 0.72f,
+            )
+            .border(1.dp, style.borderColor, dockShape)
+    }
 
     Box(
         modifier = Modifier.fillMaxWidth(),
@@ -1704,16 +1792,17 @@ private fun TabletopFloatingAppLauncher(
             expanded = true,
             modifier = Modifier
                 .height(58.dp)
-                .border(1.dp, style.borderColor, dockShape)
+                .then(toolbarChromeMod)
                 .testTag("tabletop_floating_toolbar"),
             colors = toolbarColors,
             shape = dockShape,
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
             leadingContent = {
                 DockActionPillButton(
-                    label = "HOME",
+                    label = if (style.isRetroWin95) "START" else "HOME",
                     active = focusedAppIds.isEmpty(),
                     style = style,
+                    showWin95Flag = style.isRetroWin95,
                     testTag = "tabletop_toolbar_home",
                     onClick = onHomeClick,
                 )

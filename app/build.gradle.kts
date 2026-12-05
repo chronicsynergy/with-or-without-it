@@ -1,3 +1,18 @@
+/**
+ * Application module Gradle build script (`ENG-OS-M0`, `ENG-EXP-REBUILD`).
+ *
+ * Attribution:
+ * - Android Open Source Project / AndroidX Jetpack (`com.android.application:9.5.0`,
+ *   `androidx.compose:compose-bom:2026.11.01`, `material3:1.5.0`, `ui:1.13.0`,
+ *   `androidx.window:window:1.5.0`, `androidx.graphics:graphics-shapes:1.1.0`):
+ *   Copyright (C) The Android Open Source Project, Apache License 2.0
+ *   (`https://developer.android.com/jetpack`).
+ * - JetBrains Kotlin (`2.4.21`), Coroutines (`1.11.0`), and Serialization (`1.13.0`):
+ *   Copyright (C) JetBrains s.r.o., Apache License 2.0
+ *   (`https://github.com/JetBrains/kotlin`).
+ * - Chris Banes `Haze` (`dev.chrisbanes.haze:haze:2.1.0`, `dev.chrisbanes.haze:haze-glass:2.1.0`):
+ *   Copyright (C) Chris Banes, Apache License 2.0 (`https://github.com/chrisbanes/haze`).
+ */
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {

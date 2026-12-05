@@ -1,12 +1,14 @@
 /**
- * High-refresh display mode selection and VSYNC frame-rate hint utilities (`INV-05`).
+ * High-refresh display mode selection, `FrameRateCategory.High` modifier hints, and uncapped
+ * `withFrameNanos` VSYNC clock utilities (`ENG-EXP-REBUILD`, `INV-05`, `INV-06`).
  *
  * Attribution:
  * - Android Platform `DisplayManager`, `Display.Mode`, `WindowManager.LayoutParams.preferredDisplayModeId`,
  *   and `View.setRequestedFrameRate` contracts: Copyright (C) The Android Open Source Project,
  *   Apache License 2.0 (`https://developer.android.com/media/optimize/performance/frame-pacing`).
- * - Jetpack Compose `withInfiniteAnimationFrameNanos`: Copyright (C) The Android Open Source Project,
- *   Apache License 2.0 (`https://developer.android.com/jetpack/compose`).
+ * - Jetpack Compose `FrameRateCategory.High`, `Modifier.preferredFrameRate`, and `withFrameNanos`:
+ *   Copyright (C) The Android Open Source Project, Apache License 2.0
+ *   (`https://developer.android.com/jetpack/compose`).
  */
 package com.chronicsynergy.withorwithoutit.ui.expressive
 
@@ -25,8 +27,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.FrameRateCategory
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.preferredFrameRate
 import kotlinx.coroutines.isActive
 
 data class DisplayModeCandidate(
@@ -70,6 +75,13 @@ fun selectOptimalDisplayMode(
         preferredModeId = best.modeId,
     )
 }
+
+/**
+ * Applies Compose `1.13.0` `Modifier.preferredFrameRate(FrameRateCategory.High)` on `120Hz`-capable
+ * displays (`0` `16ms`/`60fps` caps; native VSYNC fallback on `60Hz`/`90Hz`).
+ */
+fun Modifier.preferredHighFrameRate(active: Boolean = true): Modifier =
+    if (active) this.preferredFrameRate(FrameRateCategory.High) else this
 
 @RequiresApi(Build.VERSION_CODES.R)
 private object Api30DisplayHelper {
@@ -187,6 +199,13 @@ fun RequestHighRefreshRateEffect(
     }
 }
 
+/**
+ * Uncapped VSYNC clock driven by `withInfiniteAnimationFrameNanos` (which delegates directly to
+ * `withFrameNanos` on production frames while respecting Compose's `InfiniteAnimationPolicy`),
+ * returning a `State<VsyncFrameSample>`. Callers MUST read `.value` strictly inside
+ * `drawWithCache` / `DrawScope` / `graphicsLayer` so `@Composable` functions incur `0`
+ * per-frame recompositions.
+ */
 @Composable
 fun rememberUncappedVsyncClock(active: Boolean = true): State<VsyncFrameSample> {
     val sampleState = remember { mutableStateOf(VsyncFrameSample()) }

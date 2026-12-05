@@ -93,6 +93,10 @@ class InMemoryArgPersistenceRepository(
         _state.value = _state.value.copy(themePolarity = polarity)
     }
 
+    override suspend fun setExpressiveTuning(tuning: ExpressiveTuningConfig) = mutex.withLock {
+        _state.value = _state.value.copy(expressiveTuning = tuning)
+    }
+
     override suspend fun setMuted(isMuted: Boolean) = mutex.withLock {
         _state.value = _state.value.copy(isMuted = isMuted)
     }

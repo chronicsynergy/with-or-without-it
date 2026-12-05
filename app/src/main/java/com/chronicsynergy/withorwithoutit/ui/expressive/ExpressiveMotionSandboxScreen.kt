@@ -1,3 +1,17 @@
+/**
+ * Debug-only `120Hz` Material 3 Expressive `1.5.0`, `Haze 2.1.0` backdrop glass, `MaterialShapes`,
+ * `LinearWavyProgressIndicator`, `LoadingIndicator`, and `"Sleeping Spark"` / 2D Slot `22` shader
+ * diagnostic sandbox (`BuildConfig.DEBUG` gated; `0` public home-grid icons).
+ *
+ * Attribution:
+ * - Jetpack Compose Material 3 Expressive (`LinearWavyProgressIndicator`, `LoadingIndicator`):
+ *   Copyright (C) The Android Open Source Project, Apache License 2.0
+ *   (`https://developer.android.com/jetpack/compose`).
+ * - Chris Banes `Haze` (`rememberHazeState`, `Modifier.hazeSource`, `Modifier.hazeGlass`):
+ *   Copyright (C) Chris Banes, Apache License 2.0 (`https://github.com/chrisbanes/haze`).
+ */
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.chronicsynergy.withorwithoutit.ui.expressive
 
 import android.os.Build
@@ -19,6 +33,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,13 +48,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chronicsynergy.withorwithoutit.ui.theme.AppFontFamilies
 import com.chronicsynergy.withorwithoutit.ui.theme.PhoneColors
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
@@ -51,14 +68,15 @@ fun ExpressiveMotionSandboxScreen(
     BackHandler(onBack = onBack)
 
     RequestHighRefreshRateEffect(active = true)
-    val vsync by rememberUncappedVsyncClock(active = true)
+    val vsyncState = rememberUncappedVsyncClock(active = true)
+    val sandboxCardHazeState = rememberHazeState()
 
     var capsuleExpanded by rememberSaveable { mutableStateOf(false) }
     var sparkleTrigger by rememberSaveable { mutableIntStateOf(0) }
     var ghostFlicker by rememberSaveable { mutableStateOf(false) }
 
     val glassModeLabel = when (resolveGlassRenderMode(sdkInt)) {
-        GlassRenderMode.API31_HARDWARE_RENDER_EFFECT -> "RENDER_EFFECT"
+        GlassRenderMode.API31_HARDWARE_RENDER_EFFECT -> "HAZE_2_1_GLASS"
         GlassRenderMode.API29_TRANSLUCENT_TONAL_FALLBACK -> "TONAL_FALLBACK"
     }
     val shaderModeLabel = when (resolveShaderRenderMode(sdkInt)) {
@@ -69,6 +87,7 @@ fun ExpressiveMotionSandboxScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .preferredHighFrameRate(active = true)
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
             .testTag("debug_motion_sandbox_screen"),
@@ -100,7 +119,7 @@ fun ExpressiveMotionSandboxScreen(
             }
         }
 
-        // 1. Live VSYNC Cadence & API Capability Readout
+        // 1. Live VSYNC Cadence & API Capability Readout (isolated readout scope)
         FrostedGlassSurface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -108,29 +127,15 @@ fun ExpressiveMotionSandboxScreen(
             sdkInt = sdkInt,
             contentPadding = PaddingValues(14.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = String.format(
-                        Locale.US,
-                        "VSYNC: %.1f HZ  |  DELTA: %.2f MS",
-                        vsync.smoothedHz,
-                        vsync.frameDeltaMillis,
-                    ),
-                    color = ExpressivePalette.CyanGlow,
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = "API $sdkInt  |  GLASS: $glassModeLabel  |  SHADER: $shaderModeLabel",
-                    color = PhoneColors.SecondaryInk,
-                    fontFamily = AppFontFamilies.Mono,
-                    fontSize = 10.sp,
-                )
-            }
+            SandboxVsyncReadoutBody(
+                vsyncProvider = { vsyncState.value },
+                sdkInt = sdkInt,
+                glassModeLabel = glassModeLabel,
+                shaderModeLabel = shaderModeLabel,
+            )
         }
 
-        // 2. Luminous Multi-Stop Animated Gradient Pill Border
+        // 2. Luminous Specular Meniscus Pill Border (`LayerOutsets` + `dropShadow` + `innerShadow`)
         LuminousGradientPill(
             modifier = Modifier
                 .fillMaxWidth()
@@ -138,7 +143,7 @@ fun ExpressiveMotionSandboxScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Text(
-                text = "LUMINOUS SWEEP BORDER",
+                text = "SPECULAR MENISCUS BORDER",
                 color = PhoneColors.PrimaryInk,
                 fontFamily = AppFontFamilies.Mono,
                 fontSize = 11.sp,
@@ -146,7 +151,7 @@ fun ExpressiveMotionSandboxScreen(
             )
         }
 
-        // 3. Scalloped & Starburst RoundedPolygon / Morph Indicators
+        // 3. MaterialShapes (`35`-polygon catalog) + LoadingIndicator + LinearWavyProgressIndicator
         FrostedGlassSurface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -154,59 +159,75 @@ fun ExpressiveMotionSandboxScreen(
             sdkInt = sdkInt,
             contentPadding = PaddingValues(14.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    MorphingPolygonIndicator(
-                        modifier = Modifier.size(44.dp),
-                        preset = ExpressivePolygonPreset.SCALLOPED_ORBIT,
-                        primaryColor = ExpressivePalette.CyanGlow,
-                        secondaryColor = ExpressivePalette.IndigoPulse,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "SCALLOPED",
-                        color = PhoneColors.SecondaryInk,
-                        fontFamily = AppFontFamilies.Mono,
-                        fontSize = 10.sp,
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        MorphingPolygonIndicator(
+                            modifier = Modifier.size(44.dp),
+                            preset = ExpressivePolygonPreset.SCALLOPED_ORBIT,
+                            primaryColor = ExpressivePalette.CyanGlow,
+                            secondaryColor = ExpressivePalette.IndigoPulse,
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "COOKIE12",
+                            color = PhoneColors.SecondaryInk,
+                            fontFamily = AppFontFamilies.Mono,
+                            fontSize = 10.sp,
+                        )
+                    }
 
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    MorphingPolygonIndicator(
-                        modifier = Modifier.size(44.dp),
-                        preset = ExpressivePolygonPreset.STARBURST_PULSE,
-                        primaryColor = ExpressivePalette.VioletAurora,
-                        secondaryColor = ExpressivePalette.MintSignal,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "STARBURST",
-                        color = PhoneColors.SecondaryInk,
-                        fontFamily = AppFontFamilies.Mono,
-                        fontSize = 10.sp,
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        LoadingIndicator(
+                            modifier = Modifier.size(38.dp),
+                            color = ExpressivePalette.CyanGlow,
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "M3E 1.5",
+                            color = PhoneColors.SecondaryInk,
+                            fontFamily = AppFontFamilies.Mono,
+                            fontSize = 10.sp,
+                        )
+                    }
+
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        MorphingPolygonIndicator(
+                            modifier = Modifier.size(44.dp),
+                            preset = ExpressivePolygonPreset.STARBURST_PULSE,
+                            primaryColor = ExpressivePalette.VioletAurora,
+                            secondaryColor = ExpressivePalette.MintSignal,
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "SOFTBURST",
+                            color = PhoneColors.SecondaryInk,
+                            fontFamily = AppFontFamilies.Mono,
+                            fontSize = 10.sp,
+                        )
+                    }
                 }
+                LinearWavyProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = ExpressivePalette.CyanGlow,
+                    trackColor = PhoneColors.SubtleSurface,
+                )
             }
         }
 
-        // 4. Spring-Physics Morphing Capsule
+        // 4. Spring-Physics Morphing Capsule (`0.6f` fast / `0.8f` default Spatial springs)
         SpringMorphingCapsule(
             expanded = capsuleExpanded,
             onToggle = { capsuleExpanded = !capsuleExpanded },
             title = "SPRING CAPSULE : TAP TO MORPH",
-            subtitle = "LOW-BOUNCY SPATIAL SPRING",
+            subtitle = "SPATIAL 0.6F FAST / 0.8F DEFAULT",
             modifier = Modifier.testTag("sandbox_spring_capsule"),
         ) {
-            Text(
-                text = "FRAME COUNT: ${vsync.frameCount}  |  BUDGET: 8.33 MS @ 120HZ",
-                color = ExpressivePalette.MintSignal,
-                fontFamily = AppFontFamilies.Mono,
-                fontSize = 10.sp,
-            )
+            SandboxFrameCountCaption(vsyncProvider = { vsyncState.value })
         }
 
         // 5. Four-Point Sparkle Upward-Bounce Motion Primitive
@@ -239,7 +260,7 @@ fun ExpressiveMotionSandboxScreen(
                 OutlinedButton(
                     onClick = { sparkleTrigger += 1 },
                     modifier = Modifier.testTag("sandbox_trigger_sparkle_button"),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Text(
@@ -252,12 +273,12 @@ fun ExpressiveMotionSandboxScreen(
             }
         }
 
-        // 6. API 31+ RenderEffect Frosted Glass Lens Showcase
+        // 6. Live `Haze 2.1.0` Backdrop Refraction Lens Showcase (`hazeSource` + `hazeGlass`)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(82.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(ExpressivePalette.DeepObsidian)
                 .testTag("sandbox_frosted_glass_card"),
             contentAlignment = Alignment.Center,
@@ -265,10 +286,10 @@ fun ExpressiveMotionSandboxScreen(
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
-                    .frostedBackdropBlur(blurRadius = 18.dp, sdkInt = sdkInt),
+                    .hazeSource(state = sandboxCardHazeState),
             ) {
                 if (size.minDimension <= 0f) return@Canvas
-                val t = vsync.elapsedSeconds
+                val t = vsyncState.value.elapsedSeconds
                 drawCircle(
                     color = ExpressivePalette.CyanGlow.copy(alpha = 0.55f),
                     radius = size.height * 0.42f,
@@ -285,11 +306,13 @@ fun ExpressiveMotionSandboxScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 12.dp),
+                shape = RoundedCornerShape(16.dp),
+                hazeState = sandboxCardHazeState,
                 sdkInt = sdkInt,
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
             ) {
                 Text(
-                    text = "FROSTED GLASS LENS ($glassModeLabel)",
+                    text = "HAZE 2.1.0 GLASS LENS ($glassModeLabel)",
                     color = PhoneColors.PrimaryInk,
                     fontFamily = AppFontFamilies.Mono,
                     fontSize = 10.sp,
@@ -297,7 +320,7 @@ fun ExpressiveMotionSandboxScreen(
             }
         }
 
-        // 7. API 33+ AGSL Aurora / Halftone & Ghost Shader Previews
+        // 7. Continuous 120Hz AGSL "Sleeping Spark" & 2D Cellular Slot 22 Shader Previews
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -308,16 +331,17 @@ fun ExpressiveMotionSandboxScreen(
                 modifier = Modifier
                     .weight(1f)
                     .height(74.dp)
-                    .clip(RoundedCornerShape(14.dp)),
+                    .clip(RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.BottomStart,
             ) {
-                DarkAuroraHalftoneBackdrop(
+                SleepingSparkBackdrop(
                     modifier = Modifier.fillMaxSize(),
                     intensity = 1.2f,
+                    ignitionProgressProvider = { if (sparkleTrigger > 0) 0.8f else 0.25f },
                     sdkInt = sdkInt,
                 )
                 Text(
-                    text = "AURORA HALFTONE",
+                    text = "SLEEPING SPARK",
                     color = PhoneColors.PrimaryInk,
                     fontFamily = AppFontFamilies.Mono,
                     fontSize = 9.sp,
@@ -329,7 +353,7 @@ fun ExpressiveMotionSandboxScreen(
                 modifier = Modifier
                     .weight(1f)
                     .height(74.dp)
-                    .clip(RoundedCornerShape(14.dp)),
+                    .clip(RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.BottomStart,
             ) {
                 Slot22GhostCorruptionBackdrop(
@@ -345,7 +369,7 @@ fun ExpressiveMotionSandboxScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "GHOST SHADER",
+                        text = "2D PARITY",
                         color = PhoneColors.PrimaryInk,
                         fontFamily = AppFontFamilies.Mono,
                         fontSize = 9.sp,
@@ -366,4 +390,47 @@ fun ExpressiveMotionSandboxScreen(
             }
         }
     }
+}
+
+@Composable
+private fun SandboxVsyncReadoutBody(
+    vsyncProvider: () -> VsyncFrameSample,
+    sdkInt: Int,
+    glassModeLabel: String,
+    shaderModeLabel: String,
+) {
+    val sample = vsyncProvider()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = String.format(
+                Locale.US,
+                "VSYNC: %.1f HZ  |  DELTA: %.2f MS",
+                sample.smoothedHz,
+                sample.frameDeltaMillis,
+            ),
+            color = ExpressivePalette.CyanGlow,
+            fontFamily = AppFontFamilies.Mono,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+        )
+        Text(
+            text = "API $sdkInt  |  GLASS: $glassModeLabel  |  SHADER: $shaderModeLabel",
+            color = PhoneColors.SecondaryInk,
+            fontFamily = AppFontFamilies.Mono,
+            fontSize = 10.sp,
+        )
+    }
+}
+
+@Composable
+private fun SandboxFrameCountCaption(
+    vsyncProvider: () -> VsyncFrameSample,
+) {
+    val sample = vsyncProvider()
+    Text(
+        text = "FRAME COUNT: ${sample.frameCount}  |  BUDGET: 8.33 MS @ 120HZ",
+        color = ExpressivePalette.MintSignal,
+        fontFamily = AppFontFamilies.Mono,
+        fontSize = 10.sp,
+    )
 }

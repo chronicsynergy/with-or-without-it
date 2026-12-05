@@ -65,7 +65,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -103,6 +102,13 @@ import com.chronicsynergy.withorwithoutit.os.OsOpenWindow
 import com.chronicsynergy.withorwithoutit.os.OsSkinMode
 import com.chronicsynergy.withorwithoutit.os.OsThemePolarity
 import com.chronicsynergy.withorwithoutit.os.StackBinderIcons
+import com.chronicsynergy.withorwithoutit.ui.expressive.ExpressivePalette
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalExpressiveTuning
+import com.chronicsynergy.withorwithoutit.ui.expressive.LocalFakeOsHazeState
+import com.chronicsynergy.withorwithoutit.ui.expressive.MaterialShapeStatusBadge
+import com.chronicsynergy.withorwithoutit.ui.expressive.Win95Palette
+import com.chronicsynergy.withorwithoutit.ui.expressive.expressiveHazeGlass
+import com.chronicsynergy.withorwithoutit.ui.expressive.win95BevelBorder
 import com.chronicsynergy.withorwithoutit.ui.theme.AppFontFamilies
 import com.chronicsynergy.withorwithoutit.ui.theme.PhoneColors
 
@@ -110,6 +116,7 @@ import com.chronicsynergy.withorwithoutit.ui.theme.PhoneColors
 data class CompactOsUmbrellaStyle(
     val isRetroWin95: Boolean,
     val isLightPolarity: Boolean,
+    val wallpaperBg: Color,
     val surfaceBg: Color,
     val cardBg: Color,
     val primaryInk: Color,
@@ -134,21 +141,22 @@ fun rememberCompactOsUmbrellaStyle(
         OsThemePolarity.SystemDynamic -> !systemDark
         is OsThemePolarity.CustomOverride -> false
     }
-    val customAccent = (themePolarity as? OsThemePolarity.CustomOverride)?.let { Color(it.seedArgb) }
+    val customAccent = (themePolarity as? OsThemePolarity.CustomOverride)?.let { Color(it.seedArgb or 0xFF000000.toInt()) }
     val isRetro = skinMode == OsSkinMode.RetroWin95
 
     return remember(isRetro, isLight, customAccent) {
         if (isRetro) {
             CompactOsUmbrellaStyle(
                 isRetroWin95 = true,
-                isLightPolarity = isLight,
-                surfaceBg = if (isLight) Color(0xFFC0C0C0) else Color(0xFF1A1D24),
-                cardBg = if (isLight) Color(0xFFDCDCDC) else Color(0xFF252A34),
-                primaryInk = if (isLight) Color(0xFF0A0A0A) else Color(0xFFF2F4F8),
-                secondaryInk = if (isLight) Color(0xFF2C2C2C) else Color(0xFFB4BCC8),
-                dimInk = if (isLight) Color(0xFF555555) else Color(0xFF6E7785),
-                accent = customAccent ?: if (isLight) Color(0xFF000080) else PhoneColors.SignalActive,
-                borderColor = if (isLight) Color(0xFF404040) else Color(0xFF8892A4),
+                isLightPolarity = true,
+                wallpaperBg = Win95Palette.DesktopTeal,
+                surfaceBg = Win95Palette.ChromeSilver,
+                cardBg = Win95Palette.ChromeSilver,
+                primaryInk = Win95Palette.TextBlack,
+                secondaryInk = Color(0xFF222222),
+                dimInk = Win95Palette.TextDisabledGrey,
+                accent = customAccent ?: Win95Palette.ActiveTitleNavy,
+                borderColor = Win95Palette.ShadowGrey,
                 containerRadius = 0.dp,
                 pillRadius = 0.dp,
                 fontFamily = AppFontFamilies.Pixel,
@@ -157,15 +165,16 @@ fun rememberCompactOsUmbrellaStyle(
             CompactOsUmbrellaStyle(
                 isRetroWin95 = false,
                 isLightPolarity = isLight,
-                surfaceBg = if (isLight) Color(0xFFF3F6FB) else PhoneColors.ScreenBg,
-                cardBg = if (isLight) Color(0xFFE5ECF6) else PhoneColors.ElevatedSurface,
+                wallpaperBg = if (isLight) ExpressivePalette.DaylightSurface else PhoneColors.ScreenBg,
+                surfaceBg = if (isLight) ExpressivePalette.DaylightSurface else PhoneColors.ScreenBg,
+                cardBg = if (isLight) ExpressivePalette.DaylightGlassTint else PhoneColors.ElevatedSurface,
                 primaryInk = if (isLight) Color(0xFF0E141F) else PhoneColors.PrimaryInk,
                 secondaryInk = if (isLight) Color(0xFF445166) else PhoneColors.SecondaryInk,
                 dimInk = if (isLight) Color(0xFF758298) else PhoneColors.DimInk,
-                accent = customAccent ?: if (isLight) Color(0xFF006D77) else PhoneColors.SignalActive,
+                accent = customAccent ?: if (isLight) ExpressivePalette.DaylightSignalActive else PhoneColors.SignalActive,
                 borderColor = if (isLight) Color(0xFFBCC7D8) else PhoneColors.HairlineBorder,
-                containerRadius = 20.dp,
-                pillRadius = 12.dp,
+                containerRadius = 28.dp,
+                pillRadius = 16.dp,
                 fontFamily = AppFontFamilies.Mono,
             )
         }
@@ -227,6 +236,13 @@ fun CompactPhoneStatusBar(
             .fillMaxWidth()
             .height(32.dp)
             .background(barBg)
+            .then(
+                if (style.isRetroWin95 && !isPureBlackCanvas) {
+                    Modifier.win95BevelBorder(sunken = false)
+                } else {
+                    Modifier
+                }
+            )
             .pointerInput(Unit) {
                 detectVerticalDragGestures(
                     onDragStart = {
@@ -332,6 +348,16 @@ fun CompactPhoneStatusBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
+                if (!style.isRetroWin95 && !isPureBlackCanvas) {
+                    MaterialShapeStatusBadge(
+                        selected = hasActiveSimSignal,
+                        shapeIndex = 14,
+                        color = if (hasActiveSimSignal) style.accent else PhoneColors.SignalLost,
+                        modifier = Modifier
+                            .size(9.dp)
+                            .testTag("status_sim_material_shape_badge"),
+                    )
+                }
                 CompactSimSignalBarsIcon(active = hasActiveSimSignal, activeColor = style.accent)
                 Text(
                     text = if (hasActiveSimSignal) "SIM" else "NO SIM",
@@ -430,7 +456,13 @@ fun CompactNavigationGestureBar(
             .fillMaxWidth()
             .height(32.dp)
             .background(barBg)
-            .border(width = 0.5.dp, color = style.borderColor.copy(alpha = 0.45f))
+            .then(
+                if (style.isRetroWin95 && !isPureBlackCanvas) {
+                    Modifier.win95BevelBorder(sunken = false)
+                } else {
+                    Modifier.border(width = 0.5.dp, color = style.borderColor.copy(alpha = 0.45f))
+                }
+            )
             .padding(horizontal = 12.dp)
             .testTag("compact_navigation_bar"),
         verticalAlignment = Alignment.CenterVertically,
@@ -559,7 +591,7 @@ fun CompactNotificationShadeHost(
     LaunchedEffect(isExpanded) {
         deferredState.animateTo(isExpanded)
     }
-    val motionScheme = MotionScheme.expressive()
+    val motionScheme = MaterialTheme.motionScheme
     val shadeTransition = rememberDeferredTransition(
         transitionState = deferredState,
         label = "compact_notification_shade",
@@ -607,8 +639,28 @@ private fun NotificationShadePanel(
 ) {
     BackHandler(onBack = onDismissShade)
 
+    val hazeState = LocalFakeOsHazeState.current
+    val tuning = LocalExpressiveTuning.current
     var swipeUpAccum by remember { mutableFloatStateOf(0f) }
     val shape = RoundedCornerShape(style.containerRadius)
+    val panelSurfaceModifier = if (style.isRetroWin95) {
+        Modifier
+            .background(Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = false)
+    } else {
+        Modifier
+            .expressiveHazeGlass(
+                hazeState = hazeState,
+                shape = shape,
+                skinMode = osWorldState.skinMode,
+                blurRadius = tuning.backdropBlurRadiusDp.dp,
+                tintColor = style.surfaceBg,
+                surfaceAlpha = 0.84f,
+            )
+            .clip(shape)
+            .background(style.surfaceBg.copy(alpha = if (hazeState != null) 0.44f else 0.94f))
+            .border(1.dp, style.borderColor, shape)
+    }
 
     Box(
         modifier = Modifier
@@ -639,13 +691,11 @@ private fun NotificationShadePanel(
                 modifier = Modifier
                     .widthIn(max = 560.dp)
                     .fillMaxWidth()
-                    .clip(shape)
-                .background(style.surfaceBg.copy(alpha = 0.96f))
-                .border(1.dp, style.borderColor, shape)
-                .verticalScroll(rememberScrollState())
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+                    .then(panelSurfaceModifier)
+                    .verticalScroll(rememberScrollState())
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -861,11 +911,16 @@ internal fun QuickSettingChip(
     selected: Boolean,
     style: CompactOsUmbrellaStyle,
     modifier: Modifier = Modifier,
+    shapeIndex: Int = 20,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(style.pillRadius)
-    Box(
-        modifier = modifier
+    val chipSurfaceModifier = if (style.isRetroWin95) {
+        Modifier
+            .background(if (selected) Win95Palette.LightFace else Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = selected)
+    } else {
+        Modifier
             .clip(shape)
             .background(if (selected) style.accent.copy(alpha = 0.22f) else style.cardBg)
             .border(
@@ -873,10 +928,23 @@ internal fun QuickSettingChip(
                 color = if (selected) style.accent else style.borderColor,
                 shape = shape,
             )
+    }
+    Row(
+        modifier = modifier
+            .then(chipSurfaceModifier)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
     ) {
+        if (!style.isRetroWin95) {
+            MaterialShapeStatusBadge(
+                selected = selected,
+                shapeIndex = shapeIndex + label.length,
+                color = if (selected) style.accent else style.secondaryInk,
+                modifier = Modifier.size(9.dp),
+            )
+        }
         Text(
             text = label,
             color = if (selected) style.primaryInk else style.secondaryInk,
@@ -959,7 +1027,7 @@ fun CompactAppDrawerHost(
     LaunchedEffect(isOpen) {
         deferredState.animateTo(isOpen)
     }
-    val motionScheme = MotionScheme.expressive()
+    val motionScheme = MaterialTheme.motionScheme
     val drawerTransition = rememberDeferredTransition(
         transitionState = deferredState,
         label = "compact_app_drawer",
@@ -995,8 +1063,28 @@ private fun CompactAppDrawerSheet(
 ) {
     BackHandler(onBack = onDismissDrawer)
 
+    val hazeState = LocalFakeOsHazeState.current
+    val tuning = LocalExpressiveTuning.current
     var swipeDownAccum by remember { mutableFloatStateOf(0f) }
     val shape = RoundedCornerShape(topStart = style.containerRadius, topEnd = style.containerRadius)
+    val drawerSurfaceModifier = if (style.isRetroWin95) {
+        Modifier
+            .background(Win95Palette.ChromeSilver)
+            .win95BevelBorder(sunken = false)
+    } else {
+        Modifier
+            .expressiveHazeGlass(
+                hazeState = hazeState,
+                shape = shape,
+                skinMode = osWorldState.skinMode,
+                blurRadius = tuning.backdropBlurRadiusDp.dp,
+                tintColor = style.surfaceBg,
+                surfaceAlpha = 0.86f,
+            )
+            .clip(shape)
+            .background(style.surfaceBg.copy(alpha = if (hazeState != null) 0.48f else 0.96f))
+            .border(1.dp, style.borderColor, shape)
+    }
     val unlockedIcons: List<HomeGridIcon> = remember(osWorldState.homeGridIcons) {
         listOf(
             FakeOsGridDefaults.ID_APP_01,
@@ -1028,20 +1116,28 @@ private fun CompactAppDrawerSheet(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(shape)
-                .background(style.surfaceBg.copy(alpha = 0.97f))
-                .border(1.dp, style.borderColor, shape)
+                .then(drawerSurfaceModifier)
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (style.isRetroWin95) {
+                            Modifier
+                                .background(style.accent)
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        } else {
+                            Modifier
+                        }
+                    ),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "ALL APPS",
-                    color = style.primaryInk,
+                    text = if (style.isRetroWin95) "START MENU" else "ALL APPS",
+                    color = if (style.isRetroWin95) Color.White else style.primaryInk,
                     fontFamily = style.fontFamily,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1052,7 +1148,7 @@ private fun CompactAppDrawerSheet(
                 ) {
                     Text(
                         text = "CLOSE",
-                        color = style.secondaryInk,
+                        color = if (style.isRetroWin95) Color.White else style.secondaryInk,
                         fontFamily = style.fontFamily,
                         fontSize = 11.sp,
                     )
@@ -1155,9 +1251,20 @@ fun CompactRecentsStaticOverlay(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(cardShape)
-                .background(style.surfaceBg.copy(alpha = 0.96f))
-                .border(1.dp, style.borderColor, cardShape)
+                .expressiveHazeGlass(
+                    hazeState = LocalFakeOsHazeState.current,
+                    shape = cardShape,
+                    skinMode = if (style.isRetroWin95) OsSkinMode.RetroWin95 else OsSkinMode.WhiteLightExpressive,
+                    tintColor = style.surfaceBg,
+                    surfaceAlpha = if (style.isRetroWin95) 0.98f else 0.78f,
+                )
+                .then(
+                    if (style.isRetroWin95) {
+                        Modifier.background(style.surfaceBg).win95BevelBorder(sunken = false)
+                    } else {
+                        Modifier.border(1.dp, style.borderColor, cardShape)
+                    },
+                )
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

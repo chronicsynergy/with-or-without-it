@@ -1,5 +1,7 @@
 /**
- * Shared-bounds transition modifier and spring-morphing capsule container (`INV-05`).
+ * Shared-bounds transition modifier and spring-morphing capsule container (`ENG-EXP-REBUILD`,
+ * `INV-05`) enforcing Spatial springs (`0.6f` fast / `0.8f` default) for geometry/bounds/scale and
+ * draw-phase-only `120Hz` clock reads (`0` per-frame `@Composable` recompositions).
  *
  * Attribution:
  * - Jetpack Compose `SharedTransitionScope` / `sharedBounds` `@Composable Modifier` idiom:
@@ -46,16 +48,17 @@ fun Modifier.expressiveSharedBounds(
     sharedTransitionScope: SharedTransitionScope?,
     animatedVisibilityScope: AnimatedVisibilityScope?,
     key: String,
-    clipShape: Shape = RoundedCornerShape(18.dp),
+    clipShape: Shape = RoundedCornerShape(20.dp),
 ): Modifier {
     if (sharedTransitionScope == null || animatedVisibilityScope == null) {
         return this
     }
+    val tuning = LocalExpressiveTuning.current
     return with(sharedTransitionScope) {
         this@expressiveSharedBounds.sharedBounds(
             sharedContentState = rememberSharedContentState(key = key),
             animatedVisibilityScope = animatedVisibilityScope,
-            boundsTransform = { _, _ -> ExpressiveMotionTokens.spatialBoundsSpring },
+            boundsTransform = { _, _ -> ExpressiveMotionTokens.spatialBoundsSpring(tuning) },
             clipInOverlayDuringTransition = OverlayClip(clipShape),
         )
     }
@@ -70,29 +73,31 @@ fun SpringMorphingCapsule(
     modifier: Modifier = Modifier,
     expandedContent: (@Composable () -> Unit)? = null,
 ) {
+    val tuning = LocalExpressiveTuning.current
     val cornerRadius by animateDpAsState(
-        targetValue = if (expanded) 16.dp else 28.dp,
-        animationSpec = ExpressiveMotionTokens.spatialFastSpring(),
+        targetValue = if (expanded) 20.dp else 32.dp,
+        animationSpec = ExpressiveMotionTokens.spatialFastSpring(tuning),
         label = "capsule_corner_radius",
     )
-    val scale by animateFloatAsState(
+    val scaleState = animateFloatAsState(
         targetValue = if (expanded) 1.015f else 1.0f,
-        animationSpec = ExpressiveMotionTokens.spatialFastSpring(),
+        animationSpec = ExpressiveMotionTokens.spatialFastSpring(tuning),
         label = "capsule_scale",
     )
-    val vsync by rememberUncappedVsyncClock(active = true)
+    val vsyncState = rememberUncappedVsyncClock(active = true)
     val shape = RoundedCornerShape(cornerRadius)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                val s = scaleState.value
+                scaleX = s
+                scaleY = s
             }
             .luminousGradientBorder(
                 shape = shape,
-                angleDegrees = (vsync.elapsedSeconds * 54f) % 360f,
+                angleDegreesProvider = { (vsyncState.value.elapsedSeconds * 54f) % 360f },
                 borderWidth = if (expanded) 1.6.dp else 1.1.dp,
                 glowWidth = if (expanded) 6.dp else 3.dp,
             )
@@ -103,7 +108,7 @@ fun SpringMorphingCapsule(
                 indication = null,
                 onClick = onToggle,
             )
-            .animateContentSize(animationSpec = ExpressiveMotionTokens.spatialDefaultSpring())
+            .animateContentSize(animationSpec = ExpressiveMotionTokens.spatialDefaultSpring(tuning))
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
