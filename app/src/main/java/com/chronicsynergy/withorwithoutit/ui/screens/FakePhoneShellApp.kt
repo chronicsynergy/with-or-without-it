@@ -1,3 +1,12 @@
+/**
+ * Full-viewport edge-to-edge Fake OS Compose host (`INV-03`, `0` `420dp` phone bezels) and
+ * `INV-02` micro-app stage routing (`Micro App 01`, `SYS.MIRROR`, `STACK`).
+ *
+ * Attribution:
+ * - Jetpack Compose Foundation, Animation (`SharedTransitionLayout`), Material 3, and WindowInsets:
+ *   Copyright (C) The Android Open Source Project, Apache License 2.0
+ *   (`https://developer.android.com/jetpack/compose`).
+ */
 package com.chronicsynergy.withorwithoutit.ui.screens
 
 import androidx.activity.compose.BackHandler
@@ -21,30 +30,31 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -83,6 +93,9 @@ import androidx.compose.ui.unit.sp
 import com.chronicsynergy.withorwithoutit.BuildConfig
 import com.chronicsynergy.withorwithoutit.model.AppSlotConfig
 import com.chronicsynergy.withorwithoutit.model.SlotState
+import com.chronicsynergy.withorwithoutit.os.FakeOsGridDefaults
+import com.chronicsynergy.withorwithoutit.os.FakeOsWorldState
+import com.chronicsynergy.withorwithoutit.os.StackBinderIcons
 import com.chronicsynergy.withorwithoutit.ui.PhoneRoute
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellUiState
 import com.chronicsynergy.withorwithoutit.ui.RejectedSlotPulse
@@ -120,188 +133,141 @@ fun FakePhoneShellApp(
     onRemoveSimKey: () -> Unit,
     onOpenDebugSandbox: () -> Unit = {},
     isDebugBuild: Boolean = BuildConfig.DEBUG,
+    osWorldState: FakeOsWorldState = FakeOsWorldState(),
 ) {
     RequestHighRefreshRateEffect(active = true)
     val isMicroApp01Active = uiState.route == PhoneRoute.StageReadyApp01
-
-    ResponsivePhoneFrame {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(if (isMicroApp01Active) Color.Black else PhoneColors.ScreenBg),
-        ) {
-            if (!isMicroApp01Active) {
-                DarkAuroraHalftoneBackdrop(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .testTag("shell_aurora_backdrop"),
-                    intensity = 0.85f,
-                )
-            }
-
-            Column(
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                PhoneStatusBar(
-                    clockText = uiState.clockText,
-                    badgeCount = uiState.badgeCount,
-                    showSilentBadge = uiState.showSilentBadge,
-                    hasActiveCloudSignal = uiState.hasActiveCloudSignal,
-                    isMuted = uiState.isMuted,
-                    isPureBlackCanvas = isMicroApp01Active,
-                    isDebugBuild = isDebugBuild,
-                    onSimIndicatorClick = onOpenSimSettings,
-                    onToggleMute = onToggleMute,
-                    onDebugClockLongPress = onOpenDebugSandbox,
-                )
-
-                SharedTransitionLayout(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                ) {
-                    AnimatedContent(
-                        targetState = uiState.route,
-                        transitionSpec = {
-                            fadeIn(animationSpec = ExpressiveMotionTokens.effectsFastSpring()) togetherWith
-                                fadeOut(animationSpec = ExpressiveMotionTokens.effectsFastSpring())
-                        },
-                        label = "phone_route_transition",
-                    ) { route ->
-                        when (route) {
-                            PhoneRoute.LockScreen -> {
-                                LockScreenView(
-                                    clockText = uiState.clockText,
-                                    badgeCount = uiState.badgeCount,
-                                    showSilentBadge = uiState.showSilentBadge,
-                                    onUnlock = onUnlock,
-                                )
-                            }
-
-                            PhoneRoute.HomeGrid -> {
-                                HomeGridScreen(
-                                    uiState = uiState,
-                                    sharedTransitionScope = this@SharedTransitionLayout,
-                                    animatedVisibilityScope = this@AnimatedContent,
-                                    onSlotTapped = onSlotTapped,
-                                    onOpenSimSettings = onOpenSimSettings,
-                                    onLock = onLock,
-                                )
-                            }
-
-                            is PhoneRoute.NoNetworkGate -> {
-                                NoNetworkGateScreen(
-                                    isNetworkOnline = uiState.isNetworkOnline,
-                                    isSimValidated = uiState.isSimValidated,
-                                    onOpenSimSettings = onOpenSimSettings,
-                                    onBackToHome = onNavigateBackToHome,
-                                )
-                            }
-
-                            PhoneRoute.SettingsSimNetwork -> {
-                                SimNetworkSettingsScreen(
-                                    uiState = uiState,
-                                    isDebugBuild = isDebugBuild,
-                                    sharedTransitionScope = this@SharedTransitionLayout,
-                                    animatedVisibilityScope = this@AnimatedContent,
-                                    onValidateSimKey = onValidateSimKey,
-                                    onRemoveSimKey = onRemoveSimKey,
-                                    onToggleMute = onToggleMute,
-                                    onOpenDebugSandbox = onOpenDebugSandbox,
-                                    onBackToHome = onNavigateBackToHome,
-                                )
-                            }
-
-                            PhoneRoute.StageReadyApp01 -> {
-                                MicroApp01StagePlaceholder(
-                                    sharedTransitionScope = this@SharedTransitionLayout,
-                                    animatedVisibilityScope = this@AnimatedContent,
-                                    onBackToHome = onNavigateBackToHome,
-                                )
-                            }
-
-                            PhoneRoute.StageReadyApp02 -> {
-                                SysMirrorStagePlaceholder(
-                                    sharedTransitionScope = this@SharedTransitionLayout,
-                                    animatedVisibilityScope = this@AnimatedContent,
-                                    onBackToHome = onNavigateBackToHome,
-                                )
-                            }
-
-                            PhoneRoute.DebugMotionSandbox -> {
-                                if (isDebugBuild) {
-                                    ExpressiveMotionSandboxScreen(
-                                        onBack = onNavigateBackToHome,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    val isStackBinderActive = uiState.route == PhoneRoute.StageReadyApp03
+    val isIsolatedMicroApp = isMicroApp01Active || isStackBinderActive
+    val rootBgColor = when {
+        isMicroApp01Active -> Color.Black
+        isStackBinderActive -> Color(0xFF0A0A0C)
+        else -> PhoneColors.ScreenBg
     }
-}
 
-@Composable
-fun ResponsivePhoneFrame(
-    content: @Composable () -> Unit,
-) {
-    BoxWithConstraints(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(PhoneColors.DesktopBackdrop),
-        contentAlignment = Alignment.Center,
+            .background(rootBgColor)
+            .testTag("full_viewport_root"),
     ) {
-        val isDesktopOrLandscape = maxWidth >= 600.dp || maxWidth > maxHeight * 0.85f
-
-        if (!isDesktopOrLandscape) {
-            Box(
+        if (!isIsolatedMicroApp) {
+            DarkAuroraHalftoneBackdrop(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(PhoneColors.ScreenBg)
-                    .systemBarsPadding()
-                    .testTag("portrait_phone_viewport")
-            ) {
-                content()
-            }
-        } else {
-            val maxFrameHeight = (maxHeight - 32.dp).coerceAtLeast(320.dp).coerceAtMost(880.dp)
-            val proportionalWidth = (maxFrameHeight * 0.49f).coerceIn(320.dp, 420.dp)
-            val frameWidth = proportionalWidth.coerceAtMost((maxWidth - 32.dp).coerceAtLeast(280.dp))
+                    .testTag("shell_aurora_backdrop"),
+                intensity = 0.85f,
+            )
+        }
 
-            Surface(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+        ) {
+            PhoneStatusBar(
+                clockText = uiState.clockText,
+                badgeCount = uiState.badgeCount,
+                showSilentBadge = uiState.showSilentBadge,
+                hasActiveCloudSignal = uiState.hasActiveCloudSignal,
+                isMuted = uiState.isMuted,
+                isPureBlackCanvas = isIsolatedMicroApp,
+                isDebugBuild = isDebugBuild,
+                onSimIndicatorClick = onOpenSimSettings,
+                onToggleMute = onToggleMute,
+                onDebugClockLongPress = onOpenDebugSandbox,
+            )
+
+            SharedTransitionLayout(
                 modifier = Modifier
-                    .width(frameWidth)
-                    .height(maxFrameHeight)
-                    .testTag("desktop_phone_frame"),
-                shape = RoundedCornerShape(30.dp),
-                color = PhoneColors.PhoneBezel,
-                border = BorderStroke(1.dp, PhoneColors.PhoneBezelStroke),
-                shadowElevation = 18.dp,
+                    .weight(1f)
+                    .fillMaxWidth(),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 8.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .width(52.dp)
-                            .height(4.dp)
-                            .clip(CircleShape)
-                            .background(PhoneColors.HairlineBorder)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(PhoneColors.ScreenBg)
-                    ) {
-                        content()
+                AnimatedContent(
+                    targetState = uiState.route,
+                    transitionSpec = {
+                        fadeIn(animationSpec = ExpressiveMotionTokens.effectsFastSpring()) togetherWith
+                            fadeOut(animationSpec = ExpressiveMotionTokens.effectsFastSpring())
+                    },
+                    label = "phone_route_transition",
+                ) { route ->
+                    when (route) {
+                        PhoneRoute.LockScreen -> {
+                            LockScreenView(
+                                clockText = uiState.clockText,
+                                badgeCount = uiState.badgeCount,
+                                showSilentBadge = uiState.showSilentBadge,
+                                onUnlock = onUnlock,
+                            )
+                        }
+
+                        PhoneRoute.HomeGrid -> {
+                            HomeGridScreen(
+                                uiState = uiState,
+                                osWorldState = osWorldState,
+                                sharedTransitionScope = this@SharedTransitionLayout,
+                                animatedVisibilityScope = this@AnimatedContent,
+                                onSlotTapped = onSlotTapped,
+                                onOpenSimSettings = onOpenSimSettings,
+                                onLock = onLock,
+                            )
+                        }
+
+                        is PhoneRoute.NoNetworkGate -> {
+                            NoNetworkGateScreen(
+                                isNetworkOnline = uiState.isNetworkOnline,
+                                isSimValidated = uiState.isSimValidated,
+                                onOpenSimSettings = onOpenSimSettings,
+                                onBackToHome = onNavigateBackToHome,
+                            )
+                        }
+
+                        PhoneRoute.SettingsSimNetwork -> {
+                            SimNetworkSettingsScreen(
+                                uiState = uiState,
+                                isDebugBuild = isDebugBuild,
+                                sharedTransitionScope = this@SharedTransitionLayout,
+                                animatedVisibilityScope = this@AnimatedContent,
+                                onValidateSimKey = onValidateSimKey,
+                                onRemoveSimKey = onRemoveSimKey,
+                                onToggleMute = onToggleMute,
+                                onOpenDebugSandbox = onOpenDebugSandbox,
+                                onBackToHome = onNavigateBackToHome,
+                            )
+                        }
+
+                        PhoneRoute.StageReadyApp01 -> {
+                            MicroApp01StagePlaceholder(
+                                sharedTransitionScope = this@SharedTransitionLayout,
+                                animatedVisibilityScope = this@AnimatedContent,
+                                onBackToHome = onNavigateBackToHome,
+                            )
+                        }
+
+                        PhoneRoute.StageReadyApp02 -> {
+                            SysMirrorStagePlaceholder(
+                                sharedTransitionScope = this@SharedTransitionLayout,
+                                animatedVisibilityScope = this@AnimatedContent,
+                                onBackToHome = onNavigateBackToHome,
+                            )
+                        }
+
+                        PhoneRoute.StageReadyApp03 -> {
+                            StackStagePlaceholder(
+                                stackCounterText = osWorldState.stackCounterText,
+                                sharedTransitionScope = this@SharedTransitionLayout,
+                                animatedVisibilityScope = this@AnimatedContent,
+                                onBackToHome = onNavigateBackToHome,
+                            )
+                        }
+
+                        PhoneRoute.DebugMotionSandbox -> {
+                            if (isDebugBuild) {
+                                ExpressiveMotionSandboxScreen(
+                                    onBack = onNavigateBackToHome,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -581,6 +547,7 @@ private fun LockScreenView(
 @Composable
 private fun HomeGridScreen(
     uiState: PhoneShellUiState,
+    osWorldState: FakeOsWorldState,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     onSlotTapped: (Int) -> Unit,
@@ -591,6 +558,7 @@ private fun HomeGridScreen(
     val totalCells = uiState.shellConfig.totalGridCells(minCells = 24, columns = columns)
     val rows = totalCells / columns
     val slotsByPos = remember(uiState.shellConfig) { uiState.shellConfig.slotsByPosition() }
+    val stackIconMeta = osWorldState.homeGridIcons[FakeOsGridDefaults.ID_APP_03]
 
     Column(
         modifier = Modifier
@@ -625,6 +593,8 @@ private fun HomeGridScreen(
                             if (slot != null) {
                                 HomeAppSlotTile(
                                     slot = slot,
+                                    stackCounterText = stackIconMeta?.counterText,
+                                    hasUnopenedPackBadge = stackIconMeta?.hasUnopenedPackBadge == true,
                                     rejectedPulse = uiState.rejectedSlotPulse,
                                     ghostFlickerCount = uiState.ghostFlickerCount,
                                     sharedTransitionScope = sharedTransitionScope,
@@ -700,6 +670,8 @@ private fun HomeGridScreen(
 @Composable
 private fun HomeAppSlotTile(
     slot: AppSlotConfig,
+    stackCounterText: String?,
+    hasUnopenedPackBadge: Boolean,
     rejectedPulse: RejectedSlotPulse?,
     ghostFlickerCount: Int,
     sharedTransitionScope: SharedTransitionScope,
@@ -732,6 +704,7 @@ private fun HomeAppSlotTile(
     val sharedBoundsKey = when {
         slot.state == SlotState.ACTIVE && (slot.appId == "app_01_end_reader" || slot.slotNumber == 1) -> "slot_01_bounds"
         slot.state == SlotState.ACTIVE && (slot.appId == "app_02_live_terminal" || slot.slotNumber == 2) -> "slot_02_bounds"
+        slot.state == SlotState.ACTIVE && (slot.appId == "app_03_stack" || slot.slotNumber == 3) -> "slot_03_bounds"
         else -> null
     }
     val vsync by rememberUncappedVsyncClock(active = slot.state == SlotState.ACTIVE && slot.icon == "terminal")
@@ -766,36 +739,68 @@ private fun HomeAppSlotTile(
                     Modifier.size(50.dp)
                 }
 
-                if (slot.icon == "terminal") {
-                    Box(
-                        modifier = baseTileModifier
-                            .luminousGradientBorder(
-                                shape = tileShape,
-                                angleDegrees = (vsync.elapsedSeconds * 64f) % 360f,
-                                borderWidth = 1.2.dp,
-                                glowWidth = 4.dp,
+                when (slot.icon) {
+                    "terminal" -> {
+                        Box(
+                            modifier = baseTileModifier
+                                .luminousGradientBorder(
+                                    shape = tileShape,
+                                    angleDegrees = (vsync.elapsedSeconds * 64f) % 360f,
+                                    borderWidth = 1.2.dp,
+                                    glowWidth = 4.dp,
+                                )
+                                .clip(tileShape)
+                                .background(ExpressivePalette.GlassTint.copy(alpha = 0.90f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = ">_",
+                                color = PhoneColors.SignalActive,
+                                fontFamily = AppFontFamilies.Mono,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
                             )
-                            .clip(tileShape)
-                            .background(ExpressivePalette.GlassTint.copy(alpha = 0.90f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = ">_",
-                            color = PhoneColors.SignalActive,
-                            fontFamily = AppFontFamilies.Mono,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
+                        }
                     }
-                } else {
-                    Box(
-                        modifier = baseTileModifier
-                            .clip(tileShape)
-                            .background(PhoneColors.ElevatedSurface)
-                            .border(1.dp, PhoneColors.HairlineBorder, tileShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        DarkBubbleGlyph()
+
+                    "stack" -> {
+                        Box(
+                            modifier = baseTileModifier
+                                .clip(tileShape)
+                                .background(Color(0xFF0A0A0C))
+                                .border(1.dp, Color(0xFFEDEDED).copy(alpha = 0.55f), tileShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = StackBinderIcons.BinderGrid2x2,
+                                contentDescription = "STACK",
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp),
+                            )
+                            if (hasUnopenedPackBadge) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(5.dp)
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White)
+                                        .testTag("slot_03_unopened_pack_badge"),
+                                )
+                            }
+                        }
+                    }
+
+                    else -> {
+                        Box(
+                            modifier = baseTileModifier
+                                .clip(tileShape)
+                                .background(PhoneColors.ElevatedSurface)
+                                .border(1.dp, PhoneColors.HairlineBorder, tileShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            DarkBubbleGlyph()
+                        }
                     }
                 }
             }
@@ -831,6 +836,16 @@ private fun HomeAppSlotTile(
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )
+            if (slot.icon == "stack" && !stackCounterText.isNullOrEmpty()) {
+                Text(
+                    text = stackCounterText,
+                    color = Color(0xFFB8B8BE),
+                    fontFamily = AppFontFamilies.Mono,
+                    fontSize = 8.sp,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                )
+            }
         } else {
             Spacer(modifier = Modifier.height(11.dp))
         }
@@ -1474,6 +1489,67 @@ private fun SysMirrorStagePlaceholder(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * INV-02: Slot 03 (`STACK`) preserves a 0%-saturation `#0A0A0C`–`#FFFFFF` achromatic canvas
+ * prior to full `54`-card procedural binder and `3D` pack opener assembly in `ENG-M5`.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun StackStagePlaceholder(
+    stackCounterText: String,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+    onBackToHome: () -> Unit,
+) {
+    BackHandler(onBack = onBackToHome)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .expressiveSharedBounds(
+                sharedTransitionScope = sharedTransitionScope,
+                animatedVisibilityScope = animatedVisibilityScope,
+                key = "slot_03_bounds",
+                clipShape = RoundedCornerShape(0.dp),
+            )
+            .background(Color(0xFF0A0A0C))
+            .padding(24.dp)
+            .testTag("stage_ready_app_03"),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            imageVector = StackBinderIcons.BinderGrid2x2,
+            contentDescription = "STACK",
+            tint = Color.White,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+        Text(
+            text = "[ENG-M5 STAGE READY: STACK $stackCounterText]",
+            color = Color.White,
+            fontFamily = AppFontFamilies.Mono,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(22.dp))
+        OutlinedButton(
+            onClick = onBackToHome,
+            modifier = Modifier.testTag("stage_back_button"),
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(1.dp, Color(0xFF3A3A40)),
+        ) {
+            Text(
+                text = "BACK TO HOME",
+                color = Color.White,
+                fontFamily = AppFontFamilies.Mono,
+                fontSize = 12.sp,
+            )
         }
     }
 }

@@ -1,32 +1,55 @@
+/**
+ * Full-viewport edge-to-edge Activity host (`INV-03`, `ENG-OS-M1`) binding `FakeOsViewModel`,
+ * `AtomicFileArgPersistenceRepository`, and live `WindowSizeClass.BREAKPOINTS_V2` / `FoldingFeature`
+ * / `Sensor.TYPE_HINGE_ANGLE` posture observation.
+ *
+ * Attribution:
+ * - AndroidX Activity (`enableEdgeToEdge`, `SystemBarStyle`), Lifecycle (`repeatOnLifecycle`,
+ *   `collectAsStateWithLifecycle`), and WindowManager (`WindowInfoTracker`, `WindowMetricsCalculator`):
+ *   Copyright (C) The Android Open Source Project, Apache License 2.0
+ *   (`https://developer.android.com/jetpack/androidx`).
+ */
 package com.chronicsynergy.withorwithoutit
 
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.chronicsynergy.withorwithoutit.data.AndroidNetworkStatusProvider
 import com.chronicsynergy.withorwithoutit.data.AndroidShellFeedbackController
 import com.chronicsynergy.withorwithoutit.data.AssetShellConfigDataSource
 import com.chronicsynergy.withorwithoutit.data.HttpsGeminiKeyValidator
 import com.chronicsynergy.withorwithoutit.data.KeyStoreSimPreferencesRepository
+import com.chronicsynergy.withorwithoutit.os.AtomicFileArgPersistenceRepository
+import com.chronicsynergy.withorwithoutit.os.FakeOsPostureResolver
+import com.chronicsynergy.withorwithoutit.os.FakeOsViewModel
+import com.chronicsynergy.withorwithoutit.os.MuteAwareSoundPoolBridge
 import com.chronicsynergy.withorwithoutit.ui.PhoneShellViewModel
 import com.chronicsynergy.withorwithoutit.ui.expressive.requestHighRefreshWindowMode
 import com.chronicsynergy.withorwithoutit.ui.screens.FakePhoneShellApp
 import com.chronicsynergy.withorwithoutit.ui.theme.FakePhoneTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var networkStatusProvider: AndroidNetworkStatusProvider
+    private lateinit var simPreferencesRepository: KeyStoreSimPreferencesRepository
+    private lateinit var argPersistenceRepository: AtomicFileArgPersistenceRepository
 
     private val viewModel: PhoneShellViewModel by viewModels {
         PhoneShellViewModel.Factory(
             shellConfigDataSource = AssetShellConfigDataSource(applicationContext.assets),
-            simPreferencesRepository = KeyStoreSimPreferencesRepository(applicationContext),
+            simPreferencesRepository = simPreferencesRepository,
             geminiKeyValidator = HttpsGeminiKeyValidator(),
             networkStatusProvider = networkStatusProvider,
             feedbackController = AndroidShellFeedbackController(applicationContext),
@@ -34,14 +57,48 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val fakeOsViewModel: FakeOsViewModel by viewModels {
+        val initialObservation = FakeOsPostureResolver.computeCurrentPosture(this)
+        FakeOsViewModel.Factory(
+            persistenceRepository = argPersistenceRepository,
+            simPreferencesRepository = simPreferencesRepository,
+            soundBridge = MuteAwareSoundPoolBridge(
+                isOsMutedProvider = { argPersistenceRepository.state.value.isMuted },
+            ),
+            initialPosture = initialObservation.posture,
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         networkStatusProvider = AndroidNetworkStatusProvider(applicationContext)
+        simPreferencesRepository = KeyStoreSimPreferencesRepository(applicationContext)
+        argPersistenceRepository = AtomicFileArgPersistenceRepository(applicationContext)
+
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
+        window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            } else {
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+
         super.onCreate(savedInstanceState)
         requestHighRefreshWindowMode(this)
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                FakeOsPostureResolver.observeActivityPosture(this@MainActivity).collect { obs ->
+                    fakeOsViewModel.updatePosture(
+                        posture = obs.posture,
+                        hingeAngleDegrees = obs.hingeAngleDegrees,
+                    )
+                }
+            }
+        }
 
         if (BuildConfig.DEBUG && savedInstanceState == null && intent?.getBooleanExtra(EXTRA_DEBUG_SANDBOX, false) == true) {
             viewModel.openDebugSandbox()
@@ -50,19 +107,31 @@ class MainActivity : ComponentActivity() {
         setContent {
             FakePhoneTheme {
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                val osWorldState by fakeOsViewModel.worldState.collectAsStateWithLifecycle()
 
                 FakePhoneShellApp(
                     uiState = uiState,
                     onUnlock = viewModel::unlockPhone,
                     onLock = viewModel::lockPhone,
-                    onToggleMute = viewModel::toggleMute,
+                    onToggleMute = {
+                        viewModel.toggleMute()
+                        lifecycleScope.launch {
+                            fakeOsViewModel.setMuted(viewModel.uiState.value.isMuted)
+                        }
+                    },
                     onSlotTapped = viewModel::onAppSlotTapped,
                     onOpenSimSettings = viewModel::openSimSettings,
                     onNavigateBackToHome = viewModel::navigateBackToHome,
-                    onValidateSimKey = viewModel::validateAndSaveSimKey,
-                    onRemoveSimKey = viewModel::removeSimKey,
+                    onValidateSimKey = { key ->
+                        viewModel.validateAndSaveSimKey(key)
+                    },
+                    onRemoveSimKey = {
+                        viewModel.removeSimKey()
+                        fakeOsViewModel.setCustomApiKeyOverride(false)
+                    },
                     onOpenDebugSandbox = viewModel::openDebugSandbox,
                     isDebugBuild = BuildConfig.DEBUG,
+                    osWorldState = osWorldState,
                 )
             }
         }

@@ -24,6 +24,7 @@ VALID_SPEEDS = {"instant", "slow", "measured", "fast", "frantic"}
 REQUIRED_SPEAKER_FIELDS = ("name", "color", "font", "size", "align", "speed")
 
 VALID_SLOT_STATES = {"active", "locked", "ghost"}
+PROCEDURAL_NATIVE_TARGETS = {"app_03_stack"}
 VALID_NETWORK_MODES = {"mandatory_cloud_ai", "optional_cloud_ai", "offline"}
 VALID_SOUND_DEFAULTS = {
     "on": "on",
@@ -789,7 +790,7 @@ def _parse_app_slot(
                 line_num,
                 f"Active '@app_slot {slot_str}' must specify a target APP_* script (for example 'APP_01_END_READER').",
             )
-        if app_id not in available_apps:
+        if app_id not in available_apps and app_id not in PROCEDURAL_NATIVE_TARGETS:
             raise ScriptCompileError(
                 filename,
                 line_num,

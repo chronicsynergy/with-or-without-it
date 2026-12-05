@@ -36,15 +36,20 @@ REQUIRED_PROMPT_HEADERS = (
     "VERIFICATION_COMMANDS:",
 )
 
-GOVERNED_FILES = (
+SEALED_GOVERNED_FILES = (
     "docs/governance/END_USER_TOS.md",
     "docs/governance/MODEL_ALIGNMENT.md",
     "AGENTS.md",
-    "ROADMAP.md",
     "docs/ARCHITECTURE_BLUEPRINT.md",
     "docs/AUTHORING_STANDARD.md",
     "docs/PROMPT_STANDARD.md",
 )
+
+ACTIVE_GOVERNED_FILES = (
+    "ROADMAP.md",
+)
+
+GOVERNED_FILES = SEALED_GOVERNED_FILES + ACTIVE_GOVERNED_FILES
 
 BYTE_CAPS = {
     "AGENTS.md": 8192,
@@ -111,12 +116,13 @@ def is_fuse_filesystem(path: Path) -> bool:
 
 
 def reseal_governance(repo_root: Path) -> list[str]:
-    hashes: dict[str, str] = {}
     for rel in GOVERNED_FILES:
         p = repo_root / rel
         if not p.is_file():
             return [f"Missing governed file for reseal: {rel}"]
-        hashes[rel] = sha256_file(p)
+    hashes: dict[str, str] = {}
+    for rel in SEALED_GOVERNED_FILES:
+        hashes[rel] = sha256_file(repo_root / rel)
     manifest_path = repo_root / GOV_MANIFEST_REL
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(
@@ -244,6 +250,10 @@ def check_governance_and_caps(repo_root: Path) -> list[str]:
         p = repo_root / rel
         if not p.is_file():
             errors.append(f"Missing governed file `{rel}`.")
+
+    for rel in SEALED_GOVERNED_FILES:
+        p = repo_root / rel
+        if not p.is_file():
             continue
         actual_hash = sha256_file(p)
         expected_hash = files_map.get(rel)

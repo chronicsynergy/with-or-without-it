@@ -128,7 +128,8 @@ class PhoneShellViewModel(
                     feedbackController.playSubtleTapTick()
                 }
 
-                val gateRequired = shellConfig.network == NetworkMode.MANDATORY_CLOUD_AI
+                val isStackBinderSlot = slot.appId == "app_03_stack" || slot.slotNumber == 3
+                val gateRequired = !isStackBinderSlot && shellConfig.network == NetworkMode.MANDATORY_CLOUD_AI
                 if (gateRequired && !updated.hasActiveCloudSignal) {
                     _uiState.update {
                         it.copy(route = PhoneRoute.NoNetworkGate(attemptedSlot = slot))
@@ -266,6 +267,7 @@ class PhoneShellViewModel(
         return when {
             slot.appId == "app_01_end_reader" || slot.slotNumber == 1 -> PhoneRoute.StageReadyApp01
             slot.appId == "app_02_live_terminal" || slot.slotNumber == 2 -> PhoneRoute.StageReadyApp02
+            slot.appId == "app_03_stack" || slot.slotNumber == 3 -> PhoneRoute.StageReadyApp03
             else -> PhoneRoute.StageReadyApp01
         }
     }

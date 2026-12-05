@@ -161,13 +161,13 @@ For further information, contact: tavmjong @ free . fr.
 - **License:** Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`)
 - **Attributed Artifacts & Platform Modules:**
   - **Android Gradle Plugin (`com.android.application`):** `9.5.0` (with AGP Built-In Kotlin on Gradle `9.6.1`).
-  - **Jetpack Compose (`androidx.compose:compose-bom`, `ui`, `ui-graphics`, `ui-tooling-preview`, `animation`, `material3`):** `2026.11.01` (`SharedTransitionLayout`, `FrameRateCategory.High` / `preferredFrameRate`, `LayerOutsets`, `Modifier.dropShadow`, `Modifier.innerShadow`).
+  - **Jetpack Compose (`androidx.compose:compose-bom`, `ui`, `ui-graphics`, `ui-tooling-preview`, `animation`, `material3`):** `2026.11.01` (`material3` `1.5.0` governed directly by `compose-bom:2026.11.01`, `SharedTransitionLayout`, `FrameRateCategory.High` / `preferredFrameRate`, `LayerOutsets`, `Modifier.dropShadow`, `Modifier.innerShadow`, `ImageVector` / `PathBuilder`).
   - **AndroidX Graphics-Shapes (`androidx.graphics:graphics-shapes`):** `1.1.0` (`RoundedPolygon`, `Morph`).
-  - **AndroidX WindowManager (`androidx.window:window`):** `1.5.0` (`WindowSizeClass.BREAKPOINTS_V2`, `FoldingFeature` posture/crease bounds).
+  - **AndroidX WindowManager (`androidx.window:window`):** `1.5.0` (`WindowSizeClass.BREAKPOINTS_V2`, `WindowMetricsCalculator`, `WindowInfoTracker`, `FoldingFeature` posture/crease bounds).
   - **Compose Material 3 Adaptive (`androidx.compose.material3.adaptive:adaptive`):** `1.3.0` (three-tier `Compact` / `Medium` / `Expanded` layout primitives).
   - **AndroidX Activity (`androidx.activity:activity-compose`):** `1.13.0` (`enableEdgeToEdge`, `OnBackPressedDispatcher` / `BackHandler`).
-  - **AndroidX Lifecycle (`androidx.lifecycle:lifecycle-runtime-ktx`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-ktx`, `lifecycle-viewmodel-compose`):** `2.11.1` (`ViewModel`, `SavedStateHandle`, lifecycle-scoped `StateFlow` collection).
-  - **AndroidX Core (`androidx.core:core-ktx`):** `1.19.1` (`WindowInsetsControllerCompat`, `WindowInsetsCompat` (`displayCutout`, `ime`)).
+  - **AndroidX Lifecycle (`androidx.lifecycle:lifecycle-runtime-ktx`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-ktx`, `lifecycle-viewmodel-compose`):** `2.11.1` (`ViewModel`, `SavedStateHandle`, `createSavedStateHandle`, lifecycle-scoped `StateFlow` collection).
+  - **AndroidX Core (`androidx.core:core-ktx`):** `1.19.1` (`androidx.core.util.AtomicFile`, `WindowInsetsControllerCompat`, `WindowInsetsCompat` (`displayCutout`, `ime`)).
   - **Android Platform Runtime APIs (`compileSdk 37.1` / `targetSdk 37` [Android 17]):** `android.graphics.RuntimeShader` (`AGSL`), `android.hardware.display.DisplayManager`, `android.media.SoundPool`, `android.os.VibratorManager` / `android.os.Vibrator`, `android.hardware.Sensor.TYPE_HINGE_ANGLE`, `java.security.KeyStore` + `android.security.keystore.KeyGenParameterSpec` (`AndroidKeyStore` hardware-backed `AES/GCM/NoPadding`), `android.net.ConnectivityManager` (`NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED`).
   - **AndroidX Test (`androidx.test:core:1.7.0`, `androidx.test.ext:junit:1.3.0`, `androidx.compose.ui:ui-test-junit4`, `androidx.compose.ui:ui-test-manifest`):** Local JVM/UI verification harness (`src/test/`).
 

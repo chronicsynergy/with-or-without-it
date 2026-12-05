@@ -9,22 +9,19 @@
 
 ## 1. Completed Baseline (`ENG-P0` through `ENG-GOV-V06` at `b7a2ba5`)
 
-- **`ENG-P0` (`DONE`):** Git repo, `.gitignore` privacy shield, Day-0 specs.
-- **`ENG-M1` (`DONE`):** `tools/compile_scripts.py`, `tools/test_compiler.py`, `4` synthetic `.txt` -> `.json` bundles (`15/15` tests).
-- **`ENG-M2` (`DONE` — `c35baba`):** Initial Compose shell, `5` `.ttf` fonts, `18 / 21 / 22` slots, `"SIM & Network"` gate.
-- **`ENG-SYNC` (`DONE` — `b0ee999`..`c1d50c6`):** Initial governance placement & sync scripts (superseded by `GOV-REDUCE`).
-- **`ENG-EXP` (`DONE` — `f447080`, `v1.0.1`):** Initial `ui/expressive/` pass (`19/19` tests); legacy `floor(uTime` / `drawOutline` / `ResponsivePhoneFrame` queued in `ENG-OS-M1` and `ENG-EXP-REBUILD`).
-- **`ENG-GOV-V05` (`DONE` — `9114c6b`, `82be3bc`):** `/THIRD_PARTY_NOTICES.md` attribution ledger.
-- **`ENG-OS-M0` (`DONE` — `82be3bc`):** `SDK 37.1`, `AGP 9.5.0`, `Gradle 9.6.1`, `Kotlin 2.4.21`, `Compose BOM 2026.11.01`, `Window 1.5.0`, `Adaptive 1.3.0`, `Haze 2.1.0`, `Robolectric 4.17`; `9`-item dead/deprecated purge; `NET_CAPABILITY_VALIDATED`; `AndroidKeyStore` `AES-256-GCM` (`24/24` tests, `assembleDebug` + `assembleRelease`).
-- **`ENG-GOV-V06` (`DONE` — `b7a2ba5`):** Mutable `6, 12, 13, 18, 21, 22` `INV-07` registry, zero-key Firebase plan, `SYS.MIRROR` -> `Micro App 01` swap, agnostic cartridge hooks.
+- **`ENG-P0` / `ENG-M1` (`DONE`):** Git shield, Day-0 specs, `compile_scripts.py` + `test_compiler.py` (`4` `.json` bundles, `15/15` tests).
+- **`ENG-M2` / `ENG-SYNC` (`DONE` — `c35baba`..`c1d50c6`):** Initial shell, `5` `.ttf` fonts, `18/21/22` slots, `"SIM & Network"` gate, early sync (superseded by `GOV-REDUCE`).
+- **`ENG-EXP` (`DONE` — `f447080`, `v1.0.1`):** Initial `ui/expressive/` (`19/19` tests); legacy `floor(uTime` / `drawOutline` queued in `ENG-EXP-REBUILD`.
+- **`ENG-GOV-V05` / `ENG-OS-M0` (`DONE` — `9114c6b`, `82be3bc`):** `THIRD_PARTY_NOTICES.md`, `SDK 37.1`, `AGP 9.5.0`, `Gradle 9.6.1`, `Kotlin 2.4.21`, `Compose BOM 2026.11.01`, `Window 1.5.0`, `Adaptive 1.3.0`, `Haze 2.1.0`, `Robolectric 4.17`, `NET_CAPABILITY_VALIDATED`, `AndroidKeyStore` `AES-256-GCM` (`24/24` tests).
+- **`ENG-GOV-V06` (`DONE` — `b7a2ba5`):** Mutable `6, 12, 13, 18, 21, 22` `INV-07` registry, zero-key Firebase plan, `SYS.MIRROR` <-> `Micro App 01` swap, cartridge hooks.
 
 ---
 
 ## 2. `10`-Pass Release-1 Critical Path (Prior to Google Play `.aab` Upload)
 
 1. **`Pass 1: GOV-REDUCE` (`DONE`):** Delete redundant dual-map/MILA/sync files; rename `TECHNICAL_MAP.md` -> `ROADMAP.md`; reform `END_USER_TOS.md`; unify peer rules (`MODEL_ALIGNMENT.md`, `AGENTS.md`); update `ARCHITECTURE_BLUEPRINT.md` (`M3E 1.5.0`, `Compose 1.13.0`), `AUTHORING_STANDARD.md`, `PROMPT_STANDARD.md`, `PRIVACY_POLICY.md`, `THIRD_PARTY_NOTICES.md`, `.gitignore`, `README.md`, skills, and `tools/gate_check.py`.
-2. **`Pass 2: ENG-OS-M1` (`NEXT`):** Delete `ResponsivePhoneFrame` `420dp` bezel; build `FakeOsWorldState` (`SavedStateHandle <= 16,384` bytes + `AtomicFile` JSON `ArgPersistenceRepository`), `WindowSizeClass.BREAKPOINTS_V2` + `FoldingFeature` + `Sensor.TYPE_HINGE_ANGLE`, `5` agnostic cartridge/minigame hooks, `Slot 03` (`STACK`), and reactive `ExpressiveTuningConfig` + OS theme/accent tokens.
-3. **`Pass 3: ENG-OS-M2` (`PENDING`):** `Compact` Phone Fake OS (edge-to-edge `WindowInsetsControllerCompat`, `displayCutout`, `OnBackPressedDispatcher`, tap-lit status + `Back | Home | Recents` static cards, Shade, Drawer, movable unlocked icons vs. bolted slots `18`/`21`/`22`, `imePadding()` `DEF-06`).
+2. **`Pass 2: ENG-OS-M1` (`DONE`):** Delete `ResponsivePhoneFrame` `420dp` bezel; build `FakeOsWorldState` (`SavedStateHandle <= 16,384` bytes + `AtomicFile` JSON `ArgPersistenceRepository`), `WindowSizeClass.BREAKPOINTS_V2` + `FoldingFeature` + `Sensor.TYPE_HINGE_ANGLE`, `5` agnostic cartridge/minigame hooks, `Slot 03` (`STACK`), and reactive `ExpressiveTuningConfig` + OS theme/accent tokens.
+3. **`Pass 3: ENG-OS-M2` (`NEXT`):** `Compact` Phone Fake OS (edge-to-edge `WindowInsetsControllerCompat`, `displayCutout`, `OnBackPressedDispatcher`, tap-lit status + `Back | Home | Recents` static cards, Shade, Drawer, movable unlocked icons vs. bolted slots `18`/`21`/`22`, `imePadding()` `DEF-06`).
 4. **`Pass 4: ENG-OS-M3` (`PENDING`):** `Medium` Foldable / Tablet Fake OS (tablet grid + dock, full-screen default + optional crease-aware `SplitLeft`/`SplitRight`, live hinge-angle debug readout).
 5. **`Pass 5: ENG-OS-M4` (`PENDING`):** `Expanded` Desktop / Googlebook Fake OS (`0` phone bezel, movable icons, Taskbar + Start Menu, notification stub `DEF-07`, hover states, movable/resizable `DesktopWindow` with `Minimize`/`Maximize`/`Close` + focus lock).
 6. **`Pass 6: ENG-EXP-REBUILD` (`PENDING`):** `Material 3 Expressive 1.5.0` (`MaterialExpressiveTheme`, `MotionScheme.expressive()`, `MaterialShapes`, `FloatingToolbar`/`ButtonGroup`/`WavyProgressIndicator`/`LoadingIndicator`, `TextFieldState`, `DeferredAnimatedContent`) + `Haze 2.1.0` backdrop glass + draw-phase `120Hz` VSYNC + Magic-Pointer field + `SDF` 4-pointed star + 2D Slot `22` shader + `RetroWin95` (`BuildConfig.DEBUG` toggle) + live debug tuner. Enforce `--forbid-legacy-expressive --forbid-bezel`.
@@ -58,7 +55,8 @@
 
 ---
 
-## 5. Revision Log (`REV-01`–`REV-07`)
+## 5. Revision Log (`REV-01`–`REV-08`)
 
 - **`REV-01`–`REV-06` (`v0.1`–`v0.6`, `[2026-12-02]`–`[2026-12-04]`):** Dual-map governance, `M1` compiler, `M2` shell (`c35baba`), `ENG-EXP` (`f447080`), `ENG-GOV-V05` + `ENG-OS-M0` (`82be3bc`), `v0.6` (`b7a2ba5`).
 - **`REV-07` (`GOV-REDUCE`, `[2026-12-04]`, `CMDUSREXE GOVREDUCE01`):** Retired dual-map/MILA/7-artifact sync; unified peer rules (`MODEL_ALIGNMENT.md`, `AGENTS.md`); reformed `END_USER_TOS.md`; upgraded `ARCHITECTURE_BLUEPRINT.md` (`M3E 1.5.0`, `Compose 1.13.0`, Firebase BoM `35.2.0`, `STACK`); added `PROMPT_STANDARD.md`, `PRIVACY_POLICY.md`, and `tools/gate_check.py`.
+- **`REV-08` (`ENG-OS-M1`, `[2026-12-04]`, `CMDUSREXE ENGOSM102`):** Deleted `420dp` `ResponsivePhoneFrame` bezel; shipped `FakeOsWorldState`, `5` cartridge hooks, `Slot 03` (`STACK`), `AtomicFileArgPersistenceRepository`, `Option 1B` active roadmap gate exemption, and `Option 2A` `APP_03_STACK` native target.

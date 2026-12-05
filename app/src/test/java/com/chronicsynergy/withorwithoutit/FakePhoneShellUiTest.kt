@@ -100,16 +100,25 @@ class FakePhoneShellUiTest {
         composeRule.onNodeWithTag("lock_screen").performClick()
         composeRule.onNodeWithTag("home_grid_screen").assertIsDisplayed()
 
-        // 3. Verify all 5 slots and labels on Home Grid
+        // 3. Verify all 6 slots (including Slot 03 STACK) and labels on Home Grid
         composeRule.onNodeWithTag("app_slot_01").assertIsDisplayed()
         composeRule.onNodeWithTag("app_slot_02").assertIsDisplayed()
+        composeRule.onNodeWithTag("app_slot_03").assertIsDisplayed()
         composeRule.onNodeWithTag("app_slot_18").assertIsDisplayed()
         composeRule.onNodeWithTag("app_slot_21").assertIsDisplayed()
         composeRule.onNodeWithTag("app_slot_22").assertIsDisplayed()
 
         composeRule.onNodeWithText("SYS.MIRROR").assertIsDisplayed()
+        composeRule.onNodeWithText("STACK").assertIsDisplayed()
         composeRule.onNodeWithText("UPDATING...").assertIsDisplayed()
         composeRule.onNodeWithText("PENDING").assertIsDisplayed()
+
+        // Slot 03 (STACK) opens offline on zero-key free path and returns to Home Grid
+        composeRule.onNodeWithTag("app_slot_03").performClick()
+        composeRule.onNodeWithTag("stage_ready_app_03").assertIsDisplayed()
+        composeRule.onNodeWithTag("shell_aurora_backdrop").assertDoesNotExist()
+        composeRule.onNodeWithTag("stage_back_button").performClick()
+        composeRule.onNodeWithTag("home_grid_screen").assertIsDisplayed()
 
         // 4. Tapping locked slots 18, 21 and ghost slot 22 does NOT open any screen or spoiler dialog
         composeRule.onNodeWithTag("app_slot_18").performClick()
@@ -154,7 +163,7 @@ class FakePhoneShellUiTest {
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp")
-    fun wideDesktopWindow_rendersCenteredProportionalDarkPhoneFrame() {
+    fun expandedDesktopWindow_fillsFullNativeViewportWithZeroPhoneBezel() {
         val vm = buildTestViewModel()
 
         composeRule.setContent {
@@ -174,6 +183,38 @@ class FakePhoneShellUiTest {
             }
         }
 
-        composeRule.onNodeWithTag("desktop_phone_frame").assertIsDisplayed()
+        composeRule.onNodeWithTag("full_viewport_root").assertIsDisplayed()
+        composeRule.onNodeWithTag("desktop_phone_frame").assertDoesNotExist()
+        val rootBounds = composeRule.onNodeWithTag("full_viewport_root").fetchSemanticsNode().boundsInRoot
+        assertTrue("Expected full 1280px width on Expanded viewport, got ${rootBounds.width}", rootBounds.width >= 1200f)
+        assertTrue("Expected full 800px height on Expanded viewport, got ${rootBounds.height}", rootBounds.height >= 750f)
+    }
+
+    @Test
+    @Config(qualifiers = "w700dp-h800dp")
+    fun mediumFoldableWindow_fillsFullNativeViewportWithZeroPhoneBezel() {
+        val vm = buildTestViewModel()
+
+        composeRule.setContent {
+            FakePhoneTheme {
+                val state by vm.uiState.collectAsState()
+                FakePhoneShellApp(
+                    uiState = state,
+                    onUnlock = vm::unlockPhone,
+                    onLock = vm::lockPhone,
+                    onToggleMute = vm::toggleMute,
+                    onSlotTapped = vm::onAppSlotTapped,
+                    onOpenSimSettings = vm::openSimSettings,
+                    onNavigateBackToHome = vm::navigateBackToHome,
+                    onValidateSimKey = vm::validateAndSaveSimKey,
+                    onRemoveSimKey = vm::removeSimKey,
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("full_viewport_root").assertIsDisplayed()
+        composeRule.onNodeWithTag("desktop_phone_frame").assertDoesNotExist()
+        val rootBounds = composeRule.onNodeWithTag("full_viewport_root").fetchSemanticsNode().boundsInRoot
+        assertTrue("Expected full 700px width on Medium viewport, got ${rootBounds.width}", rootBounds.width >= 680f)
     }
 }

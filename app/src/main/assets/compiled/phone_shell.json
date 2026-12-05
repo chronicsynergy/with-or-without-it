@@ -25,6 +25,14 @@
       "icon": "terminal"
     },
     {
+      "slot": "03",
+      "slot_number": 3,
+      "state": "active",
+      "app_id": "app_03_stack",
+      "label": "STACK",
+      "icon": "stack"
+    },
+    {
       "slot": "18",
       "slot_number": 18,
       "state": "locked",

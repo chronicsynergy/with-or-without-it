@@ -187,6 +187,25 @@ class GateCheckTest(unittest.TestCase):
         errs_raster = gate_check.check_anti_shortcuts(self.tmp_dir, [], False, False)
         self.assertTrue(any("raster asset" in e for e in errs_raster))
 
+    def test_14_active_roadmap_exempt_from_sha256_while_enforcing_caps_and_lex(self) -> None:
+        self.assertEqual(gate_check.reseal_governance(self.tmp_dir), [])
+        # Updating ROADMAP.md status without resealing passes SHA-256 check
+        (self.tmp_dir / "ROADMAP.md").write_text(
+            "# ROADMAP.md\n- **Pass 2: ENG-OS-M1 (`DONE`)**\n", encoding="utf-8"
+        )
+        self.assertEqual(gate_check.check_governance_and_caps(self.tmp_dir), [])
+
+        # Exceeding 8,192-byte cap on ROADMAP.md still fails
+        (self.tmp_dir / "ROADMAP.md").write_text("r" * 8192, encoding="utf-8")
+        errs_cap = gate_check.check_governance_and_caps(self.tmp_dir)
+        self.assertTrue(any("Byte cap exceeded on `ROADMAP.md`" in e for e in errs_cap))
+
+        # Tampering with any of the 6 SEALED specs still fails SHA-256 lock
+        (self.tmp_dir / "ROADMAP.md").write_text("# ROADMAP.md\n", encoding="utf-8")
+        (self.tmp_dir / "docs/ARCHITECTURE_BLUEPRINT.md").write_text("# tampered\n", encoding="utf-8")
+        errs_sealed = gate_check.check_governance_and_caps(self.tmp_dir)
+        self.assertTrue(any("SHA-256 mismatch on `docs/ARCHITECTURE_BLUEPRINT.md`" in e for e in errs_sealed))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

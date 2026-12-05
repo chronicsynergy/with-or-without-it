@@ -36,12 +36,12 @@ class PhoneShellParserTest {
     }
 
     @Test
-    fun `maps slots 01 02 18 21 22 states icons and display labels accurately`() {
+    fun `maps slots 01 02 03 18 21 22 states icons and display labels accurately`() {
         val config = PhoneShellJsonParser.parse(readCompiledPhoneShellAsset())
 
-        assertEquals(5, config.appSlots.size)
+        assertEquals(6, config.appSlots.size)
         val bySlot = config.appSlots.associateBy { it.slot }
-        assertEquals(setOf("01", "02", "18", "21", "22"), bySlot.keys)
+        assertEquals(setOf("01", "02", "03", "18", "21", "22"), bySlot.keys)
 
         val slot01 = bySlot.getValue("01")
         assertEquals(1, slot01.slotNumber)
@@ -58,6 +58,14 @@ class PhoneShellParserTest {
         assertEquals("SYS.MIRROR", slot02.label)
         assertEquals("SYS.MIRROR", slot02.displayLabel)
         assertEquals("terminal", slot02.icon)
+
+        val slot03 = bySlot.getValue("03")
+        assertEquals(3, slot03.slotNumber)
+        assertEquals(SlotState.ACTIVE, slot03.state)
+        assertEquals("app_03_stack", slot03.appId)
+        assertEquals("STACK", slot03.label)
+        assertEquals("STACK", slot03.displayLabel)
+        assertEquals("stack", slot03.icon)
 
         val slot18 = bySlot.getValue("18")
         assertEquals(18, slot18.slotNumber)
@@ -92,10 +100,11 @@ class PhoneShellParserTest {
         val positions = config.slotsByPosition()
         assertTrue(positions.containsKey(1))
         assertTrue(positions.containsKey(2))
+        assertTrue(positions.containsKey(3))
         assertTrue(positions.containsKey(18))
         assertTrue(positions.containsKey(21))
         assertTrue(positions.containsKey(22))
-        assertNull(positions[3])
+        assertNull(positions[4])
         assertNull(positions[17])
         assertNull(positions[24])
     }

@@ -6,9 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 object PhoneColors {
-    val DesktopBackdrop = Color(0xFF020305)
-    val PhoneBezel = Color(0xFF0A0D14)
-    val PhoneBezelStroke = Color(0xFF232A38)
     val ScreenBg = Color(0xFF050608)
     val ElevatedSurface = Color(0xFF0D1118)
     val SubtleSurface = Color(0xFF131924)

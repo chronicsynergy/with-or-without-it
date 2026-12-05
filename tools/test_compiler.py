@@ -86,7 +86,7 @@ class CompilerSyntheticSuiteTests(unittest.TestCase):
         self.assertEqual(shell["sound_default"], "on")
 
         slots_by_id = {slot["slot"]: slot for slot in shell["app_slots"]}
-        self.assertEqual(set(slots_by_id.keys()), {"01", "02", "18", "21", "22"})
+        self.assertEqual(set(slots_by_id.keys()), {"01", "02", "03", "18", "21", "22"})
 
         self.assertEqual(slots_by_id["01"]["state"], "active")
         self.assertEqual(slots_by_id["01"]["app_id"], "app_01_end_reader")
@@ -95,6 +95,11 @@ class CompilerSyntheticSuiteTests(unittest.TestCase):
         self.assertEqual(slots_by_id["02"]["state"], "active")
         self.assertEqual(slots_by_id["02"]["app_id"], "app_02_live_terminal")
         self.assertEqual(slots_by_id["02"]["label"], "SYS.MIRROR")
+
+        self.assertEqual(slots_by_id["03"]["state"], "active")
+        self.assertEqual(slots_by_id["03"]["app_id"], "app_03_stack")
+        self.assertEqual(slots_by_id["03"]["label"], "STACK")
+        self.assertEqual(slots_by_id["03"]["icon"], "stack")
 
         self.assertEqual(slots_by_id["18"]["state"], "locked")
         self.assertIsNone(slots_by_id["18"]["app_id"])
@@ -356,6 +361,35 @@ class CompilerErrorHandlingTests(unittest.TestCase):
         self.assertEqual(ctx.exception.filename, "APP_01_TEST.txt")
         self.assertEqual(ctx.exception.line_number, 2)
         self.assertIn("@end_live_model", str(ctx.exception))
+
+    def test_procedural_native_stack_target_compiles_while_unknown_missing_app_fails(self) -> None:
+        (self.raw_dir / "00_PHONE_SHELL.txt").write_text(
+            "@network mandatory_cloud_ai\n"
+            "@clock 18:18\n"
+            "@notifications silent 21\n"
+            "@sound_default on\n"
+            "@app_slot 01 | active | APP_01_TEST | label: NONE | icon: dark_bubble\n"
+            "@app_slot 03 | active | APP_03_STACK | label: STACK | icon: stack\n",
+            encoding="utf-8",
+        )
+        written = compiler.compile_all(self.raw_dir, self.out_dir)
+        shell = json.loads(written["phone_shell"].read_text(encoding="utf-8"))
+        slots_by_id = {slot["slot"]: slot for slot in shell["app_slots"]}
+        self.assertEqual(slots_by_id["03"]["app_id"], "app_03_stack")
+        self.assertEqual(slots_by_id["03"]["label"], "STACK")
+
+        (self.raw_dir / "00_PHONE_SHELL.txt").write_text(
+            "@network mandatory_cloud_ai\n"
+            "@clock 18:18\n"
+            "@notifications silent 21\n"
+            "@sound_default on\n"
+            "@app_slot 04 | active | APP_99_MISSING | label: NONE | icon: dark_bubble\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(compiler.ScriptCompileError) as ctx:
+            compiler.compile_all(self.raw_dir, self.out_dir)
+        self.assertEqual(ctx.exception.filename, "00_PHONE_SHELL.txt")
+        self.assertIn("APP_99_MISSING", str(ctx.exception))
 
 
 if __name__ == "__main__":
